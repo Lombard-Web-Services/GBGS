@@ -1,0 +1,219 @@
+{
+ "meta": {
+  "titre": "Résultats de la passe P1/P2 — démonstration, simulation, peer review",
+  "date": "2026-12-22",
+  "auteur": "Thibaut Lombard <contact@lombard-web-services.com>",
+  "credits": "harnais JHLambert 3.1 · modèle XiaomiMiMo 2.6 flash",
+  "source": "data/*.json (graines fixes, rejouable)",
+  "paper": "paper/GBGS-beta.pdf",
+  "scripts": [
+   "sim_h2_ac.py",
+   "sim_h5_grille.py",
+   "sim_h6_uniformite.py",
+   "sim_h6_sr.py",
+   "sim_r2_cible.py"
+  ]
+ },
+ "voie_p1": {
+  "voie": "P1 — Pluhař–Weidenmüller ← graphe maillé",
+  "hypothese": "(H5) sup_s |P_{G_h}(s) − P_Ω(s)| → 0",
+  "condition_numerique_verifiee": {
+   "pente_erreur_valeurs_propres": 1.875,
+   "pente_depliage_index": 1.601,
+   "r_rectangle_par_maille": [
+    0.3996,
+    0.3849,
+    0.3896,
+    0.3791
+   ],
+   "r_stade_par_maille": [
+    0.5384,
+    0.5194,
+    0.5058
+   ],
+   "r_stade_non_resolu": [
+    0.4196,
+    0.4125,
+    0.4127
+   ],
+   "r_controle_desordonne": 0.389,
+   "r_goe": 0.5307,
+   "r_poisson": 0.3863,
+   "borne_ks_depliage": 0.0916,
+   "verdict": "cible Poisson/GOE atteinte pour chaque dynamique"
+  },
+  "enonce_exact_a_prouver": "H5 exact : sup_s|P_{G_h} − P_Ω| → 0 avec un taux, pour toute la classe des billards de Bunimovich/Sinaï, la genericité des approximants (H3) étant réglée",
+  "obstacle_mesure": {
+   "type": "plancher statistique sur d_KS",
+   "dks_mesure": [
+    0.0853,
+    0.1085
+   ],
+   "plancher_estime": 0.0474,
+   "remarque": "n≈640 espacements : la convergence est masquée, pas absente ; le dépliage d'index (sans bruit) descend, lui, de 0,092 à 0,074",
+   "second_obstacle": "P_Ω inconnue analytiquement pour le stade"
+  },
+  "statut": "OUVERT — condition vérifiée, énoncé écrit, obstacle mesuré ; pas de preuve"
+ },
+ "voie_p2": {
+  "voie": "P2 — formule de trace + paires Sieber–Richter",
+  "hypothese": "(H6) #paires ≤ C·δ·ρ·N(L) ; #triplets ≤ C'·δ²·ρ²·N(L), constantes indépendantes de L",
+  "lemme2": "la contribution des paires est exactement −sinc²(πs) fois la diagonale ⇒ R2 = 1 − sinc²(πs)",
+  "condition_numerique_verifiee": {
+   "alpha_mesure": 0.846,
+   "alpha_nul_poisson": 0.979,
+   "beta_mesure": 1.618,
+   "beta_nul_poisson": 1.93,
+   "g2": [
+    1.0,
+    2.97
+   ],
+   "g3": [
+    1.03,
+    8.65
+   ],
+   "C_SR_max": 41.7,
+   "C_SR_sans_croissance_L": true,
+   "C2_litteral": [
+    30.0,
+    137.4
+   ],
+   "rho": [
+    25.1,
+    110.3
+   ],
+   "z_paires_petit_delta": "+4 … +6",
+   "h_top": 0.9411,
+   "n_orbites": 497,
+   "n_paires_proches": 7625,
+   "n_paires_SR": 1508,
+   "verdict": "dépendances δ et δ² observées, constantes normalisées bornées, excès SR mesuré"
+  },
+  "enonce_exact_a_prouver": "H6 exact : bornes avec constantes indépendantes de L, sur toute la classe des flux mélangeants, pour les paires ET les triplets (les triplets séparent β=1 de β=2)",
+  "obstacle_mesure": {
+   "type": "facteur densité dans la forme littérale",
+   "detail": "sans facteur ρ, C2 suit la densité (30→137 pour ρ∈[25;110]) : la forme littérale n'est valable que restreinte aux paires SR (C_SR ≤ 41,7 sans croissance en L) ou normalisée par ρ",
+   "second_obstacle": "énumération bornée à la période 8 (L ≤ 24,6) : pas de bras asymptotique"
+  },
+  "statut": "OUVERT — condition vérifiée, énoncé écrit, obstacle mesuré ; pas de preuve"
+ },
+ "cible_R2_nouveau": {
+  "resultat": "la cible R2(s) = 1 − sinc²(πs) est exacte pour β=2 et n'est qu'une surmise pour β=1",
+  "ecart_sup_goe": 0.2063,
+  "ecart_rms_goe": 0.0656,
+  "ecart_sup_gue": 0.0829,
+  "ecart_rms_gue": 0.0291,
+  "r_goe_mesure": 0.5318,
+  "r_gue_mesure": 0.5985,
+  "r_poisson_mesure": 0.388,
+  "surmise_wigner_ecart_sup": {
+   "goe": 0.0528,
+   "gue": 0.0436
+  },
+  "lecture": "l'ordre SR dominant produit la forme sin (β=2) ; la classe orthogonale exige l'ordre suivant (triplets), qui est la 2e contrainte de (H6)"
+ },
+ "hyp_h2": {
+  "hypothese": "(H2) spectre absolument continu sur I₃ (Z³, faible désordre) — reste n°1",
+  "condition_numerique_verifiee": {
+   "plateau_C_eta_lambda0.5": [
+    0.2134,
+    0.238
+   ],
+   "c_median_lambda0.5": 0.2282,
+   "fraction_sites_lambda_0.5": 1.0,
+   "fraction_sites_lambda_8": 0.638,
+   "fraction_sites_lambda_24": 0.305,
+   "scan_densite_p": {
+    "1.0": 0.1974,
+    "0.75": 0.1975,
+    "0.5": 0.1986,
+    "0.25": 0.1969
+   },
+   "pentes_PR": {
+    "bande_lambda_0.5": -0.102,
+    "bande_lambda_8": -1.844,
+    "bande_lambda_24": -3.255,
+    "bord_lambda_8": -2.964,
+    "bord_lambda_24": -2.724
+   },
+   "scaling": {
+    "lambda_c": 13.4,
+    "nu": 2.52,
+    "litterature": [
+     16.54,
+     1.57
+    ]
+   },
+   "verdict": "certificat satisfait à faible désordre, échec à λ=24 (fraction < 1/2), coexistence observée"
+  },
+  "enonce_exact_a_prouver": "H2 exact : χ_{I₃}(H)ℓ² ⊂ H_ac, σ_PP ∩ I₃ = σ_SC ∩ I₃ = ∅ (problème 1 de Simon), avec λ₃ explicite",
+  "obstacle_mesure": {
+   "type": "barrière de taille finie sur I₃",
+   "premier_etat": 64,
+   "L_requis": {
+    "eta=1e-2": 90,
+    "eta=1e-3": 186,
+    "eta=1e-4": 402
+   },
+   "rho_I3": 0.0015,
+   "valeur_certificat": "πρ(I₃) ≈ 5e-3",
+   "echelle_preuve": "L = 4^(20m) ≈ 1e193 pour λ=0,1"
+  },
+  "statut": "OUVERT — condition vérifiée, énoncé écrit, obstacle mesuré ; prépublications 2026 non pair-évaluées"
+ },
+ "peer_review_2026": {
+  "pdf_A": {
+   "titre": "Absolutely Continuous Spectrum for Weak-Disorder Anderson Models in Dimensions at Least Three",
+   "auteur": "OpenAI",
+   "date": "23 septembre 2026",
+   "enonce": "Thm 1.1 : I_d ⊂ σ(H) et χ_{I_d}ℓ² ⊂ H_ac pour 0<λ<λ_d, d≥3 ; I₃ = (−6+e₂/2, −6+e₂), e₂ ∈ (0, 1/100)",
+   "certificat": "Prop 2.1 : |A| ≥ N/2, c ≤ ℑr_i ≤ C, Ĝ existe, ℑĜ_ii ≥ c sur A, indépendant de η ; L = 4^(20m) ≫ η⁻¹ avant η → 0",
+   "corollaire": "Cor 1.2 : coexistence AC (I_d) / point pur localisé (J) au même couplage",
+   "ne_prouve_pas": [
+    "le bord de mobilité (problème 1 de Simon)",
+    "la diffusion (problème 3 de Simon)",
+    "l'uniformité en d",
+    "borne effective pour n*(d)"
+   ],
+   "condition_testee": "vérifiée (plateau, c>0 sur ≥ moitié des sites)",
+   "obstacle": "barrière L ≥ 90/186/402 sur I₃",
+   "statut": "NON ÉVALUÉ PAR LES PAIRS"
+  },
+  "pdf_B": {
+   "titre": "Absolutely Continuous Spectrum for the Anderson–Bernoulli Model at Large Disorder and Quantum Percolation in High Dimensions",
+   "auteur": "Liu, Shi, Zhang",
+   "arxiv": "2612.03331v2",
+   "enonce": "Thm 1.1 : composante AC non nulle dans 2d+√(2d)·I pour d ≥ d₀ et λ ≥ 2√(2d)a*, porteur ≥ moitié de la fenêtre, uniforme en λ",
+   "corollaire": "percolation de sites Bernoulli densité 1/2 : composante AC non nulle sur le cluster infini",
+   "ne_prouve_pas": [
+    "d₀ non explicite",
+    "désordre faible",
+    "bord de mobilité",
+    "statistiques"
+   ],
+   "condition_testee": "vérifiée (plateaux 1,08–1,32, fractions 0,50–0,90 pour d=3,4,5)",
+   "statut": "NON ÉVALUÉ PAR LES PAIRS"
+  },
+  "consequence": "si A est confirmé, (H2) passe de « ouvert » à « résolu en d≥3 pour la loi uniforme » et le reste ouvert de GBGS-β se résume à (H5)/(H6) + (H3)"
+ },
+ "preuves": [
+  "Proposition 1 : (H1)-(H4) + (H5) ⟹ BGS pour le billard (transitivité des limites faibles)",
+  "Proposition 2 : (H1)-(H4) + ((H5) ∨ (H6)) ⟹ GBGS-β",
+  "Lemme 2 : structure de la correction SR → −sinc²(πs) (sous H6)",
+  "Lemme 3 : cocycle exact des actions (preuve)",
+  "Lemme 4 : échec du CLT (preuve)",
+  "Lemme 5 : échappement → |A| ≥ ln(1/ε)/(h_top·T) (heuristique, marquée telle quelle)",
+  "Lemme 6 : dualité poids ↔ revivals (preuve exacte)",
+  "Lemme de détermination : R2 = 1 − sinc²(πs) + noyau déterminantiel réel ⇒ noyau sin (preuve)",
+  "Lemme de continuité : les statistiques d'espacement sont des fonctionnelles continues (preuve)"
+ ],
+ "statut_global": {
+  "conjecture": "GBGS-β RESTE UNE CONJECTURE",
+  "explication": "les trois hypothèses centrales (H2), (H5), (H6) sont vérifiées NUMÉRIQUEMENT (condition satisfaite), leur énoncé exact est écrit, et leur obstacle est mesuré — mais aucune n'est prouvée ; la réduction, elle, est prouvée",
+  "conditions_requises": [
+   "prouver (H5)",
+   "prouver (H6)",
+   "prouver (H2)"
+  ]
+ }
+}
