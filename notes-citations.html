@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes de citation — Suite Conjecture BGS</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:#11151a; --line:#232c36;
+    --txt:#dfe7ee; --dim:#8fa3b8; --faint:#5c6b7c;
+    --proved:#6fcf6f; --heur:#e0c060; --open:#e06060; --acc:#6a8caf;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font:15px/1.75 Georgia,'Times New Roman',serif}
+  main{max-width:960px;margin:0 auto;padding:46px 24px 70px}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  h1{font-size:2em;font-weight:400;letter-spacing:2px;margin-bottom:6px}
+  .sub{color:#a0b0c0;font-style:italic;margin-bottom:26px}
+  .warn{background:#1a1408;border:1px solid #56501f;border-left:3px solid var(--heur);
+    border-radius:6px;padding:16px 20px;margin:22px 0;font-size:.92em;color:#d8cfa8}
+  h2{font-size:.8em;letter-spacing:3px;text-transform:uppercase;color:var(--faint);
+    border-bottom:1px solid var(--line);padding-bottom:7px;margin:38px 0 16px}
+  .note{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:15px 20px;margin:12px 0;scroll-margin-top:20px}
+  .note:target{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+  .note h3{font-size:1em;font-weight:400;margin-bottom:6px}
+  .note h3 b{color:var(--acc);font-weight:400;font-family:'Courier New',monospace}
+  .note p{font-size:.9em;color:var(--dim);margin:.35em 0}
+  .note .ctx{font-size:.84em;color:#b9c6d2;background:#0c1116;border-left:2px solid #2a3540;
+    padding:7px 11px;margin:.5em 0;border-radius:0 4px 4px 0}
+  .tag{display:inline-block;font:.62em/1 'Courier New',monospace;letter-spacing:1.2px;
+    padding:3px 8px;border-radius:3px;vertical-align:middle;margin-left:8px}
+  .t-src{background:#331616;color:var(--open);border:1px solid #562727}
+  .t-ok{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  footer{border-top:1px solid var(--line);padding:22px 24px;text-align:center;
+    font-size:.78em;color:var(--faint)}
+  footer a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Notes de citation</h1>
+  <div class="sub">Marqueurs <b style="color:#6a8caf">[citation:N]</b> des documents
+    <a href="index.html">index.html</a> et <a href="index1.html">index1.html</a> — résolus en notes.</div>
+
+  <div class="warn">
+    <strong>Avertissement.</strong> La bibliographie numérotée <em>d'origine</em> de ces deux
+    documents n'a pas été fournie dans la WD. Chaque note ci-dessous donne donc :
+    (1) l'<strong>attribution déduite du contexte immédiat</strong> (les noms sont souvent
+    explicitement cités dans la phrase), (2) l'extrait entourant le marqueur, et
+    (3) le renvoi vers la section vérifiée de la suite
+    (<a href="index1.html">index1.html</a> · <a href="heuristiques.html">heuristiques.html</a> ·
+    <a href="index3.html">index3.html</a>) où le résultat est présenté avec attribution sûre.
+    <span class="tag t-src">SOURCE NON FOURNIE</span> signale les attributions non vérifiables
+    en l'état.
+  </div>
+
+  <h2>index.html — 9 notes distinctes (42 marqueurs)</h2>
+
+  <div class="note" id="i-1">
+    <h3><b>[1]</b> Fraunhofer (1814) — raies d'absorption solaires <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Attribution déduite : Joseph von Fraunhofer, cartographie des raies sombres du spectre
+      solaire (1814). Voir la genèse du spectre dans <a href="heuristiques.html">heuristiques H1</a>
+      et <a href="index3.html">index3 §1</a>.</p>
+    <div class="ctx">« …Au XIXe siècle, Fraunhofer observe les raies sombres du spectre solaire
+      <b>[1][6]</b>. Chaque élément chimique possède sa signature lumineuse… »</div>
+  </div>
+
+  <div class="note" id="i-6">
+    <h3><b>[6]</b> Référence complémentaire du même passage <span class="tag t-src">SOURCE NON FOURNIE</span></h3>
+    <p>Marqueur jumelé avec [1] sur le même énoncé (histoire du spectre solaire). La source
+      numérotée d'origine n'est pas fournie — contexte identique à [1].</p>
+    <div class="ctx">« …raies sombres du spectre solaire <b>[1][6]</b>… »</div>
+  </div>
+
+  <div class="note" id="i-7">
+    <h3><b>[7]</b> Laplace — l'opérateur et la moyenne du voisinage <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Attribution déduite : P.-S. de Laplace (l'opérateur porte son nom ; définition
+      « écart à la moyenne du voisinage » reprise telle quelle). Équations liées :
+      Laplace, Fourier (chaleur), D'Alembert (ondes) — voir
+      <a href="index3.html">index3 §2</a> et <a href="heuristiques.html">H13</a>.</p>
+    <div class="ctx">« L'opérateur de Laplace calcule l'écart entre la valeur d'une fonction en
+      un point et la moyenne de son voisinage <b>[7]</b>. Il apparaît dans l'équation de
+      Laplace… »</div>
+  </div>
+
+  <div class="note" id="i-2">
+    <h3><b>[2]</b> Bachelier (1900/1901) — mouvement brownien en finance <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Attribution déduite : Louis Bachelier, théorie du mouvement brownien appliquée aux
+      marchés (1900-1901), cité nommément dans la phrase.</p>
+    <div class="ctx">« …Navier-Stokes (viscosité), le mouvement brownien (Bachelier 1900)
+      <b>[2][7]</b>. »</div>
+  </div>
+
+  <div class="note" id="i-4">
+    <h3><b>[4]</b> Référence générique du document source <span class="tag t-src">SOURCE NON FOURNIE</span></h3>
+    <p>Le marqueur le plus fréquent (<b>22 occurrences</b>) porté sur des sujets totalement
+      différents : matrices aléatoires (Wigner), invariant topologique (Gauss-Bonnet,
+      Atiyah-Singer), problème de Kac, polygones de Gordon-Webb-Wolpert, ellipse
+      Hezari-Zelditch, contrôle des ondes (whispering gallery), Weil-Petersson, volumes de
+      Mirzakhani, orbites de Gutzwiller, statistique de Wigner. Il s'agit vraisemblablement
+      d'une <em>référence bibliographique générique</em> (ou d'un défaut de numérotation) du
+      document d'origine. Les attributions vérifiables figurent dans
+      <a href="index1.html">index1.html</a> (figures correspondantes) et
+      <a href="heuristiques.html">heuristiques H1–H14</a>.</p>
+    <div class="ctx">Exemples : « …le spectre des noyaux lourds suive les statistiques des
+      matrices aléatoires <b>[4]</b>… » · « …Mark Kac (1966)… <b>[4]</b>… » ·
+      « …volumes de Weil-Petersson… Mirzakhani <b>[4]</b>… »</div>
+  </div>
+
+  <div class="note" id="i-14">
+    <h3><b>[14]</b> Wigner (1955) — statistiques des matrices aléatoires <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Attribution déduite : Eugene Wigner (1955) et la conjecture de Wigner-Dyson /
+      la forme P(s) = (π/2)·s·e^(−πs²/4). Démonstration live :
+      <a href="heuristiques.html">heuristiques H5</a> (GOE diagonalisé en direct).</p>
+    <div class="ctx">« …présentent des statistiques Wigner-Dyson <b>[4][14]</b>… » ·
+      « …Wigner GOE : P(s) = (π/2) s e^(−πs²/4) <b>[14]</b>. »</div>
+  </div>
+
+  <div class="note" id="i-3">
+    <h3><b>[3]</b> Ergodicité quantique — Shnirelman / Zelditch / Colin de Verdière <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Attribution déduite (noms cités dans la phrase) : Shnirelman (1974), Zelditch,
+      Colin de Verdière (1985). Démonstration : <a href="heuristiques.html">heuristiques H7</a>
+      (random wave + scar).</p>
+    <div class="ctx">« …pour un billard ergodique, la majorité des modes propres se délocalisent
+      <b>[3][8][10]</b>. <em>Démontré :</em> ergodicité quantique (Shnirelman 1974, Zelditch,
+      Colin de Verdière 1985) <b>[3][8][10]</b>… »</div>
+  </div>
+
+  <div class="note" id="i-8">
+    <h3><b>[8]</b> Ergodicité quantique — seconde référence du même théorème <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Même groupe de sources que [3] (QE) : référence secondaire du théorème
+      d'ergodicité quantique. Voir <a href="heuristiques.html">H7</a> et
+      <a href="index1.html">index1 figure 7</a>.</p>
+    <div class="ctx">« …modes propres se délocalisent <b>[3][8][10]</b>… »</div>
+  </div>
+
+  <div class="note" id="i-10">
+    <h3><b>[10]</b> Ergodicité quantique — troisième référence du même théorème <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Même groupe de sources que [3] et [8] (les trois marqueurs sont toujours accolés).
+      Voir <a href="heuristiques.html">H7</a>.</p>
+    <div class="ctx">« …modes propres se délocalisent <b>[3][8][10]</b>… »</div>
+  </div>
+
+  <h2>index1.html — 6 notes distinctes (14 marqueurs)</h2>
+
+  <div class="note" id="s-2">
+    <h3><b>[2]</b> Délocalisation par résonances rares <span class="tag t-src">SOURCE NON FOURNIE</span></h3>
+    <p>Source de la figure 12 : mécanisme de résonances entre quasi-modes locaux, seuil
+      minimal de désordre, phase intermédiaire ni Poisson ni RMT. Le texte la présente comme
+      « complémentaire au critère de localisation par moments fractionnaires » — source
+      numérotée d'origine non fournie. Démonstrations correspondantes :
+      <a href="heuristiques.html">heuristiques H11–H12</a>,
+      <a href="problemes-ouverts.html">OP3</a>.</p>
+    <div class="ctx">« …la localisation peut être instable à la formation d'états étendus par
+      résonances rares entre quasi-modes locaux <b>[2]</b>. » · « …un seuil minimal de désordre
+      doit être atteint… <b>[2]</b> » · « …phase intermédiaire… <b>[2]</b> »</div>
+  </div>
+
+  <div class="note" id="s-7">
+    <h3><b>[7]</b> Froese–Hasler–Spitzer (2006) — preuve géométrique de Klein <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Attribution déduite : R. Froese, D. Hasler, H. Spitzer (2006), preuve géométrique du
+      théorème de Klein. Voir <a href="heuristiques.html">heuristiques H11</a> (heatmap du
+      critère ρ_typ/ρ_avg).</p>
+    <div class="ctx">« Froese-Hasler-Spitzer (2006) ont donné une preuve géométrique de ce
+      théorème <b>[7][15]</b>. »</div>
+  </div>
+
+  <div class="note" id="s-15">
+    <h3><b>[15]</b> Froese–Hasler–Spitzer (2006) — référence jumelle <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Second marqueur sur le même énoncé que [7] (même source, numérotation d'origine
+      distincte).</p>
+    <div class="ctx">« …preuve géométrique de ce théorème <b>[7][15]</b>. »</div>
+  </div>
+
+  <div class="note" id="s-8">
+    <h3><b>[8]</b> Klein (1998) — théorème de délocalisation sur l'arbre <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Attribution déduite : Abel Klein (1998), spectre absolument continu à faible désordre
+      sur l'arbre de Bethe. Démonstration : <a href="heuristiques.html">heuristiques H10–H11</a>,
+      <a href="index3.html">index3 §14</a>.</p>
+    <div class="ctx">« Théorème (Klein, 1998) … on a presque sûrement <b>[8]</b>… » ·
+      « le Hamiltonien aléatoire <b>[8][14]</b> »</div>
+  </div>
+
+  <div class="note" id="s-14">
+    <h3><b>[14]</b> Klein (1998) / modèle d'Anderson sur l'arbre — référence jumelle <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Second marqueur du modèle sur l'arbre : « Hamiltonien aléatoire [8][14] » et
+      « résultat fondateur d'Abel Klein (1998) ». Même source que [8].</p>
+    <div class="ctx">« Le modèle d'Anderson sur l'arbre est le Hamiltonien aléatoire
+      <b>[8][14]</b>… » · « …résultat fondateur d'Abel Klein (1998) <b>[14]</b>… »</div>
+  </div>
+
+  <div class="note" id="s-10">
+    <h3><b>[10]</b> Équation auto-cohérente de l'arbre + extension Drogin–Smart <span class="tag t-ok">CONTEXTE EXPLICITE</span></h3>
+    <p>Attribution déduite du texte : la structure d'arbre rend le modèle analysable par une
+      équation auto-cohérente exacte ; Drogin–Smart (2024/2025) ont étendu la délocalisation
+      à toutes les parties du spectre (petit quatrième moment). Voir
+      <a href="heuristiques.html">H10</a> (cavité en direct) et
+      <a href="index1.html">index1 figures 10-11</a>.</p>
+    <div class="ctx">« …la structure d'arbre permet une équation auto-cohérente exacte pour la
+      loi de la fonction de Green… <b>[10]</b> » · « Drogin-Smart ont étendu la délocalisation…
+      <b>[10]</b> »</div>
+  </div>
+
+</main>
+<footer>
+  Notes de citation · Suite Conjecture BGS<br>
+  <a href="synthese.html">⌂ Synthèse</a> ·
+  <a href="index.html">index.html (marqueurs résolus)</a> ·
+  <a href="index1.html">index1.html (marqueurs résolus)</a> ·
+  <a href="heuristiques.html">Heuristiques</a>
+</footer>
+</body>
+</html>

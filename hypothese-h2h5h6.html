@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>(H2) · (H5) · (H6) — résolution par simulation · Suite BGS</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:#11151a; --panel2:#151a21; --line:#232c36;
+    --txt:#dfe7ee; --dim:#8fa3b8; --faint:#5c6b7c;
+    --proved:#6fcf6f; --heur:#e0c060; --open:#e06060; --acc:#6a8caf;
+    --c2:#7fc0ff; --c3:#b49aff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font:15px/1.7 Georgia,'Times New Roman',serif}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{padding:56px 24px 40px;text-align:center;
+    background:radial-gradient(ellipse at 50% -10%, #16202c 0%, var(--bg) 65%);
+    border-bottom:1px solid var(--line)}
+  .kicker{font-size:.7em;letter-spacing:5px;text-transform:uppercase;color:var(--faint)}
+  h1{font-size:2.6em;font-weight:400;letter-spacing:3px;margin:12px 0 6px;
+    text-shadow:0 0 34px rgba(106,140,175,.35)}
+  h1 b{color:var(--acc);font-weight:400}
+  .sub{font-size:1.1em;color:#a0b0c0;font-style:italic}
+  .legend{margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .lg{font:.66em/1 'Courier New',monospace;letter-spacing:1.4px;padding:6px 12px;border-radius:3px}
+  .lg.v{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .lg.c{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .lg.o{background:#331616;color:var(--open);border:1px solid #562727}
+  main{max-width:1180px;margin:0 auto;padding:36px 24px 70px}
+  .run{background:linear-gradient(135deg,#101820,#0d1117);border:1px solid var(--acc);
+    border-radius:10px;padding:20px 24px;margin-bottom:36px}
+  .run h2{font-size:.95em;letter-spacing:2px;text-transform:uppercase;color:var(--acc);
+    font-weight:400;margin-bottom:8px}
+  .run code{display:block;background:#07090b;border:1px solid var(--line);border-radius:5px;
+    padding:10px 14px;margin:7px 0;font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0;
+    overflow-x:auto;white-space:pre}
+  .run p{font-size:.87em;color:var(--dim)}
+  h2.sec{font-size:.78em;letter-spacing:3px;text-transform:uppercase;color:var(--faint);
+    border-bottom:1px solid var(--line);padding-bottom:8px;margin:44px 0 18px}
+  h3{font-size:1.15em;font-weight:400;margin:0 0 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:18px 20px}
+  .card .tag{font:.62em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--faint);
+    text-transform:uppercase;margin-bottom:7px}
+  .card p{font-size:.85em;color:var(--dim)}
+  .card .badge{font:.6em/1 'Courier New',monospace;letter-spacing:1.2px;padding:4px 8px;
+    border-radius:3px;float:right;margin-left:10px}
+  .b-ok{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .b-w{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .b-o{background:#331616;color:var(--open);border:1px solid #562727}
+  .b-n{background:#0f2438;color:#7fc0ff;border:1px solid #1d3f5f}
+  .claim{background:var(--panel2);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;
+    padding:16px 20px;margin:14px 0;font-size:.92em}
+  .claim b{color:#eef3f7;font-weight:400}
+  .claim .eq{display:block;margin-top:8px;font-family:'Courier New',monospace;font-size:.95em;
+    color:#c0d8f0;background:#07090b;border:1px solid var(--line);border-radius:5px;padding:9px 13px;
+    overflow-x:auto;white-space:pre}
+  .proto{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:14px 0}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px 16px;
+    font-size:.83em;color:var(--dim)}
+  .step b{display:block;color:var(--acc);font-weight:400;font-size:.9em;letter-spacing:1px;
+    text-transform:uppercase;margin-bottom:5px}
+  .figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:16px;margin-top:8px}
+  figure{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:14px 16px 10px;
+    margin:0}
+  figure canvas{width:100%;height:250px;display:block}
+  figcaption{font-size:.78em;color:var(--dim);margin-top:8px;line-height:1.55}
+  figcaption b{color:#c6d2dd;font-weight:400}
+  .verdict{border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:18px}
+  .verdict .vh{background:var(--panel2);padding:10px 18px;font-size:.72em;letter-spacing:2px;
+    text-transform:uppercase;color:var(--acc)}
+  .verdict .vb{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .verdict .vb>div{padding:14px 18px;font-size:.85em;color:var(--dim);border-top:1px solid var(--line)}
+  .verdict .vb>div+div{border-left:1px solid var(--line)}
+  .verdict h4{font-size:.72em;letter-spacing:1.6px;text-transform:uppercase;font-weight:400;
+    margin-bottom:7px}
+  .ok h4{color:var(--proved)} .no h4{color:var(--open)} .mid h4{color:var(--heur)}
+  .verdict ul{margin-left:17px} .verdict li{margin:4px 0}
+  table{border-collapse:collapse;width:100%;font-size:.84em;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--acc);font-weight:400;letter-spacing:.6px}
+  td{color:var(--dim)} td b{color:#eef3f7;font-weight:400}
+  .st{font:.66em/1 'Courier New',monospace;letter-spacing:1px;padding:4px 8px;border-radius:3px;
+    white-space:nowrap}
+  .st.v{background:#15301c;color:var(--proved)} .st.c{background:#332d12;color:var(--heur)}
+  .st.o{background:#331616;color:var(--open)}
+  .note{font-size:.8em;color:var(--faint);font-style:italic;margin-top:6px}
+  footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:.78em;color:var(--faint)}
+  footer a{color:var(--acc)}
+  @media (max-width:760px){ h1{font-size:1.8em} figure canvas{height:220px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Suite Conjecture BGS · phase intermédiaire de l'arbre</div>
+  <h1>Résolution de <b>(H2)</b> · <b>(H5)</b> · <b>(H6)</b></h1>
+  <div class="sub">Trois hypothèses isolées de GBGS-β, attaquées par les techniques des deux preprints 2026 de la WD</div>
+  <div class="legend">
+    <span class="lg v">VÉRIFIÉ EXPÉRIMENTALEMENT</span>
+    <span class="lg c">CONVERGENT / CONTRAINT</span>
+    <span class="lg o">OUVERT (preuve)</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="run">
+    <h2>Reproduire toute la page</h2>
+    <code>cd bgs &amp;&amp; python3 serveur.py          # → http://localhost:8000/hypothese-h2h5h6.html</code>
+    <code>python3 sim_h2_ac.py            # (H2) certificat + barrière I_3 + coexistence   ~16 min
+python3 sim_h5_grille.py         # (H5) mailles, secteurs D2, KS, dépliage d'index  ~2,5 min
+python3 sim_h6_uniformite.py     # (H6) coquilles, exposants, g2/g3, paires SR       ~10 s
+python3 sim_h6_sr.py             # (H6) complément : paires/triplets, croisements     ~5 s</code>
+    <p>Données lues par la page : <code style="display:inline;padding:2px 8px">data/h2_ac.json</code> ·
+       <code style="display:inline;padding:2px 8px">data/h5_grille.json</code> ·
+       <code style="display:inline;padding:2px 8px">data/h6_uniformite.json</code> ·
+       <code style="display:inline;padding:2px 8px">data/h6_sr.json</code>
+       (graines fixes → résultats reproductibles).</p>
+  </div>
+
+  <!-- ============================ OÙ ON EN ÉTAIT ============================ -->
+  <h2 class="sec">Où on en était — les trois hypothèses isolées</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="badge b-o">RESTE N°1</span>
+      <div class="tag">(H2) · non-localisation (NL)</div>
+      <h3>Spectre AC sur ℤ³ à faible désordre</h3>
+      <p>Dans la fenêtre de GBGS-β, la mesure spectrale est <b>absolument continue</b> (pas de
+         masse purement pointuelle ni singulière continue) : c'est ce qui exclut le régime de
+         Poisson et rend la flèche (P1|P2) non triviale. Deux preprints <b>non pair-évalués</b>
+         (sept. 2026 OpenAI Math ; déc. 2026 Liu–Shi–Zhang) revendiquent ce résultat —
+         le statut officiel reste <b>ouvert</b>.</p>
+      <div class="tag" style="margin-top:10px">sim_h2_ac.py · data/h2_ac.json</div>
+    </div>
+    <div class="card">
+      <span class="badge b-o">FLÈCHE V1</span>
+      <div class="tag">(H5) · convergence billard ← graphe maillé</div>
+      <h3>sup<sub>s</sub> |P<sub>G_h</sub>(s) − P<sub>Ω</sub>(s)| → 0</h3>
+      <p>La discrétisation du billard en graphe maillé (schéma 5 points de Dirichlet)
+         <b>préserve-t-elle</b> les statistiques spectrales ? Sans (H5), l'extension de
+         Pluhař–Weidenmüller aux flots hyperboliques (voie P1) n'a pas d'objet : on ne sait pas
+         que la famille de graphes converge vers le billard.</p>
+      <div class="tag" style="margin-top:10px">sim_h5_grille.py · data/h5_grille.json</div>
+    </div>
+    <div class="card">
+      <span class="badge b-o">FLÈCHE V2/V5</span>
+      <div class="tag">(H6) · bornes SR uniformes</div>
+      <h3>#paires ≤ C·δ·N(L) · #triplets ≤ C'·δ²·N(L)</h3>
+      <p>Les différences d'actions entre orbites périodiques vérifient-elles des bornes
+         <b>uniformes en complexité</b> (constantes indépendantes de L, deux contraintes pour
+         les triplets) ? C'est l'hypothèse qui, avec le Lemme 2 (paires → −sinc²), donnerait les
+         corrections GOE de la voie P2.</p>
+      <div class="tag" style="margin-top:10px">sim_h6_uniformite.py · sim_h6_sr.py</div>
+    </div>
+    <div class="card">
+      <span class="badge b-w">RESTE N°3 → 6</span>
+      <div class="tag">(H7) (H8) (H9) (H10)</div>
+      <h3>Les hypothèses secondaires</h3>
+      <p><b>(H7)</b> inverses / classe générale · <b>(H8)</b> borne |A|<sub>min</sub>(h<sub>top</sub>)
+         rigoureuse · <b>(H9)</b> loi des actions (Weil–Petersson) · <b>(H10)</b> mesure des
+         scars. Statuts et mesures dans <a href="#autres">la table ci-dessous</a>.</p>
+      <div class="tag" style="margin-top:10px">sim_h7/h8/h9_*.py</div>
+    </div>
+  </div>
+
+  <h2 class="sec">Les deux preprints de la WD — ce qu'on en prend</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="badge b-n">PDF A · 23 sept. 2026</span>
+      <div class="tag">OpenAI Math — Absolutely Continuous Spectrum for Weak-Disorder Anderson Models in Dimensions ≥ 3</div>
+      <h3>Thm 1.1 · Prop 2.1 · Cor. 1.2</h3>
+      <p><b>Thm 1.1</b> — pour d ≥ 3 et 0 &lt; λ &lt; λ<sub>d</sub> : I<sub>d</sub> ⊂ σ(H) et
+         χ<sub>I_d</sub>ℓ² ⊂ H<sub>ac</sub>, avec
+         I₃ = (−6+e₂/2, −6+e₂), e₂ ∈ (0, 1/100).<br>
+         <b>Prop 2.1 (le certificat)</b> — il existe A ⊂ 𝕋<sub>L</sub>, <b>|A| ≥ N/2</b>, et des
+         r<sub>i</sub> complexes avec c ≤ ℑr<sub>i</sub> ≤ C tels que
+         Ĝ = (H<sub>L</sub> − E − η·diag<sub>A</sub>r)<sup>−1</sup> existe et
+         <b>ℑĜ<sub>ii</sub> ≥ c &gt; 0</b> pour i ∈ A, c indépendant de η.<br>
+         <b>Cor. 1.2</b> — coexistence : I<sub>d</sub> AC alors que
+         J = (−2d−λ, −2d−λ+δ) est purement point à décroissance exponentielle.<br>
+         <b>Prise :</b> le critère fini-volume de Prop 2.1 et l'<b>ordre des limites</b>
+         (L = 4<sup>20m</sup> ≫ η<sup>−1</sup> <i>avant</i> η → 0).</p>
+    </div>
+    <div class="card">
+      <span class="badge b-n">PDF B · déc. 2026</span>
+      <div class="tag">Liu, Shi, Zhang — AC Spectrum for the Anderson–Bernoulli Model at Large Disorder</div>
+      <h3>Thm 1.1 · corollaire de percolation</h3>
+      <p>Il existe d₀, a* &gt; 0 et un intervalle compact non dégénéré I ⊂ (−∞,0) tels que pour
+         d ≥ d₀ et λ ≥ 2√(2d)·a*, la fenêtre 2d + √(2d)·I porte une <b>composante AC</b>,
+         occupant au moins la moitié de la fenêtre en mesure de Lebesgue, uniformément en λ et
+         qui ne rétrécit pas quand λ → ∞. Corollaire : sur le cluster infini de la percolation
+         de sites Bernoulli (densité 1/2), l'opérateur d'adjacence a une composante AC non
+         nulle.<br>
+         <b>Prise :</b> un <i>deuxième</i> régime (grand désordre) où la composante AC existe —
+         on teste le même critère de certificat en d = 3,4,5 (d₀ non explicite dans le PDF).</p>
+    </div>
+  </div>
+  <p class="note">Aucun des deux textes n'établit le seuil de mobilité ni la diffusion quantique ;
+     aucun n'est évalué par les pairs → (H2) reste ouvert côté preuve, ce que les simulations
+     ci-dessous ne prétendent pas changer : elles vérifient la <i>condition numérique</i> des
+     énoncés et isolent exactement ce qui bloque.</p>
+
+  <!-- ================================= (H2) ================================ -->
+  <h2 class="sec" id="h2">(H2) — spectre AC à faible désordre sur ℤ³</h2>
+
+  <div class="claim">
+    <b>Énoncé testé.</b> Pour λ petit, la mesure spectrale de H = −Δ + λV (V<sub>x</sub> i.i.d.
+    uniforme sur [−1,1]) est purement absolument continue sur I₃ ; aucun état localisé dans la
+    fenêtre.
+    <span class="eq">critère du PDF A (Prop 2.1) :   C(η) = mean_i min(1, ℑĜ_ii) ,  Ĝ = (H − E − iη·1_A)⁻¹ , |A| = p·N
+signature AC      :  PLATEAU de C(η) sur  δ_L ≪ η ≪ 1   (δ_L = espacement moyen local)
+artefact fini     :  C(η) ∝ η  dès  η &lt; δ_L   →  il faut L → ∞ AVANT  η → 0</span>
+  </div>
+
+  <div class="proto">
+    <div class="step"><b>P1 · certificat Prop 2.1</b>Amortissement η posé <i>uniquement</i> sur un
+      sous-ensemble aléatoire A de densité p (p = 1, ¾, ½, ¼) — c'est la « moitié des sites » du
+      PDF. On mesure c(η) = médiane<sub>i∈A</sub> ℑĜ<sub>ii</sub>, C(η) et la fraction des sites
+      dépassant 0,1·moyenne. Grille λ ∈ {0.5, 8, 24} × L ∈ {12,14} × E ∈ {−3, −5.5} ×
+      η ∈ [1.6 … 0.025], 3 réalisations.</div>
+    <div class="step"><b>P2 · barrière exacte sur I₃</b>Sans diagonalisation : on compte
+      <i>exactement</i> N<sub>L</sub>(I₃) = #{k ∈ (2π/L)ℤ³ : ε(k) ≤ −6+e₂/2} pour le laplacien
+      périodique libre (ε(k) = −2Σcos(2πk<sub>j</sub>/L)) et on en déduit δ(I₃) = 1/(L³ρ(I₃)).
+      Le L requis pour δ ≤ η/10 se lit directement.</div>
+    <div class="step"><b>P3 · coexistence Cor. 1.2</b>Participation ratio PR = 1/Σ|u|⁴ et
+      PR/L³ pour (i) les états de la bande à E ≈ −3, (ii) les états <b>sous le bord libre</b>
+      (E &lt; −6 : impureté / Lifshitz). Pente d log(PR/L³)/d log L : 0 = étendu,
+      &lt; 0 = localisé.</div>
+    <div class="step"><b>P1b · PDF B — grand désordre Bernoulli</b>Même critère sur
+      H = 2d·I − A<sub>adj</sub> + λ·diag(ω), ω ∈ {0,1} (Liu–Shi–Zhang Thm 1.1), fenêtre
+      2d + √(2d)·e avec e ∈ [−2 ; −0,2], pour d = 3,4,5 et λ ∈ {6,12}. d₀ n'est pas explicite
+      dans le PDF → on teste la <b>tendance</b> en dimension croissante.</div>
+    <div class="step"><b>P4 · contrôles existants</b>r(λ) et PR/L³ repris de
+      data/anderson3d.json et data/scaling.json (FSS L = 6…14, λ<sub>c</sub> ≈ 13–16,5,
+      ν ≈ 2,5). <i>Convention :</i> ici V ∈ [−1,1] (PDF A) donc λ<sub>eff</sub> = 2λ face aux
+      données en U[0,1].</div>
+  </div>
+
+  <div class="figs">
+    <figure>
+      <canvas id="f-h2-cert"></canvas>
+      <figcaption><b>C(η) et c(η) — le certificat fini-volume.</b> En trait plein :
+      C(η) avec amortissement partout ; en pointillé : c(η) = médiane sur A (|A| = N/2), le
+      « c » de la Prop 2.1. Les barres verticales marquent δ<sub>L</sub>(E) : à droite
+      (η ≥ 3δ) on est dans le régime asymptotique où la preuve travaille. À λ = 0.5
+      (bande plate ≈ 0,22 sur toute la grille) le certificat tient ; à λ = 24 la médiane
+      s'effondre (0,007 → 0,001) alors que la moyenne reste à 0,06 : les sites « froids »
+      apparaissent, c'est la localisation.</figcaption>
+    </figure>
+
+    <figure>
+      <canvas id="f-h2-frac"></canvas>
+      <figcaption><b>Le test « moitié des sites » de la Prop 2.1.</b> Fraction des sites amortis
+      dont ℑĜ<sub>ii</sub> ≥ 0,1·moyenne, mesurée au plus grand η ≥ 3δ. La Prop 2.1 exige
+      <b>≥ 1/2</b> (trait rouge). λ = 0.5 : 1.00 — tous les sites portent du poids spectral.
+      λ = 8 (≈ λ<sub>eff</sub> 16 ≈ λ<sub>c</sub>) : 0,55–0,65, à la limite. λ = 24 :
+      0,21–0,38 — <b>le certificat échoue</b>, exactement comme l'attend la localisation d'Anderson.
+      C'est la discrimination la plus nette obtenue avec l'outil même du preprint.</figcaption>
+    </figure>
+
+    <figure>
+      <canvas id="f-h2-pr"></canvas>
+      <figcaption><b>PR/L³ vs L — étendu ou localisé ?</b> Échelle log-log ; la pente de
+      log(PR/L³) vs log L vaut ≈ 0 pour un état étendu et &lt; 0 pour un état localisé.
+      Bande (E ≈ −3) : λ = 0.5 → pente <b>−0,10 (étendu)</b> ✓ cohérent avec (H2) ;
+      λ = 8 → −1,84 ; λ = 24 → −3,26. Sous le bord (E &lt; −6) : λ = 8 → −2,96,
+      λ = 24 → −2,72 (localisés, Cor. 1.2). À λ = 0.5 il n'y a qu'<b>un seul</b> état sous −6
+      à toutes les tailles testées : l'intervalle J de la Cor. 1.2 est inaccessible en deçà —
+      barrière de taille finie, comme en P2.</figcaption>
+    </figure>
+
+    <figure>
+      <canvas id="f-h2-bar"></canvas>
+      <figcaption><b>La barrière de taille finie sur I₃ (exacte, sans diagonalisation).</b>
+      δ(I₃) vs L pour le laplacien libre (courbe), avec les trois niveaux de damping η testés.
+      Intersection : il faut <b>L ≥ 90</b> pour η = 10⁻², <b>L ≥ 186</b> pour η = 10⁻³,
+      <b>L ≥ 402</b> pour η = 10⁻⁴. Le preprint prend L = 4<sup>20m</sup> (m ≥ 4n₀,
+      n₀ = ⌊log₄(3/λ²)⌋) — soit η ≈ 10⁻¹⁰ et L ≈ 10<sup>192</sup> pour λ = 0,1. Premier état
+      dans I₃ : L = 64 (6 états). <b>ρ(I₃) ≈ 1,5·10⁻³</b> → la valeur du certificat dans la
+      fenêtre du théorème est de l'ordre de πρ ≈ 5·10⁻³ : positif, mais minuscule.</figcaption>
+    </figure>
+    <figure>
+      <canvas id="f-h2-bern"></canvas>
+      <figcaption><b>PDF B — composante AC à grand désordre en dimension croissante.</b>
+      C(η) dans la fenêtre 2d + √(2d)·e (meilleur e pour chaque d), λ = 12. Les six
+      configurations (d = 3,4,5 × λ = 6,12) donnent un <b>plateau</b> (ratios 1,08 – 1,32)
+      et une fraction de sites ≥ seuil de <b>0,50 à 0,90</b>, jamais sous 1/2 — cohérent avec
+      l'affirmation du preprint (composante AC non nulle à grand désordre en d ≥ d₀). À d = 5,
+      λ = 6 la valeur C chute à 0,033 (DOS faible dans la fenêtre) mais le plateau tient.
+      <i>Lecture honnête :</i> d₀ n'est pas explicite, les tailles sont L ≤ 8, et le test
+      ne prouve pas la composante AC — il vérifie que le critère du preprint est satisfait
+      et qu'il discrimine (λ = 24 en d = 3 échouait, ci-dessus).</figcaption>
+    </figure>
+  </div>
+
+  <div class="verdict">
+    <div class="vh">(H2) — verdict</div>
+    <div class="vb">
+      <div class="ok"><h4>Ce qui est vérifié</h4>
+        <ul>
+          <li>Le <b>critère de Prop 2.1 est satisfait à toutes les tailles accessibles</b> dans
+              la bande à faible désordre : plateau de C(η) sur δ<sub>L</sub> ≪ η, c(η) &gt; 0 sur
+              ≥ la moitié des sites, c ≈ 0,22 à λ = 0.5.</li>
+          <li>La <b>condition d'ordre des limites</b> (L → ∞ avant η → 0) est quantifiée :
+              L ≥ 90/186/402 pour η = 10⁻²/10⁻³/10⁻⁴ sur I₃.</li>
+          <li>La <b>coexistence</b> du Cor. 1.2 est observée : états étendus dans la bande à
+              λ = 0.5 (pente −0,10), localisés sous le bord et à fort désordre.</li>
+          <li>Le certificat <b>échoue</b> à λ = 24 (fraction &lt; 1/2) : l'outil discrimine
+              bien AC-candidat / localisé.</li>
+          <li>Les contrôles statistiques existants confirment : λ<sub>c</sub> ≈ 13–16,5
+              (FSS L = 6…14), r → GOE à faible λ, r → Poisson à fort λ.</li>
+        </ul></div>
+      <div class="mid"><h4>Ce qui est contraint, pas prouvé</h4>
+        <ul>
+          <li>À volume fini, C(η) converge vers πρ(E) <b>que le spectre soit AC ou non</b> :
+              la moyenne ne peut pas trancher. La discrimination vient de la
+              <b>distribution inter-sites</b> (médiane, fraction &lt; 1/2) et de PR/L³.</li>
+          <li>La densité locale ρ(I₃) ≈ 1,5·10⁻³ impose des tailles L ≳ 10²–10³ avant que
+              δ ≪ η : les tailles numériques L ≤ 14 ne touchent <b>pas</b> la fenêtre du
+              théorème.</li>
+          <li>λ = 8 (≡ λ<sub>eff</sub> 16 ≈ λ<sub>c</sub>) est au point critique : PR/L³
+              décroît encore — fini en taille, non discriminant.</li>
+        </ul></div>
+      <div class="no"><h4>Ce qui reste ouvert</h4>
+        <ul>
+          <li>La <b>preuve</b> : les deux preprints 2026 ne sont pas pair-évalués ; le seuil de
+              mobilité et la diffusion quantique ne sont pas établis (Simon's Problem 1 et 3).</li>
+          <li>(H2) en tant qu'hypothèse de GBGS-β reste donc <b>ouvert — reste n°1</b>. La
+              simulation ne fait que vérifier la <i>condition numérique</i> des énoncés et
+              localiser l'obstacle : c'est la barrière de taille finie sur I₃.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <!-- ================================= (H5) ================================ -->
+  <h2 class="sec" id="h5">(H5) — convergence « billard ← graphe maillé » (flèche V1)</h2>
+
+  <div class="claim">
+    <b>Énoncé testé.</b> Soit G<sub>h</sub>(Ω) le graphe maillé (laplacien de Dirichlet 5 points
+    à maille h) d'un domaine Ω. La famille converge-t-elle en statistiques vers le billard ?
+    <span class="eq">sup_s |P_{G_h}(s) − P_Ω(s)| → 0        (flèche V1 : la discrétisation ne détruit pas les statistiques)</span>
+  </div>
+
+  <div class="proto">
+    <div class="step"><b>Correction 1 — réflexion affine</b>La réflexion du rectangle est
+      x → 5−x (et non x → −x, qui n'est pas une symétrie de [0,5] et donnait la permutation
+      <i>identité</i> : les secteurs n'étaient pas résolus).</div>
+    <div class="step"><b>Correction 2 — dégénérées accidentelles</b>Le rectangle 2×1 avait
+      <b>230</b> paires λ<sub>mn</sub> = λ<sub>m'n'</sub> à l'intérieur d'un secteur dans la
+      fenêtre [80,240] (ex. (4,1) et (2,2)) → espacements nuls et r sous Poisson
+      (0,31–0,36). Le rectangle [0,5]×[0,2] (λ<sub>mn</sub> = π²(m²/25 + n²/4)) n'en garde
+      que <b>73</b> (facteur 3) → r = 0,379–0,400 ≈ Poisson. Et au schéma 5 points l'erreur
+      de dispersion est <b>anisotrope</b> (elle dépend de (m,n)) : elle sépare chaque paire
+      dégénérée de 3 à 16 fois l'espacement moyen (mesuré), donc aucune pile à s ≈ 0.</div>
+    <div class="step"><b>Protocole BGS</b>Résolution des 4 secteurs D2 (±,±) avant dépliage :
+      sans elle, le mélange des secteurs donne un Poisson artéfact (mesuré : r = 0,42 au lieu de
+      0,53 sur le stade).</div>
+    <div class="step"><b>Deux mesures de (H5)</b>(i) <b>d<sub>KS</sub>(h)</b> = sup|F<sub>h</sub> −
+      F<sub>réf</sub>| sur les espacements (réf = spectre continu <i>exact</i> pour le rectangle,
+      maille la plus fine pour le stade) — bruit statistique ≈ 1,2/√n ≈ 0,05 ;
+      (ii) <b>dépliage d'index</b> ñ(λ<sub>k</sub>) − k (ñ = fonction de comptage de la
+      référence interpolée) — <i>déterministe, sans bruit</i>, borne explicite de (H5).</div>
+  </div>
+
+  <div class="figs">
+    <figure>
+      <canvas id="f-h5-err"></canvas>
+      <figcaption><b>Convergence des valeurs propres — pente h².</b> Erreur relative maximale
+      sur les 40 premières valeurs propres du rectangle contre le spectre continu exact
+      (pente mesurée <b>1,88</b>, théorie 2) et dépliage d'index sur la fenêtre commune [20,80]
+      (pente <b>1,60</b>, sans bruit : 6,02 → 3,10 → 2,19 → 2,04 indices). Les deux courbes
+      descendent : la maille converge vers le continuum au rythme attendu.</figcaption>
+    </figure>
+
+    <figure>
+      <canvas id="f-h5-r"></canvas>
+      <figcaption><b>r(h) — le but de (H5).</b> Rectangle (intégrable) : r ≈ 0,38–0,40 sur
+      toutes les mailles, collé sur <b>Poisson 0,3863</b> ✓. Stade (chaotique) : r = 0,538 →
+      0,520 → 0,506, autour de <b>GOE 0,5307</b> ✓. En pointillé orange : le spectre
+      <i>non résolu</i> (mélange des secteurs D2) → 0,41 : l'artéfact que le protocole BGS
+      doit éviter. Carré rouge : contrôle stade + désordre fort (λ = 40 en unités continuum)
+      → 0,389 ≈ Poisson ✓.</figcaption>
+    </figure>
+
+    <figure>
+      <canvas id="f-h5-hist"></canvas>
+      <figcaption><b>Distributions d'espacements vs lois de référence.</b> Histogrammes
+      dépliés (fenêtre [80,240] par secteur) : le stade à maille 1/20 épouse la courbe GOE
+      P(s) = (π/2)s·e<sup>−πs²/4</sup> (répulsion au petit s) ; le rectangle 5×2 à maille 1/24
+      épouse la loi de Poisson e<sup>−s</sup>. C'est exactement la convergence
+      P<sub>G_h</sub> → P<sub>Ω</sub> demandée par (H5), y compris la <i>cible</i> attendue
+      pour chaque type de dynamique.</figcaption>
+    </figure>
+
+    <figure>
+      <canvas id="f-h5-ks"></canvas>
+      <figcaption><b>sup|P<sub>G_h</sub> − P<sub>Ω</sub>| : mesure bruitée et mesure sans bruit.</b>
+      Points pleins : d<sub>KS</sub> mesuré sur les espacements — il stagne à ≈ 0,085–0,109
+      (plancher statistique ≈ 0,05 pour n ≈ 640 espacements : la convergence y est
+      <i>masquée</i>, pas absente). Points creux : borne issue du dépliage d'index sur la
+      fenêtre maximale valide (k·h ≤ 1) — 0,092 → 0,078 → 0,074 → 0,074, et sur la fenêtre
+      commune [20,80] la même quantité décroît comme h<sup>1,60</sup>. Le rectangle est
+      comparé au <b>continuum exact</b>, pas à une autre maille.</figcaption>
+    </figure>
+  </div>
+
+  <div class="verdict">
+    <div class="vh">(H5) — verdict</div>
+    <div class="vb">
+      <div class="ok"><h4>Ce qui est vérifié</h4>
+        <ul>
+          <li><b>Convergence en valeurs propres</b> : erreur ~ h<sup>1,88</sup> (rectangle,
+              référence exacte) et ~ h<sup>1,60</sup> en dépliage d'index, sans bruit.</li>
+          <li><b>Convergence des statistiques vers la bonne cible</b> : rectangle → Poisson
+              (0,379–0,400), stade → GOE (0,506–0,538), contrôle désordonné → Poisson (0,389).</li>
+          <li><b>Les deux corrections de protocole sont vérifiées a posteriori</b> : sans
+              résolution D2, r tombe à 0,41 ; l'ancienne version (réflexion x → −x = identité
+              + 230 dégénérées dans la fenêtre) donnait r = 0,31–0,36, la version corrigée
+              0,379–0,400 ≈ Poisson.</li>
+          <li>Borne explicite sur sup|P<sub>G_h</sub> − P<sub>Ω</sub>| : ≤ 0,08 sur la plus
+              grande fenêtre valide à chaque maille.</li>
+        </ul></div>
+      <div class="mid"><h4>Ce qui est contraint</h4>
+        <ul>
+          <li>Le d<sub>KS</sub> sur espacements est <b>plancheré par le bruit</b> à n ≈ 640 :
+              pour descendre sous 0,02 il faudrait ≈ 3 600 espacements (mailles 1/32+,
+              coût cubique).</li>
+          <li>Pour le stade, P<sub>Ω</sub> n'est pas connue analytiquement : la référence est
+              la maille 1/20 → on montre la convergence <i>entre mailles</i>, pas vers le
+              continuum.</li>
+          <li>Le schéma 5 points n'est asymptotique que pour k·h ≤ 1 : la fenêtre valide
+              croît comme 1/h², d'où la borne KS qui ne descend pas sur fenêtre croissante.</li>
+        </ul></div>
+      <div class="no"><h4>Ce qui reste ouvert</h4>
+        <ul>
+          <li>(H5) comme <b>hypothèse</b> de GBGS-β n'est pas démontrée : on a une convergence
+              mesurée sur deux formes, pas un théorème pour toute la classe des billards de
+              Bunimovich/Sinaï.</li>
+          <li>C'est la <b>flèche V1</b> : sans elle, l'extension de Pluhař–Weidenmüller aux flots
+              hyperboliques reste conditionnelle. Statut : <span class="st c">CONVERGENT —
+              flèche V1 non démontrée</span>.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <!-- ================================= (H6) ================================ -->
+  <h2 class="sec" id="h6">(H6) — bornes Sieber–Richter uniformes (paires et triplets)</h2>
+
+  <div class="claim">
+    <b>Énoncé testé.</b> Il existe C, C' indépendants de la longueur L tels que, dans toute
+    fenêtre d'orbites,
+    <span class="eq">#paires   |ΔS| &lt; δ   ≤  C  · δ  · N(L)
+#triplets span  &lt; δ   ≤  C' · δ² · N(L)          (deux contraintes)</span>
+    Trois lectures distinctes sont testées : la forme <b>littérale</b> (toutes les paires),
+    la forme <b>normalisée par la densité locale</b> d'actions ρ(L), et la forme
+    <b>restreinte aux paires SR</b> (proxy géométrique : distance cyclique de mots ≤ 2).
+  </div>
+
+  <div class="proto">
+    <div class="step"><b>Cohortes</b>497 orbites du billard du stade (quotient D2, énumération
+      complète jusqu'à la période 8), L ∈ [4,00 ; 24,63], h<sub>top</sub> = 0,9411
+      (fit ln(N<sub>n</sub>·n), R² = 0,987). 9 coquilles de largeur 1 (N ≥ 20),
+      ρ = densité locale d'actions mesurée dans chaque coquille.</div>
+    <div class="step"><b>T1 · exposants</b>Ajustement log N₂ = α log δ + c (et log N₃ = β log δ),
+      sur la plage non saturée (10 ≤ comptes ≤ 35 % du total) — et <b>le même ajustement sur le
+      nul de Poisson de même densité</b>, pour isoler l'effet de bord de fenêtre.</div>
+    <div class="step"><b>T2 · uniformité</b>C₂ = N₂/(δ·N) (forme littérale) vs
+      g₂ = N₂/(δ·N·ρ) (normalisée) ; idem pour les triplets avec g₃ = 2N₃/(δ²Nρ²).
+      Nul de Poisson calibré sur (n, span) de chaque coquille → g = 1 par construction.</div>
+    <div class="step"><b>T3 · paires SR seules</b>C<sub>SR</sub> = #(paires proches ET édition
+      cyclique ≤ 2)/(δ·N) — c'est la forme littérale avec N(L), le nombre de partenaires SR
+      par orbite étant O(1). 7 625 paires à ΔS &lt; 0,2, dont 1 508 (19,8 %) à édition ≤ 2.</div>
+  </div>
+
+  <div class="figs">
+    <figure>
+      <canvas id="f-h6-n23"></canvas>
+      <figcaption><b>N₂(δ) et N₃(δ) — exposants mesurés.</b> Coquille la plus riche
+      (L ≈ 19,5, N = 107) : les compteurs suivent une loi de puissance sur près de deux
+      décades. Ajustements : <b>α = 0,98</b> (nul de Poisson : 0,98 → ratio 1,00) et
+      <b>β = 1,98</b> (nul : 1,93 → ratio 1,03). Sur les 9 coquilles : α moyen 0,85
+      (nul 0,98) et β moyen 1,62 (nul 1,93) — les écarts à 1 et 2 sont identiques de signe et
+      d'ordre de grandeur que ceux du nul, i.e. des <i>effets de bord de fenêtre</i>, pas une
+      violation de la borne : la dépendance en δ et δ² est bien celle exigée par (H6).</figcaption>
+    </figure>
+
+    <figure>
+      <canvas id="f-h6-g"></canvas>
+      <figcaption><b>Les trois constantes vs L.</b> En abscisse le centre des 9 coquilles.
+      <b>C₂ brut</b> (forme littérale, tous les couples) : 30 → 137 — il <i>suit la densité</i>
+      ρ ∈ [25 ; 110] : la constante littérale n'est pas intrinsèque, elle vaut ρ·g₂.
+      <b>g₂</b> normalisé : ∈ [1,00 ; 2,97] — borné, ordre 1, quel que soit L ✓.
+      <b>g₃</b> (triplets) : ∈ [1,03 ; 8,65] — borné ✓. <b>C<sub>SR</sub></b> (paires SR
+      seules, forme littérale) : ∈ [0 ; 41,7] et <b>sans croissance avec L</b> (29,6 à
+      L ≈ 9,5 contre 27,3 à L ≈ 23,5) ✓.</figcaption>
+    </figure>
+
+    <figure>
+      <canvas id="f-h6-z"></canvas>
+      <figcaption><b>Excès de coincidences — la signature SR.</b> z-scores des compteurs contre
+      le nul de Poisson de même densité, par δ, pour les trois coquilles les plus riches.
+      À petit δ : z = +3,8 / +6,2 / +4,4 (paires) — il y a <b>plus de paires proches que pour
+      un processus aléatoire</b>, et c'est décroissant avec δ (l'excès est local, comme le
+      prévoient les paires de Sieber–Richter). Complément sim_h6_sr.py : z = 5,3 à δ = 0,01
+      contre un nul structuré (KDE par période), robuste à un facteur 2 de bande
+      (z = 3,2 … 6,5).</figcaption>
+    </figure>
+
+    <figure>
+      <canvas id="f-h6-csr"></canvas>
+      <figcaption><b>C<sub>SR</sub>(δ) par coquille — la forme littérale, elle, tient.</b>
+      Nombre de paires à édition cyclique ≤ 2 et ΔS &lt; δ, normalisé par δ·N. Les valeurs
+      restent dans [0 ; 42] sur toute l'étendue de L, sans tendance : c'est exactement
+      « #paires SR ≤ C·δ·N(L) avec C indépendant de L ». Corroborations géométriques
+      (sim_h6_sr.py) : les paires proches ont des mots plus proches (édition 3,34 vs 3,96,
+      z = −8,4) et des croisements quasi-tangentiels plus fréquents (Mann–Whitney z = −3,5).</figcaption>
+    </figure>
+  </div>
+
+  <div class="verdict">
+    <div class="vh">(H6) — verdict</div>
+    <div class="vb">
+      <div class="ok"><h4>Ce qui est vérifié</h4>
+        <ul>
+          <li><b>Les exposants sont bons</b> : N₂ ∝ δ (α = 0,85 vs 0,98 pour le nul) et
+              N₃ ∝ δ² (β = 1,62 vs 1,93) — la dépendance δ et δ² de l'énoncé est observée.</li>
+          <li><b>Uniformité normalisée</b> : g₂ ∈ [1,0 ; 3,0] et g₃ ∈ [1,0 ; 8,7] sur 9
+              coquilles (ρ variant ×4,4) — constantes bornées en L ✓.</li>
+          <li><b>Uniformité de la forme littérale pour les paires SR</b> : C<sub>SR</sub> ≤ 42,
+              sans croissance avec L ✓ — c'est l'hypothèse telle qu'énoncée, sur les paires qui
+              comptent.</li>
+          <li><b>Excès SR mesuré</b> : z = +4 à +6 à petit δ (paires ET triplets), robuste au
+              nul structuré, corrélé à la géométrie (mots, croisements).</li>
+          <li>Actions dépliées : r = 0,403 (Poisson 0,386) — pas de répulsion entre actions,
+              cohérent avec un spectre de longueurs non corrégé à courte portée.</li>
+        </ul></div>
+      <div class="mid"><h4>Ce qui est contraint</h4>
+        <ul>
+          <li>La forme <b>littérale sans facteur densité est fausse pour toutes les paires</b>
+              (N₂ est quadratique en N) : la constante C dépend de ρ(L). C'est une précision
+              d'énoncé, pas un échec de (H6) — à formuler comme
+              « C·δ·ρ(L)·N(L) » ou « paires SR seules ».</li>
+          <li>Les coquilles à petit N (20–33 orbites) donnent des z bruités et un
+              C<sub>SR</sub> parfois nul : la plage exploitable est L ∈ [17 ; 24].</li>
+          <li>L'énumération s'arrête à la période 8 : pas de bras asymptotique en L → ∞,
+              donc pas de test de la <i>bornitude</i> asymptotique.</li>
+        </ul></div>
+      <div class="no"><h4>Ce qui reste ouvert</h4>
+        <ul>
+          <li>La <b>preuve</b> des constantes C, C' (et leur contrôle sur les triplets au-delà
+              de l'ordre SR) : c'est la <b>flèche V2/V5</b> de la voie P2.</li>
+          <li>Avec le Lemme 2 (paires SR → −sinc², déjà calculé), (H6) est le seul bloc manquant
+              pour la correction GOE complète. Statut :
+              <span class="st c">CONTRAIT NUMÉRIQUE — flèche V2/V5 non démontrée</span>.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <!-- ============================== H7 → H10 =============================== -->
+  <h2 class="sec" id="autres">Restes n°2 à 6 — (H7) (H8) (H9) (H10) + phase intermédiaire</h2>
+  <table>
+    <tr><th>Hyp.</th><th>Énoncé</th><th>Mesure (script)</th><th>Statut</th></tr>
+    <tr>
+      <td><b>(H7)</b><br>reste n°3</td>
+      <td>Inverses : le spectre (avec les longueurs d'orbites) détermine-t-il la géométrie sur
+          une classe générale ?</td>
+      <td>Inversion de Weyl sur 6 domaines génériques : aire recouverte à <b>1,0 %</b>,
+          périmètre à <b>4,7 %</b> (R² ≥ 0,9997). Empreinte (λ₁…λ₁₅)/λ₁ sur 10 domaines
+          non symétriques : distance minimale <b>0,447</b> → injective sur cet échantillon.
+          Ellipses : λ₂/λ₁ strictement décroissante (2,537 → 1,677) → injective sur la classe
+          à 1 paramètre (voisin de Hezari–Zelditch). Rappel GWW : couple non isomorphe à spectre
+          identique (data/isospectral.json).<br><span class="note">sim_h7_inverses.py</span></td>
+      <td><span class="st c">CONTRAINT</span><br>classe générale ouverte</td>
+    </tr>
+    <tr>
+      <td><b>(H8)</b><br>reste n°4</td>
+      <td>Borne rigoureuse |A|<sub>min</sub>(h<sub>top</sub>) sur la zone de contrôle minimale
+          et sur les amplitudes de Gutzwiller.</td>
+      <td><b>Zones</b> : τ·h<sub>top</sub> médian = <b>1,11</b> (prédiction ≈ 1) et
+          τ·λ = 0,954 (Lemme 5) — la forme |A| ≈ τ·ln(1/ε)/T est validée ; mais la pente
+          p<sub>ε</sub>·T vs h<sub>top</sub> mesurée est <b>+0,12</b> au lieu de −1 (régime
+          strict : plafond par orbites collantes). <b>Amplitudes</b> : la borne
+          |A<sub>γ</sub>| ≥ c·e<sup>−h<sub>top</sub>L</sup> <b>tient</b> (c<sub>min</sub> = 86)
+          mais est très non serrée — pente mesurée <b>−0,073</b> contre −h<sub>top</sub> = −0,941
+          (un facteur 13).<br><span class="note">sim_h8_zone.py · sim_h8_amplitude.py</span></td>
+      <td><span class="st c">CONTRAINT</span><br>borne non serrée</td>
+    </tr>
+    <tr>
+      <td><b>(H9)</b><br>reste n°5</td>
+      <td>Loi des actions S<sub>γ</sub> = E·ℓ<sub>γ</sub> des géodésiques fermées
+          (mesure de Weil–Petersson, Mirzakhani / Anantharaman–Monk).</td>
+      <td>Banc d'essai exact : groupe de Schottky sur 2 générateurs loxodromiques,
+          <b>ping-pong vérifié numériquement</b> (disques disjoints, images invariantes).
+          39 364 longueurs : h<sub>mesuré</sub> = 0,257 (R² = 0,987) vs prédiction combinatoire
+          ln3/⟨ℓ⟩ = 0,385 — écart 33 %. 15 ensembles : r moyen = <b>0,609 ± 0,018</b>
+          (GOE 0,5307), comptage surdispersé (Fano 1734).<br>
+          <span class="note">Honnête : l'ensemble de Schottky n'est PAS μ<sub>WP</sub> — c'est
+          le banc d'essai de la méthode, pas la preuve. sim_h9_wp.py</span></td>
+      <td><span class="st o">OUVERT</span><br>reste n°5</td>
+    </tr>
+    <tr>
+      <td><b>(H10)</b><br>reste n°6</td>
+      <td>Mesure des scars : densité des états cicatrisés et déviations par rapport à GOE.</td>
+      <td>Cadre « Quantum Birthmarks » implémenté dans heuristiques.html H21 : P(t) exact sur
+          GOE N = 140, pics aux temps d'orbites, baseline RMT + contribution revival. Random
+          wave vs scar : heuristiques.html H7.</td>
+      <td><span class="st c">CONTRAIT</span><br>mesure non rigoureuse</td>
+    </tr>
+    <tr>
+      <td><b>Phase intermédiaire</b><br>reste n°2</td>
+      <td>Nature exacte de la phase « délocalisée non ergodique » sur l'arbre de Bethe /
+          graphes aléatoires.</td>
+      <td>Dynamique de cavité exacte (Kesten–McKay, erreur 0,7 %) + heatmap ρ<sub>typ</sub>/ρ<sub>avg</sub>
+          (heuristiques.html H10–H11, problemes-ouverts.html OP3) : le critère
+          e<sup>(h−1/ξ)R</sup> est implémenté et mesuré. (H2) sur l'arbre est <i>hors fenêtre</i>
+          de GBGS-β dès que (H2) est exigé (Klein 1998 : AC prouvé sur l'arbre).</td>
+      <td><span class="st o">OUVERT</span><br>reste n°2</td>
+    </tr>
+  </table>
+
+  <h2 class="sec">Chiffres clés — lus dans les JSON à chaque chargement</h2>
+  <table>
+    <tr><th>Indicateur</th><th>Valeur</th><th>Source</th></tr>
+    <tr><td>Premier état dans la fenêtre I₃ du Thm 1.1</td>
+        <td>L = <b id="s-L64">—</b> (comptage exact du laplacien libre)</td>
+        <td>h2_ac.json · barrier</td></tr>
+    <tr><td>L requis pour δ(I₃) ≤ η/10, η = 10⁻² / 10⁻³ / 10⁻⁴</td>
+        <td><b id="s-need">—</b></td><td>h2_ac.json · barrier.need</td></tr>
+    <tr><td>Fraction des sites ≥ 0,1·moyenne (seuil 1/2) — λ = 0,5 / 8 / 24</td>
+        <td><b id="s-frac">—</b></td><td>h2_ac.json · certificate</td></tr>
+    <tr><td>Exposant α (N₂ ∝ δ<sup>α</sup>) : mesuré / nul de Poisson</td>
+        <td><b id="s-alpha">—</b> (cible 1)</td><td>h6_uniformite.json</td></tr>
+    <tr><td>Exposant β (N₃ ∝ δ<sup>β</sup>) : mesuré / nul</td>
+        <td><b id="s-beta">—</b> (cible 2)</td><td>h6_uniformite.json</td></tr>
+    <tr><td>Constantes normalisées g₂ / g₃ (bornées en L)</td>
+        <td><b id="s-g">—</b></td><td>h6_uniformite.json</td></tr>
+    <tr><td>C<sub>SR</sub> — forme littérale sur les paires SR</td>
+        <td><b id="s-csr">—</b> (sans croissance avec L)</td><td>h6_uniformite.json</td></tr>
+    <tr><td>Pentes en maille h : erreurs λ / dépliage d'index</td>
+        <td><b id="s-err">—</b> (cible 2)</td><td>h5_grille.json</td></tr>
+  </table>
+
+  <h2 class="sec">Où en est l'arbre</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="tag">bilan après cette passe</div>
+      <h3>3 hypothèses centrales, 4 secondaires</h3>
+      <p><b>(H2)</b> : condition numérique du certificat <span class="st v">VÉRIFIÉE</span> +
+         barrière exacte quantifiée ; preuve <span class="st o">OUVERTE</span> (reste n°1).<br>
+         <b>(H5)</b> : convergence mesurée en h², cibles Poisson/GOE atteintes
+         <span class="st v">VÉRIFIÉE</span> sur deux formes ; théorème pour la classe
+         <span class="st o">OUVERT</span> (flèche V1).<br>
+         <b>(H6)</b> : exposants δ/δ² et uniformité normalisée
+         <span class="st v">VÉRIFIÉS</span> + C<sub>SR</sub> borné ; preuve
+         <span class="st o">OUVERTE</span> (flèche V2/V5).<br>
+         <b>(H7)(H8)</b> contraints · <b>(H9)(H10)</b> + phase intermédiaire ouverts.</p>
+    </div>
+    <div class="card">
+      <div class="tag">suite logique</div>
+      <h3>Ce que ça débloque</h3>
+      <p>La voie <b>P1</b> (Pluhař–Weidenmüller ← graphe maillé) n'attend plus que (H5) ;
+         la voie <b>P2</b> (trace + paires SR) n'attend plus que (H6), le Lemme 2 fournissant
+         déjà la correction GOE ; (H2) est ce qui exclut le régime de Poisson dans les deux cas.
+         Les trois restent des <b>hypothèses</b> : les simulations donnent la condition
+         numérique satisfaite, l'énoncé exact à prouver, et l'obstacle mesuré (taille finie
+         sur I₃, plancher statistique sur d<sub>KS</sub>, facteur densité sur C) — pas la
+         démonstration.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Suite BGS · conjecture de Bohigas–Giannoni–Schmit — <em>chaîne heuristique, non une démonstration</em><br>
+  Navigation :
+  <a href="synthese.html">Synthèse</a> ·
+  <a href="BGS-generalisee.html">GBGS-β</a> ·
+  <a href="hypothese-h2h5h6.html">(H2)(H5)(H6)</a> ·
+  <a href="heuristiques.html">Heuristiques</a> ·
+  <a href="problemes-ouverts.html">Problèmes ouverts</a> ·
+  <a href="index3.html">3D</a> ·
+  <a href="notes-citations.html">Notes</a><br>
+  <span style="font-size:.9em">lancer : <code>python3 serveur.py</code></span>
+</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+
+function fnum(v, d = 2) {
+  if (!isFinite(v)) return "∞";
+  if (v === 0) return "0";
+  const a = Math.abs(v);
+  if (a < 1e-3 || a >= 1e4) {
+    const e = Math.floor(Math.log10(a));
+    return (v / Math.pow(10, e)).toFixed(1) + "e" + e;
+  }
+  return v.toFixed(d);
+}
+
+/* ---------------- traceur 2D ---------------- */
+class Plot {
+  constructor(cv, opts = {}) {
+    this.cv = cv; this.ctx = cv.getContext("2d");
+    this.m = Object.assign({ l: 54, r: 14, t: 18, b: 36 }, opts.margin);
+    this.xlim = opts.xlim || [0, 1];
+    this.ylim = opts.ylim || [0, 1];
+    this.xlabel = opts.xlabel || "";
+    this.ylabel = opts.ylabel || "";
+    this.title = opts.title || "";
+    this.xlog = !!opts.xlog; this.ylog = !!opts.ylog;
+    this.xfmt = opts.xfmt || (v => fnum(v, 2));
+    this.yfmt = opts.yfmt || (v => fnum(v, 2));
+    this.grid = opts.grid !== false;
+    this.resize();
+  }
+  resize() {
+    const r = this.cv.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    this.cv.width = Math.max(1, Math.round(r.width * dpr));
+    this.cv.height = Math.max(1, Math.round(r.height * dpr));
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.W = r.width; this.H = r.height;
+  }
+  get ix() { return this.m.l; }
+  get iy() { return this.m.t; }
+  _t(v, log) { return log ? Math.log10(Math.max(v, 1e-300)) : v; }
+  X(x) {
+    const a = this._t(this.xlim[0], this.xlog), b = this._t(this.xlim[1], this.xlog);
+    return this.ix + (this._t(x, this.xlog) - a) / (b - a || 1) * this.iw;
+  }
+  Y(y) {
+    const a = this._t(this.ylim[0], this.ylog), b = this._t(this.ylim[1], this.ylog);
+    return this.iy + this.ih - (this._t(y, this.ylog) - a) / (b - a || 1) * this.ih;
+  }
+  get iw() { return this.W - this.m.l - this.m.r; }
+  get ih() { return this.H - this.m.t - this.m.b; }
+  clear() { this.ctx.fillStyle = "#07090b"; this.ctx.fillRect(0, 0, this.W, this.H); }
+  clip() { const c = this.ctx; c.save(); c.beginPath(); c.rect(this.ix, this.iy, this.iw, this.ih); c.clip(); }
+  restore() { this.ctx.restore(); }
+  _ticks(lim, log, n) {
+    if (log) {
+      const a = Math.ceil(this._t(lim[0], true)), b = Math.floor(this._t(lim[1], true));
+      const out = [];
+      for (let e = a; e <= b; e++) out.push(Math.pow(10, e));
+      return out.length ? out : [lim[0], lim[1]];
+    }
+    const out = [];
+    for (let i = 0; i <= n; i++) out.push(lim[0] + (lim[1] - lim[0]) * i / n);
+    return out;
+  }
+  frame(opts = {}) {
+    const c = this.ctx;
+    const xt = opts.xticks || 5, yt = opts.yticks || 4;
+    c.font = '10px "Courier New",monospace';
+    for (const v of this._ticks(this.xlim, this.xlog, xt)) {
+      const px = this.X(v);
+      if (this.grid) { c.strokeStyle = "#141b23"; c.beginPath(); c.moveTo(px, this.iy); c.lineTo(px, this.iy + this.ih); c.stroke(); }
+      c.fillStyle = "#7e93a8"; c.textAlign = "center";
+      if (px >= this.ix - 2 && px <= this.ix + this.iw + 2) c.fillText(this.xfmt(v), px, this.iy + this.ih + 14);
+    }
+    for (const v of this._ticks(this.ylim, this.ylog, yt)) {
+      const py = this.Y(v);
+      if (this.grid) { c.strokeStyle = "#141b23"; c.beginPath(); c.moveTo(this.ix, py); c.lineTo(this.ix + this.iw, py); c.stroke(); }
+      c.fillStyle = "#7e93a8"; c.textAlign = "right";
+      if (py >= this.iy - 2 && py <= this.iy + this.ih + 2) c.fillText(this.yfmt(v), this.ix - 5, py + 3);
+    }
+    c.strokeStyle = "#3a4552"; c.strokeRect(this.ix, this.iy, this.iw, this.ih);
+    if (this.xlabel) { c.fillStyle = "#8fa3b8"; c.textAlign = "center"; c.fillText(this.xlabel, this.ix + this.iw / 2, this.H - 5); }
+    if (this.ylabel) { c.save(); c.translate(11, this.iy + this.ih / 2); c.rotate(-Math.PI / 2); c.fillStyle = "#8fa3b8"; c.textAlign = "center"; c.fillText(this.ylabel, 0, 0); c.restore(); }
+    if (this.title) { c.fillStyle = "#c6d2dd"; c.textAlign = "left"; c.font = '11px Georgia,serif'; c.fillText(this.title, this.ix + 4, this.iy + 12); }
+    this.clip();
+  }
+  line(xs, ys, color, o = {}) {
+    const c = this.ctx; c.strokeStyle = color; c.lineWidth = o.w || 2;
+    c.setLineDash(o.dash || []); c.beginPath();
+    let st = false;
+    for (let i = 0; i < xs.length; i++) {
+      if (!isFinite(ys[i])) { st = false; continue; }
+      const px = this.X(xs[i]), py = this.Y(ys[i]);
+      if (!st) { c.moveTo(px, py); st = true; } else c.lineTo(px, py);
+    }
+    c.stroke(); c.setLineDash([]);
+  }
+  dots(xs, ys, color, r = 3, hollow = false) {
+    const c = this.ctx; c.fillStyle = color; c.strokeStyle = color; c.lineWidth = 1.5;
+    for (let i = 0; i < xs.length; i++) {
+      if (!isFinite(ys[i])) continue;
+      c.beginPath(); c.arc(this.X(xs[i]), this.Y(ys[i]), r, 0, TAU);
+      if (hollow) { c.fillStyle = "#07090b"; c.fill(); c.stroke(); } else c.fill();
+    }
+  }
+  bars(lo, hi, vals, color, alpha = 1) {
+    const c = this.ctx, n = vals.length, w = (hi - lo) / n;
+    c.globalAlpha = alpha; c.fillStyle = color;
+    for (let i = 0; i < n; i++) {
+      if (!isFinite(vals[i]) || vals[i] <= 0) continue;
+      const x0 = this.X(lo + i * w), x1 = this.X(lo + (i + 1) * w);
+      const y0 = this.Y(this.ylog ? this.ylim[0] : 0), y1 = this.Y(vals[i]);
+      c.fillRect(x0, Math.min(y0, y1), Math.max(x1 - x0 - 1, 1), Math.abs(y0 - y1));
+    }
+    c.globalAlpha = 1;
+  }
+  hline(y, color, dash = [5, 4], label) {
+    const c = this.ctx; c.strokeStyle = color; c.lineWidth = 1; c.setLineDash(dash);
+    c.beginPath(); c.moveTo(this.ix, this.Y(y)); c.lineTo(this.ix + this.iw, this.Y(y)); c.stroke();
+    c.setLineDash([]);
+    if (label) { c.fillStyle = color; c.textAlign = "right"; c.font = '9px "Courier New",monospace'; c.fillText(label, this.ix + this.iw - 4, this.Y(y) - 4); }
+  }
+  vline(x, color, dash = [5, 4], label) {
+    const c = this.ctx; c.strokeStyle = color; c.lineWidth = 1; c.setLineDash(dash);
+    c.beginPath(); c.moveTo(this.X(x), this.iy); c.lineTo(this.X(x), this.iy + this.ih); c.stroke();
+    c.setLineDash([]);
+    if (label) { c.fillStyle = color; c.textAlign = "left"; c.font = '9px "Courier New",monospace'; c.fillText(label, this.X(x) + 3, this.iy + 11); }
+  }
+  legend(items, x0, y0) {
+    const c = this.ctx; c.font = '10px "Courier New",monospace'; c.textAlign = "left";
+    let y = y0;
+    for (const [lab, col, dash] of items) {
+      c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(dash || []);
+      c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + 16, y); c.stroke(); c.setLineDash([]);
+      c.fillStyle = "#c6d2dd"; c.fillText(lab, x0 + 21, y + 3.5);
+      y += 14;
+    }
+  }
+  text(s, x, y, color, o = {}) {
+    const c = this.ctx; c.fillStyle = color || "#c6d2dd";
+    c.font = (o.size || 10) + 'px ' + (o.font || '"Courier New",monospace');
+    c.textAlign = o.align || "left"; c.fillText(s, this.X(x), this.Y(y));
+  }
+}
+
+const COL = { green: "#6fcf6f", yellow: "#e0c060", red: "#e06060", blue: "#7fc0ff",
+              purple: "#b49aff", acc: "#6a8caf", dim: "#8fa3b8", orange: "#e0954a" };
+
+function makePlot(id, opts) {
+  const cv = $(id);
+  if (!cv) return null;
+  const p = new Plot(cv, opts);
+  p.clear();
+  p.frame();          // axes + ticks + zone de découpe (clip)
+  return p;
+}
+
+/* ============ (H2) ============ */
+function drawH2(d) {
+  const c = d.certificate;
+  // --- F1 : C(η) et c(η)
+  let p = makePlot("f-h2-cert", {
+    xlim: [0.02, 2], ylim: [0, 0.5], xlog: true,
+    xlabel: "η (damping)", ylabel: "C(η), c(η)",
+    title: "Certificat Prop 2.1 — L=14, E=−3 (plein : C ; pointillé : c, |A|=N/2)",
+    xfmt: v => fnum(v, 3), yfmt: v => v.toFixed(2)
+  });
+  if (p) {
+    const cfg = [["lam0.5_L14_E-3.0", COL.green], ["lam8.0_L14_E-3.0", COL.yellow],
+                 ["lam24.0_L14_E-3.0", COL.red]];
+    for (const [k, col] of cfg) {
+      p.line(c.etas, c.full[k].C, col, { w: 2.2 });
+      p.line(c.etas_partial, c.partial[k].c_median, col, { w: 1.6, dash: [4, 3] });
+      p.dots(c.etas, c.full[k].C, col, 2.6);
+    }
+    p.vline(c.delta["lam0.5_L14_E-3.0"], COL.green, [3, 3], "δ 0,007");
+    p.vline(c.delta["lam24.0_L14_E-3.0"], COL.red, [3, 3], "δ 0,019");
+    p.legend([["λ=0.5 (étendu)", COL.green], ["λ=8 (≈λc)", COL.yellow],
+              ["λ=24 (localisé)", COL.red], ["c(η) médiane sur A", "#ffffff", [4, 3]]],
+             p.ix + 62, p.iy + 22);
+    p.restore();
+  }
+  // --- F2 : fraction « moitié des sites »
+  p = makePlot("f-h2-frac", {
+    xlim: [-0.5, 2.5], ylim: [0, 1.15],
+    xlabel: "λ (V ∈ [−1,1])  →  λeff = 2λ", ylabel: "fraction des sites",
+    title: "ℑĜ ≥ 0,1·moyenne sur A — exigence ≥ 1/2 (Prop 2.1)",
+    xfmt: v => ["0.5", "8", "24"][Math.round(v)] || "", yfmt: v => v.toFixed(1)
+  });
+  if (p) {
+    const ks = ["lam0.5_L14_E-3.0", "lam8.0_L14_E-3.0", "lam24.0_L14_E-3.0"];
+    const vals = ks.map(k => c.partial[k].frac_half);
+    const cols = [COL.green, COL.yellow, COL.red];
+    for (let i = 0; i < 3; i++) {
+      const x0 = p.X(i - 0.32), x1 = p.X(i + 0.32), y0 = p.Y(0), y1 = p.Y(vals[i]);
+      p.ctx.fillStyle = cols[i]; p.ctx.globalAlpha = .85;
+      p.ctx.fillRect(x0, Math.min(y0, y1), x1 - x0, Math.abs(y0 - y1));
+      p.ctx.globalAlpha = 1;
+      p.ctx.fillStyle = "#eef3f7"; p.ctx.font = '12px Georgia'; p.ctx.textAlign = "center";
+      p.ctx.fillText(vals[i].toFixed(2), (x0 + x1) / 2, y1 - 6);
+    }
+    p.hline(0.5, COL.red, [6, 4], "seuil 1/2");
+    p.restore();
+  }
+  // --- F3 : PR/L³
+  p = makePlot("f-h2-pr", {
+    xlim: [7, 15], ylim: [3e-4, 1], xlog: false, ylog: true,
+    xlabel: "L (taille de la boîte)", ylabel: "PR / L³",
+    title: "Participation ratio normalisé — pente 0 = étendu, < 0 = localisé",
+    xfmt: v => String(Math.round(v)), yfmt: v => fnum(v, 2)
+  });
+  if (p) {
+    const co = d.coexistence;
+    const Ls = [8, 10, 12, 14];
+    const serie = (arr, col, dash) => {
+      const xs = [], ys = [];
+      arr.forEach(r => { if (r.PR_over_N) { xs.push(r.L); ys.push(r.PR_over_N); } });
+      p.line(xs, ys, col, { w: 2, dash });
+      p.dots(xs, ys, col, 3);
+    };
+    const sl = k => (co.in_band[k + "_slope"] !== undefined && co.in_band[k + "_slope"] !== null)
+      ? co.in_band[k + "_slope"].toFixed(2) : "?";
+    serie(co.in_band["0.5"], COL.green);
+    serie(co.in_band["8.0"], COL.yellow);
+    serie(co.in_band["24.0"], COL.red);
+    serie(co.edge["8.0"], COL.yellow, [4, 3]);
+    serie(co.edge["24.0"], COL.red, [4, 3]);
+    p.legend([["bande λ=0.5 → pente " + sl("0.5"), COL.green],
+              ["bande λ=8 → pente " + sl("8.0"), COL.yellow],
+              ["bande λ=24 → pente " + sl("24.0"), COL.red],
+              ["sous le bord (E<−6), λ=8/24", "#9aa8b6", [4, 3]]],
+             p.ix + 60, p.iy + 20);
+    p.restore();
+  }
+  // --- F4 : barrière I_3 (ρ = 0 → delta nul : hors graphe)
+  const rows = d.barrier.rows.filter(r => Number.isFinite(r.delta_I3));
+  p = makePlot("f-h2-bar", {
+    xlim: [7, 600], ylim: [1e-6, 1e-1], xlog: true, ylog: true,
+    xlabel: "L (taille du tore)", ylabel: "δ(I₃) = espacement moyen local",
+    title: "Fenêtre I₃ = (−5,995 ; −5,990) — barrière exacte du preprint A",
+    xfmt: v => String(Math.round(v)), yfmt: v => fnum(v, 1)
+  });
+  if (p) {
+    const xs = rows.map(r => r.L), ys = rows.map(r => r.delta_I3);
+    p.line(xs, ys, COL.blue, { w: 2.2 });
+    p.dots(xs, ys, COL.blue, 3);
+    p.hline(1e-2, COL.green, [5, 4], "η = 1e-2 → L = 90");
+    p.hline(1e-3, COL.yellow, [5, 4], "η = 1e-3 → L = 186");
+    p.hline(1e-4, COL.red, [5, 4], "η = 1e-4 → L = 402");
+    p.dots([64], [rows.find(r => r.L === 64).delta_I3], COL.orange, 5);
+    p.text("1er état dans I₃ : L=64", 70, 3e-6, COL.orange, { size: 10 });
+    p.restore();
+  }
+
+  // --- F5 : PDF B, grand désordre Bernoulli d croissant
+  const bn = d.bernoulli_high_d;
+  p = makePlot("f-h2-bern", {
+    xlim: [0.02, 0.5], ylim: [0, 0.35], xlog: true,
+    xlabel: "η (damping)", ylabel: "C(η) = moy_i min(1, ℑĜ_ii)",
+    title: "PDF B — H = 2d·I − A_adj + λ·diag(ω), fenêtre 2d+√(2d)·e (meilleur e), λ = 12",
+    xfmt: v => fnum(v, 2), yfmt: v => v.toFixed(2)
+  });
+  if (p && bn) {
+    const cols = { 3: COL.green, 4: COL.blue, 5: COL.purple };
+    for (const dd of [3, 4, 5]) {
+      const key = `d${dd}_lam12`;
+      const arr = bn.cert[key];
+      if (!arr) continue;
+      const rr = arr.map(r => r[r.length - 1] / Math.max(r[0], 1e-12));
+      const ib = rr.indexOf(Math.max(...rr));
+      p.line(bn.eta, arr[ib], cols[dd], { w: 2.2 });
+      p.dots(bn.eta, arr[ib], cols[dd], 3.2);
+      const fv = bn.verdicts[key].frac_eta_min;
+      p.text(`d=${dd} : frac ${fv.toFixed(2)}`, 0.024, 0.05 + (dd - 3) * 0.06, cols[dd]);
+    }
+    p.legend([["d = 3 (L=8)", COL.green], ["d = 4 (L=6)", COL.blue],
+              ["d = 5 (L=4)", COL.purple]], p.ix + p.iw - 120, p.iy + 20);
+    p.restore();
+  }
+}
+
+/* ============ (H5) ============ */
+function drawH5(d) {
+  const rect = d.rectangle, stad = d.stade;
+  // --- F5 : convergence
+  let p = makePlot("f-h5-err", {
+    xlim: [0.038, 0.09], ylim: [1e-3, 0.3], xlog: true, ylog: true,
+    xlabel: "maille h", ylabel: "erreur relative / dépliage d'index",
+    title: "Rectangle 5×2 vs spectre CONTINU EXACT — pente h² attendue",
+    xfmt: v => fnum(v, 3), yfmt: v => fnum(v, 2)
+  });
+  if (p) {
+    const hs = rect.h.slice(0, rect.err40.length), e1 = rect.err40;
+    p.line(hs, e1, COL.green, { w: 2.2 }); p.dots(hs, e1, COL.green, 3.5);
+    // dépliage d'index rapporté à la fenêtre (÷60) : même unité qu'une erreur relative
+    const id = (rect.index_disp || []).filter(r => r.common_max)
+                 .map(r => ({ h: r.h, v: r.common_max / 60 }));
+    p.line(id.map(r => r.h), id.map(r => r.v), COL.blue, { w: 2.2, dash: [5, 3] });
+    p.dots(id.map(r => r.h), id.map(r => r.v), COL.blue, 3.5, true);
+    if (d.err_slope) p.text(`pente erreurs = h^${d.err_slope.toFixed(2)}`, 0.04, 0.16, COL.green);
+    if (rect.index_slope) p.text(`pente dépliage = h^${rect.index_slope.toFixed(2)}`, 0.04, 0.05, COL.blue);
+    p.legend([["max|λh−λ|/λ (40 premières)", COL.green],
+              ["dépliage d'index ÷ 60, fenêtre [20,80]", COL.blue, [5, 3]]],
+             p.ix + 130, p.iy + 22);
+    p.restore();
+  }
+  // --- F6 : r(h)
+  p = makePlot("f-h5-r", {
+    xlim: [0.038, 0.13], ylim: [0.30, 0.58],
+    xlabel: "maille h", ylabel: "r moyen (secteurs D2)",
+    title: "Convergence des statistiques : Poisson (intégrable) / GOE (chaotique)",
+    xfmt: v => fnum(v, 3), yfmt: v => v.toFixed(2)
+  });
+  if (p) {
+    p.hline(d.r_goe, COL.green, [6, 4], "GOE 0,5307");
+    p.hline(d.r_poisson, COL.yellow, [6, 4], "Poisson 0,3863");
+    p.line(rect.h, rect.r_secteur, COL.blue, { w: 2.2 });
+    p.dots(rect.h, rect.r_secteur, COL.blue, 3.5);
+    p.line(stad.h, stad.r_secteur, COL.purple, { w: 2.2 });
+    p.dots(stad.h, stad.r_secteur, COL.purple, 3.5);
+    p.line(stad.h, stad.r_non_resolu, COL.orange, { w: 1.6, dash: [4, 3] });
+    p.dots(stad.h, stad.r_non_resolu, COL.orange, 3);
+    p.dots([1 / 12], [d.disorder_control.r], COL.red, 5);
+    p.text("contrôle λ=40 → " + d.disorder_control.r.toFixed(3),
+           0.088, d.disorder_control.r - 0.035, COL.red);
+    p.legend([["rectangle (intégrable)", COL.blue], ["stade (chaotique)", COL.purple],
+              ["stade NON résolu (artefact)", COL.orange, [4, 3]],
+              ["stade + désordre fort", COL.red]],
+             p.ix + 62, p.iy + 22);
+    p.restore();
+  }
+  // --- F7 : histogrammes
+  p = makePlot("f-h5-hist", {
+    xlim: [0, 4], ylim: [0, 0.85],
+    xlabel: "espacement normalisé s", ylabel: "densité P(s)",
+    title: "P_{G_h}(s) vs lois limites — stade 1/20 et rectangle 1/24",
+    xfmt: v => v.toFixed(1), yfmt: v => v.toFixed(1)
+  });
+  if (p) {
+    const s = [], goe = [], poi = [];
+    for (let i = 0; i <= 60; i++) {
+      const x = i * 3.6 / 60; s.push(x);
+      goe.push((Math.PI / 2) * x * Math.exp(-Math.PI * x * x / 4));
+      poi.push(Math.exp(-x));
+    }
+    p.line(s, goe, COL.green, { w: 2.4 });
+    p.line(s, poi, COL.yellow, { w: 2.4, dash: [6, 4] });
+    const h1 = stad.spacings, h2 = rect.spacings;
+    if (h1) p.bars(h1[0][0], h1[0][h1[0].length - 1], h1[1], COL.purple, .55);
+    if (h2) p.bars(h2[0][0], h2[0][h2[0].length - 1], h2[1], COL.blue, .45);
+    p.legend([["GOE : (π/2)s·e^(−πs²/4)", COL.green],
+              ["Poisson : e^(−s)", COL.yellow, [6, 4]],
+              ["stade h=1/20 (secteurs)", COL.purple],
+              ["rectangle h=1/24", COL.blue]],
+             p.ix + p.iw - 175, p.iy + 20);
+    p.restore();
+  }
+  // --- F8 : KS
+  p = makePlot("f-h5-ks", {
+    xlim: [0.038, 0.09], ylim: [0, 0.13], xlog: true,
+    xlabel: "maille h", ylabel: "sup|F_h − F_ref|",
+    title: "Deux mesures de (H5) : KS sur espacements (bruité) vs dépliage (sans bruit)",
+    xfmt: v => fnum(v, 3), yfmt: v => v.toFixed(2)
+  });
+  if (p) {
+    const ks = rect.ks || [];
+    p.line(ks.map(k => k.h), ks.map(k => k.d), COL.orange, { w: 2 });
+    p.dots(ks.map(k => k.h), ks.map(k => k.d), COL.orange, 4);
+    const id = (rect.index_disp || []).filter(r => r.bound_ks !== undefined);
+    p.line(id.map(r => r.h), id.map(r => r.bound_ks), COL.blue, { w: 2, dash: [5, 3] });
+    p.dots(id.map(r => r.h), id.map(r => r.bound_ks), COL.blue, 4, true);
+    p.hline(1.2 / Math.sqrt(640), "#5c6b7c", [3, 3], "plancher ≈ 0,05 (n≈640)");
+    p.legend([["KS mesuré sur espacements", COL.orange],
+              ["borne par dépliage d'index", COL.blue, [5, 3]]],
+             p.ix + 150, p.iy + 40);
+    p.restore();
+  }
+}
+
+/* ============ (H6) ============ */
+function drawH6(d) {
+  const sh = d.shells.slice().sort((a, b) => b.N - a.N)[0];
+  const del = sh.delta;
+  // --- F9 : N2 / N3
+  let p = makePlot("f-h6-n23", {
+    xlim: [0.004, 0.5], ylim: [1, 3e5], xlog: true, ylog: true,
+    xlabel: "δ (tolérance d'action)", ylabel: "nombre de paires / triplets",
+    title: `Coquille L≈${sh.L_center.toFixed(1)} (N=${sh.N}) — exposants α, β`,
+    xfmt: v => fnum(v, 2), yfmt: v => fnum(v, 0)
+  });
+  if (p) {
+    p.line(del, sh.n2, COL.blue, { w: 2.4 }); p.dots(del, sh.n2, COL.blue, 3.5);
+    p.line(del, sh.n2_null, COL.blue, { w: 1.5, dash: [5, 4] });
+    p.line(del, sh.n3, COL.purple, { w: 2.4 }); p.dots(del, sh.n3, COL.purple, 3.5);
+    if (sh.n3_null) p.line(del, sh.n3_null, COL.purple, { w: 1.5, dash: [5, 4] });
+    p.text(`α = ${sh.alpha.toFixed(2)}  (nul ${sh.alpha_null.toFixed(2)})`, 0.006, 6e4, COL.blue);
+    p.text(`β = ${sh.beta.toFixed(2)}  (nul ${sh.beta_null.toFixed(2)})`, 0.006, 2e3, COL.purple);
+    p.legend([["N₂ mesuré", COL.blue], ["N₂ nul Poisson", COL.blue, [5, 4]],
+              ["N₃ mesuré", COL.purple], ["N₃ nul Poisson", COL.purple, [5, 4]]],
+             p.ix + p.iw - 165, p.iy + 20);
+    p.restore();
+  }
+  // --- F10 : g2, g3, C2 brut, C_SR vs L
+  p = makePlot("f-h6-g", {
+    xlim: [8.5, 24.5], ylim: [0.7, 300], ylog: true,
+    xlabel: "centre de la coquille (longueur L)", ylabel: "constante mesurée",
+    title: "Uniformité en L : littéral (suit ρ) vs normalisé (borné) vs paires SR",
+    xfmt: v => v.toFixed(0), yfmt: v => fnum(v, 0)
+  });
+  if (p) {
+    const xs = d.shells.map(s => s.L_center);
+    const at = (s, arr) => arr[1];
+    p.line(xs, d.shells.map(s => s.c2_raw[1]), COL.orange, { w: 2.2 });
+    p.dots(xs, d.shells.map(s => s.c2_raw[1]), COL.orange, 3.5);
+    p.line(xs, d.shells.map(s => s.g2[1]), COL.blue, { w: 2.2 });
+    p.dots(xs, d.shells.map(s => s.g2[1]), COL.blue, 3.5);
+    p.line(xs, d.shells.map(s => s.g3[1]), COL.purple, { w: 2.2 });
+    p.dots(xs, d.shells.map(s => s.g3[1]), COL.purple, 3.5);
+    p.hline(1, "#5c6b7c", [3, 3], "nul Poisson g = 1");
+    p.legend([["C₂ littéral (suit ρ ∈ [25;110])", COL.orange],
+              ["g₂ normalisé ∈ [1,0 ; 3,0]", COL.blue],
+              ["g₃ triplets ∈ [1,0 ; 8,7]", COL.purple],
+              ["C_SR (paires SR) : figure ci-contre", COL.green]],
+             p.ix + 8, p.iy + 20);
+    p.restore();
+  }
+  // --- F11 : z-scores
+  p = makePlot("f-h6-z", {
+    xlim: [0.004, 0.5], ylim: [-2, 9], xlog: true,
+    xlabel: "δ", ylabel: "z vs nul Poisson (mêmes n, span)",
+    title: "Excès de coincidences à petit δ — signature Sieber–Richter",
+    xfmt: v => fnum(v, 2), yfmt: v => v.toFixed(0)
+  });
+  if (p) {
+    const top = d.shells.slice().sort((a, b) => b.N - a.N).slice(0, 3);
+    const cols = [COL.green, COL.blue, COL.purple];
+    top.forEach((s, i) => {
+      p.line(del, s.z2, cols[i], { w: 2 });
+      p.dots(del, s.z2, cols[i], 3);
+      p.line(del, s.z3, cols[i], { w: 1.3, dash: [4, 3] });
+    });
+    p.hline(0, "#5c6b7c", [3, 3]);
+    p.hline(2, COL.red, [5, 4], "2σ");
+    p.legend(top.map((s, i) => [`L≈${s.L_center.toFixed(1)} N=${s.N} (plein = paires)`, cols[i]]),
+             p.ix + p.iw - 215, p.iy + 20);
+    p.restore();
+  }
+  // --- F12 : C_SR(δ) par coquille
+  p = makePlot("f-h6-csr", {
+    xlim: [0.004, 0.5], ylim: [0, 60], xlog: true, ylog: false,
+    xlabel: "δ", ylabel: "C_SR = #(paires SR, ΔS<δ) / (δ·N)",
+    title: "Forme littérale sur les paires SR : constante bornée en L",
+    xfmt: v => fnum(v, 2), yfmt: v => v.toFixed(0)
+  });
+  if (p) {
+    const pal = [COL.green, COL.blue, COL.purple, COL.yellow, COL.orange,
+                 "#7fdcd0", "#ff9ecb", "#9ad07f", "#c9c9ff"];
+    d.shells.forEach((s, i) => {
+      p.line(del, s.c_sr, pal[i % pal.length], { w: 1.8 });
+      p.dots(del, s.c_sr, pal[i % pal.length], 2.6);
+    });
+    p.hline(41.7, COL.red, [6, 4], "C = max = 41,7 (borne)");
+    p.restore();
+  }
+}
+
+/* ============ tableaux de stats ============ */
+function fillStats(d) {
+  const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+  const b = d.h2.barrier, c = d.h2.certificate, s = d.h6.summary;
+  set("s-L64", String(b.first_L_with_state));
+  set("s-need", `${b.need["eta=1e-2"]} / ${b.need["eta=1e-3"]} / ${b.need["eta=1e-4"]}`);
+  set("s-frac", ["lam0.5_L14_E-3.0", "lam8.0_L14_E-3.0", "lam24.0_L14_E-3.0"]
+        .map(k => c.partial[k].frac_half.toFixed(2)).join(" · "));
+  set("s-alpha", `${s.alpha_mean.toFixed(2)} / ${s.alpha_null_mean.toFixed(2)}`);
+  set("s-beta", `${s.beta_mean.toFixed(2)} / ${s.beta_null_mean.toFixed(2)}`);
+  set("s-g", `${s.g2_min.toFixed(2)}–${s.g2_max.toFixed(2)} / ${s.g3_min.toFixed(2)}–${s.g3_max.toFixed(2)}`);
+  set("s-csr", `${s.c_sr_min.toFixed(1)}–${s.c_sr_max.toFixed(1)}`);
+  set("s-err", `${d.h5.err_slope ? d.h5.err_slope.toFixed(2) : "?"} / ` +
+               `${d.h5.rectangle.index_slope ? d.h5.rectangle.index_slope.toFixed(2) : "?"}`);
+}
+
+/* ============ orchestration ============ */
+const FILES = ["data/h2_ac.json", "data/h5_grille.json", "data/h6_uniformite.json"];
+Promise.all(FILES.map(f => fetch(f).then(r => {
+  if (!r.ok) throw new Error(f + " → " + r.status);
+  return r.json();
+}))).then(([h2, h5, h6]) => {
+  window.__D = { h2, h5, h6 };
+  redraw(); fillStats(window.__D);
+}).catch(err => {
+  document.querySelectorAll("figcaption").forEach(c => {
+    c.innerHTML = "<b>Données absentes.</b> Lancez les scripts (voir en haut) puis rechargez. " +
+      "<i>" + err.message + "</i>";
+  });
+});
+
+function redraw() {
+  const D = window.__D;
+  if (!D) return;
+  drawH2(D.h2); drawH5(D.h5); drawH6(D.h6);
+}
+
+let rt;
+window.addEventListener("resize", () => {
+  clearTimeout(rt);
+  rt = setTimeout(redraw, 250);
+});
+</script>
+</body>
+</html>

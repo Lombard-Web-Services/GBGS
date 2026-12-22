@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Conjecture BGS — Spectre, Topologie, Chaos, Contrôle des ondes</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #0a0a0a; color: #e8e8e8;
+    overflow: hidden; height: 100vh;
+  }
+  #app { display: flex; height: 100vh; width: 100vw; }
+
+  /* ===== SIDEBAR ===== */
+  #sidebar {
+    width: 320px; min-width: 320px;
+    background: #111; border-right: 1px solid #2a2a2a;
+    padding: 14px 12px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  #sidebar h2 {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 0.76em; letter-spacing: 2px; text-transform: uppercase;
+    color: #6a8caf; border-bottom: 1px solid #2a2a2a; padding-bottom: 6px;
+  }
+  .param-group { display: flex; flex-direction: column; gap: 5px; }
+  .param-group label {
+    font-size: 0.7em; color: #999; letter-spacing: 0.5px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .param-group label span.val {
+    color: #6a8caf; font-family: 'Courier New', monospace; font-size: 0.9em;
+  }
+  .param-group .hint {
+    font-size: 0.58em; color: #56606a; font-style: italic; letter-spacing: 0.3px;
+    border-left: 2px solid #2a3a4a; padding-left: 5px; margin-bottom: 1px;
+  }
+  .param-group input[type="range"] {
+    width: 100%; accent-color: #6a8caf; background: transparent; cursor: pointer;
+  }
+  .param-group select {
+    width: 100%; background: #1a1a1a; color: #e8e8e8;
+    border: 1px solid #333; padding: 5px 7px;
+    font-family: Georgia, serif; font-size: 0.78em; border-radius: 3px; cursor: pointer;
+  }
+  .param-group button {
+    background: #1a1a1a; color: #6a8caf; border: 1px solid #6a8caf;
+    padding: 5px 8px; font-family: Georgia, serif; font-size: 0.72em;
+    letter-spacing: 0.5px; cursor: pointer; border-radius: 3px; transition: all 0.2s;
+  }
+  .param-group button:hover { background: #6a8caf; color: #0a0a0a; }
+  .param-group button.active { background: #6a8caf; color: #0a0a0a; }
+
+  /* ===== VIEWPORT ===== */
+  #viewport { flex: 1; position: relative; background: #000; display: flex; flex-direction: column; }
+
+  #title-block {
+    position: absolute; top: 0; right: 0; left: 0; z-index: 10;
+    text-align: center; padding: 18px 30px 8px 30px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0) 100%);
+  }
+  #title-block h1 {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 2.8em; font-weight: 400; letter-spacing: 3px; color: #f0f0f0;
+    text-shadow: 0 0 30px rgba(106,140,175,0.4); line-height: 1.1;
+  }
+  #title-block .subtitle {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 1.3em; color: #a0b0c0; margin-top: 4px;
+    font-style: italic; letter-spacing: 1px;
+  }
+  #title-block .equation-big {
+    font-family: 'Times New Roman', serif;
+    font-size: 1.8em; color: #c0d8f0;
+    margin-top: 10px; padding: 8px 22px;
+    display: inline-block;
+    background: rgba(0,0,0,0.65);
+    border: 1px solid rgba(106,140,175,0.3);
+    border-radius: 5px; max-width: 96%; overflow-x: auto;
+    line-height: 1.35;
+  }
+  #title-block .equation-big mjx-container { font-size: 1em !important; }
+
+  #canvas-container { flex: 1; width: 100%; position: relative; min-height: 0; }
+
+  #legend-bar {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.95); border-top: 1px solid #2a2a2a;
+    padding: 14px 40px; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  #legend-bar .legend-text {
+    font-family: Georgia, serif; font-size: 1.1em; color: #b8c8d8;
+    line-height: 1.6; max-width: 1000px; text-align: center;
+  }
+  #legend-bar .legend-text strong { color: #6a8caf; }
+  #legend-bar .legend-text em { color: #e0c060; font-style: italic; }
+  #legend-bar .status-badge {
+    font-family: 'Courier New', monospace; font-size: 0.78em;
+    padding: 3px 12px; border-radius: 3px; letter-spacing: 1.2px;
+    white-space: nowrap;
+  }
+  .badge-proved { background: #1a3a1a; color: #6fcf6f; border: 1px solid #2a5a2a; }
+  .badge-heuristic { background: #3a3a1a; color: #e0c060; border: 1px solid #5a5a2a; }
+  .badge-open { background: #3a1a1a; color: #e06060; border: 1px solid #5a2a2a; }
+
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-track { background: #111; }
+  #sidebar::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <aside id="sidebar">
+    <h2>Paramètres</h2>
+
+    <div class="param-group">
+      <label>Section</label>
+      <select id="section-select">
+        <option value="0">1 — Genèse du spectre</option>
+        <option value="1">2 — Opérateur de Laplace</option>
+        <option value="2">3 — Chaos quantique</option>
+        <option value="3">4 — Théorème de l'indice</option>
+        <option value="4">5 — Problèmes inverses</option>
+        <option value="5">6 — Contrôle des ondes</option>
+        <option value="6">7 — Géométrie aléatoire</option>
+        <option value="7">8 — Billard ergodique</option>
+        <option value="8">9 — Formule de trace (Gutzwiller)</option>
+        <option value="9">10 — Statistique de Wigner</option>
+        <option value="10">11 — Ergodicité quantique</option>
+        <option value="11">12 — Anderson sur Z³</option>
+        <option value="12">13 — Anderson sur arbre de Bethe</option>
+        <option value="13">14 — Théorème de Klein</option>
+        <option value="14">15 — Poincaré-Hopf</option>
+        <option value="15">16 — Sphère : parallèles et polygones</option>
+        <option value="16">17 — Contre-exemples : localisation</option>
+        <option value="17">18 — Graphes quantiques (Pluhař–Weidenmüller)</option>
+        <option value="18">19 — Tores discrets : orbites périodiques</option>
+        <option value="19">20 — Systèmes hyperboliques (Gutzwiller)</option>
+        <option value="20">21 — Chaîne complète</option>
+        <option value="21">22 — Verrou : BGS billards (voie PW)</option>
+        <option value="22">23 — Verrou : Anderson scaling (ν)</option>
+        <option value="23">24 — Verrou : CLT / Sieber–Richter</option>
+        <option value="24">25 — Verrou : Inverses (isospectraux)</option>
+        <option value="25">26 — Verrou : Contrôle / dispersion</option>
+        <option value="26">27 — Verrou : Géodésiques (Mirzakhani)</option>
+        <option value="27">28 — Verrou : Scars / Birthmarks</option>
+      </select>
+    </div>
+
+    <div class="param-group">
+      <label>Rotation <span class="val" id="rot-val">0.3</span></label>
+      <span class="hint">→ toutes les sections</span>
+      <input type="range" id="rot-speed" min="0" max="2" step="0.05" value="0.3">
+    </div>
+    <div class="param-group">
+      <label>Désordre λ <span class="val" id="lambda-val">0.5</span></label>
+      <span class="hint">→ sections 12 (Anderson Z³) &amp; 17 (Contre-exemples)</span>
+      <input type="range" id="lambda-slider" min="0.01" max="2" step="0.01" value="0.5">
+    </div>
+    <div class="param-group">
+      <label>Nombre d'orbites <span class="val" id="orb-val">12</span></label>
+      <span class="hint">→ sections 3, 8, 9, 19, 20</span>
+      <input type="range" id="orb-slider" min="4" max="40" step="1" value="12">
+    </div>
+    <div class="param-group">
+      <label>Indice total <span class="val" id="index-val">2</span></label>
+      <span class="hint">→ section 15 (Poincaré-Hopf) : Σ ind = χ(S²) = 2 ?</span>
+      <input type="range" id="index-slider" min="-2" max="4" step="1" value="2">
+    </div>
+    <div class="param-group">
+      <label>Angle parallèles <span class="val" id="lat-val">0.4</span></label>
+      <span class="hint">→ section 16 (Sphère : parallèles)</span>
+      <input type="range" id="lat-slider" min="0.1" max="1.4" step="0.05" value="0.4">
+    </div>
+    <div class="param-group">
+      <label>Déformation sphère <span class="val" id="deform-val">0.0</span></label>
+      <span class="hint">→ section 16 (Sphère : parallèles)</span>
+      <input type="range" id="deform-slider" min="0" max="0.5" step="0.01" value="0.0">
+    </div>
+    <div class="param-group">
+      <label>Subdivisions polygonales <span class="val" id="poly-val">4</span></label>
+      <span class="hint">→ section 16 (Sphère : polygones)</span>
+      <input type="range" id="poly-slider" min="2" max="8" step="1" value="4">
+    </div>
+    <div class="param-group">
+      <label>Longueur des arêtes <span class="val" id="edge-val">1.0</span></label>
+      <span class="hint">→ section 18 (Graphes quantiques)</span>
+      <input type="range" id="edge-slider" min="0.3" max="2.0" step="0.1" value="1.0">
+    </div>
+    <div class="param-group">
+      <label>Nœuds du graphe quantique <span class="val" id="qnode-val">12</span></label>
+      <span class="hint">→ section 18 (Graphes quantiques)</span>
+      <input type="range" id="qnode-slider" min="6" max="30" step="1" value="12">
+    </div>
+
+    <div class="param-group">
+      <button id="btn-animate" class="active">⏸ Pause</button>
+      <button id="btn-reset">↻ Réinitialiser</button>
+    </div>
+
+    <div class="param-group" style="margin-top: 6px; border-top: 1px solid #2a2a2a; padding-top: 10px;">
+      <label style="font-size: 0.66em; color: #555;">Légende</label>
+      <div style="display: flex; flex-direction: column; gap: 3px; font-size: 0.66em;">
+        <span style="color: #6fcf6f;">■ Démontré</span>
+        <span style="color: #e0c060;">■ Heuristique</span>
+        <span style="color: #e06060;">■ Ouvert</span>
+      </div>
+    </div>
+
+    <div class="param-group" style="margin-top: 6px; border-top: 1px solid #2a2a2a; padding-top: 10px;">
+      <label style="font-size: 0.66em; color: #555;">Démonstrations</label>
+      <button id="btn-proof-genesis" style="font-size:0.65em; padding:4px;">Genèse du spectre</button>
+      <button id="btn-proof-laplace" style="font-size:0.65em; padding:4px;">Opérateur de Laplace</button>
+      <button id="btn-proof-chaos" style="font-size:0.65em; padding:4px;">Chaos quantique</button>
+      <button id="btn-proof-index" style="font-size:0.65em; padding:4px;">Théorème de l'indice</button>
+      <button id="btn-proof-inverse" style="font-size:0.65em; padding:4px;">Problèmes inverses</button>
+      <button id="btn-proof-control" style="font-size:0.65em; padding:4px;">Contrôle des ondes</button>
+      <button id="btn-proof-random" style="font-size:0.65em; padding:4px;">Géométrie aléatoire</button>
+      <button id="btn-proof-poincare" style="font-size:0.65em; padding:4px;">Poincaré-Hopf → BGS</button>
+      <button id="btn-proof-tree" style="font-size:0.65em; padding:4px;">Arbre de Bethe</button>
+      <button id="btn-proof-counter" style="font-size:0.65em; padding:4px;">Contre-exemples</button>
+      <button id="btn-proof-quantum" style="font-size:0.65em; padding:4px;">Pluhař–Weidenmüller</button>
+      <button id="btn-proof-hyperbolic" style="font-size:0.65em; padding:4px;">Hyperbolique (Gutzwiller)</button>
+    </div>
+  </aside>
+
+  <main id="viewport">
+    <div id="title-block">
+      <h1 id="main-title">Genèse du spectre</h1>
+      <div class="subtitle" id="sub-title">De l'optique à la mécanique quantique</div>
+      <div class="equation-big" id="equation-display"></div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="legend-bar">
+      <div class="legend-text" id="legend-text"></div>
+      <div class="status-badge badge-proved" id="status-badge">DÉMONTRÉ</div>
+    </div>
+  </main>
+</div>
+
+<!-- MathJax -->
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ===== SECTIONS =====
+const SECTIONS = [
+  {
+    title: "Genèse du spectre",
+    subtitle: "De l'optique à la mécanique quantique",
+    equation: String.raw`\[ \text{Newton (1672)} \to \text{Fraunhofer (1814)} \to \text{Bohr (1913)} \to \text{Schrödinger (1926)} \]`,
+    legend: "<strong>Figure 1.</strong> Le mot « spectre » naît avec Newton (1672) : la lumière blanche est un mélange de rayons de différentes couleurs. Au XIXe siècle, Fraunhofer observe les raies sombres du spectre solaire. Chaque élément chimique possède sa signature lumineuse. Planck (1900) et Einstein (1905) introduisent les quanta d'énergie. Bohr (1913) quantifie l'atome d'hydrogène. Heisenberg (1925) et Schrödinger (1926) fondent la mécanique quantique. <em>Démontré :</em> la quantification des niveaux d'énergie explique les spectres discrets.",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "genesis"
+  },
+  {
+    title: "Opérateur de Laplace",
+    subtitle: "Le moteur de l'équilibre et de la propagation",
+    equation: String.raw`\[ \Delta = \frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2} + \frac{\partial^2}{\partial z^2} = \operatorname{div}\operatorname{grad} \]`,
+    legend: "<strong>Figure 2.</strong> L'opérateur de Laplace calcule l'écart entre la valeur d'une fonction en un point et la moyenne de son voisinage. Il apparaît dans l'équation de Laplace (Δφ=0), l'équation de la chaleur (Fourier), l'équation des ondes (D'Alembert), Navier-Stokes (viscosité), le mouvement brownien (Bachelier 1900). <em>Démontré :</em> dans les systèmes linéaires, la superposition permet de décomposer les phénomènes en modes propres (fréquences propres).",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "laplace"
+  },
+  {
+    title: "Chaos quantique",
+    subtitle: "Spectre et dynamique classique",
+    equation: String.raw`\[ \text{Chaos classique} \Rightarrow \text{statistiques Wigner-Dyson (BGS)} \]`,
+    legend: "<strong>Figure 3.</strong> Einstein (1917) étend la quantification de Bohr aux systèmes non intégrables. Wigner (1955) propose que le spectre des noyaux lourds suive les statistiques des matrices aléatoires. Dans les années 1980, les simulations confirment la conjecture BGS : les systèmes classiquement chaotiques présentent des statistiques Wigner-Dyson. Shnirelman prouve le théorème d'ergodicité quantique : pour un billard ergodique, la majorité des modes propres se délocalisent. <em>Démontré :</em> ergodicité quantique. <em>Heuristique :</em> BGS pour billards. <em>Ouvert :</em> preuve générale.",
+    status: "heuristic", statusLabel: "HEURISTIQUE", type: "chaos"
+  },
+  {
+    title: "Théorème de l'indice",
+    subtitle: "Topologie et bas du spectre",
+    equation: String.raw`\[ \chi(M) = \sum_j (-1)^j b_j = \operatorname{ind}(D) = \dim\ker D - \dim\ker D^* \]`,
+    legend: "<strong>Figure 4.</strong> La caractéristique d'Euler-Poincaré d'une surface (2 pour une sphère, 0 pour un tore) est un invariant topologique. Gauss-Bonnet relie courbure et topologie : une quantité a priori continue est contrainte à des valeurs entières. Atiyah et Singer (1963) généralisent : l'indice analytique d'un opérateur elliptique (comme l'opérateur de Dirac) est égal à un invariant topologique. <em>Démontré :</em> la topologie impose une contrainte sur le bas du spectre du laplacien.",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "index"
+  },
+  {
+    title: "Problèmes inverses",
+    subtitle: "Peut-on entendre la forme d'un tambour ?",
+    equation: String.raw`\[ \text{Spectre}(\Delta) \overset{?}{\Longrightarrow} \text{Géométrie}(\Omega) \]`,
+    legend: "<strong>Figure 5.</strong> Mark Kac (1966) pose la question : « Peut-on entendre la forme d'un tambour ? » Gordon, Webb et Wolpert (1992) répondent par la négative : des polygones plans isospectraux (même spectre) mais non isométriques (formes différentes) existent. Cependant, Hezari et Zelditch (2019-2020) prouvent que le spectre détermine la forme d'une ellipse de faible excentricité. <em>Démontré :</em> contre-exemples de Gordon-Webb-Wolpert. <em>Démontré :</em> cas de l'ellipse.",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "inverse"
+  },
+  {
+    title: "Contrôle des ondes",
+    subtitle: "Géométrie et dispersion",
+    equation: String.raw`\[ \text{D'Alembert : contrôle géométrique} \quad \text{vs} \quad \text{Schrödinger : dispersion forte} \]`,
+    legend: "<strong>Figure 6.</strong> Peut-on « téléguider » une onde d'un état initial vers un état final en ajoutant des sources ? Pour l'équation des ondes (d'Alembert), la zone de contrôle doit intercepter toutes les trajectoires géométriques : les <em>whispering gallery modes</em> restent confinés près du bord sans traverser le centre. Pour l'équation de Schrödinger, la dispersion forte fait que l'énergie ne peut rester confinée le long d'une trajectoire précise : le contrôle est possible depuis n'importe quelle zone du bord, aussi petite soit-elle. <em>Démontré :</em> Léautaud et Macià ont établi ce résultat.",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "control"
+  },
+  {
+    title: "Géométrie aléatoire",
+    subtitle: "Intégrales de chemin et surfaces aléatoires",
+    equation: String.raw`\[ \text{Probabilité}(\text{géodésiques fermées}) \quad \text{via} \quad \text{volumes de Weil-Petersson} \]`,
+    legend: "<strong>Figure 7.</strong> Les recherches actuelles s'orientent vers les modèles probabilistes : démontrer des propriétés valables pour une « immense majorité » de structures (à 99%). Cela implique l'étude de surfaces aléatoires (modèle de Weil-Petersson). Pour évaluer la probabilité d'observer des motifs géométriques (géodésiques fermées), il faut développer de nouvelles techniques d'intégration, en s'appuyant sur les formules de Maryam Mirzakhani sur les volumes de Weil-Petersson. L'analyse semi-classique reste l'outil privilégié. <em>Ouvert :</em> programme de recherche en cours.",
+    status: "open", statusLabel: "OUVERT", type: "random"
+  },
+  {
+    title: "Billard ergodique",
+    subtitle: "Trajectoires instables et orbites périodiques",
+    equation: String.raw`\[ N(T) \sim \frac{e^{h_{\text{top}} T}}{h_{\text{top}} T} \]`,
+    legend: "<strong>Figure 8.</strong> Billard de Sinaï et billard en stade. Les orbites périodiques sont isolées et instables. <em>Démontré :</em> l'ergodicité des billards de Sinaï et de Bunimovich est un résultat classique de la théorie ergodique.",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "billiard"
+  },
+  {
+    title: "Formule de trace de Gutzwiller",
+    subtitle: "Le pont semiclassique entre orbites et spectre",
+    equation: String.raw`\[ d(E) = \bar{d}(E) + \frac{1}{\pi\hbar} \operatorname{Re} \sum_{\gamma} \frac{T_\gamma}{\sqrt{|\det(M_\gamma - I)|}} e^{iS_\gamma/\hbar - i\pi\mu_\gamma/2} \]`,
+    legend: "<strong>Figure 9.</strong> La densité d'états oscille autour de sa moyenne. Les oscillations sont une somme sur les orbites périodiques classiques. <em>Heuristique :</em> la formule est asymptotique en ℏ → 0 ; sa série ne converge pas absolument. Pour les systèmes hyperboliques, la théorie des orbites périodiques fournit des arguments heuristiques, mais pas de preuve complète de la conjecture BGS.",
+    status: "heuristic", statusLabel: "HEURISTIQUE", type: "trace"
+  },
+  {
+    title: "Statistique de Wigner",
+    subtitle: "Répulsion de niveaux et rigidité spectrale",
+    equation: String.raw`\[ P(s) \approx \frac{\pi}{2} s \exp\left(-\frac{\pi}{4} s^2\right) \quad \text{(GOE)} \]`,
+    legend: "<strong>Figure 10.</strong> Distribution des espacements P(s). Poisson (intégrable) : P(s)=e^{-s}. Wigner GOE : P(s) = (π/2) s e^{-πs²/4}. <em>Heuristique :</em> résultats numériques qui soutiennent la conjecture sans la démontrer.",
+    status: "heuristic", statusLabel: "HEURISTIQUE", type: "wigner"
+  },
+  {
+    title: "Ergodicité quantique",
+    subtitle: "Les fonctions propres se répartissent uniformément",
+    equation: String.raw`\[ \frac{1}{\mathscr{N}_\hbar} \sum_{E_j \in [E, E+\hbar^\alpha]} \left| \langle \psi_j | \operatorname{Op}_h(a) \psi_j \rangle - \frac{1}{\operatorname{Vol}(\Sigma_E)} \int_{\Sigma_E} a \, d\mu_E \right|^2 \to 0 \]`,
+    legend: "<strong>Figure 11.</strong> L'ergodicité quantique concerne les fonctions propres, pas les valeurs propres. <em>Démontré</em> (Shnirelman 1974, Zelditch, Colin de Verdière 1985), mais ne résout pas la conjecture BGS.",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "quantum"
+  },
+  {
+    title: "Anderson sur Z³",
+    subtitle: "Transition localisation-délocalisation",
+    equation: String.raw`\[ H_\omega = -\Delta + \lambda V_\omega \quad \text{sur } \mathbb{Z}^3 \]`,
+    legend: "<strong>Figure 12.</strong> Désordre fort → localisation (Poisson). Désordre faible → région d'états étendus au centre (WD). Bords de mobilité. <em>Partiellement ouvert :</em> la localisation près du bord est démontrée ; l'existence d'un spectre AC à faible désordre reste ouverte.",
+    status: "open", statusLabel: "PARTIELLEMENT OUVERT", type: "anderson3d"
+  },
+  {
+    title: "Anderson sur arbre de Bethe",
+    subtitle: "Croissance exponentielle du volume",
+    equation: String.raw`\[ H = \Delta + kq \quad \text{sur } \ell^2(\mathbb{B}), \quad \sigma(\Delta) = [-2\sqrt{K}, 2\sqrt{K}] \]`,
+    legend: "<strong>Figure 13.</strong> Arbre régulier de degré K+1. Le volume croît exponentiellement : Vol(B_R) ~ (K+1)^R. <em>Démontré (structure) :</em> la croissance exponentielle rend la localisation instable à la formation d'états étendus par résonances rares.",
+    status: "proved", statusLabel: "DÉMONTRÉ (structure)", type: "tree"
+  },
+  {
+    title: "Théorème de Klein",
+    subtitle: "Spectre absolument continu à faible désordre",
+    equation: String.raw`\[ \sigma_{\text{ac}} \cap I = I, \quad \sigma_{\text{pp}} \cap I = \emptyset, \quad \sigma_{\text{sc}} \cap I = \emptyset \]`,
+    legend: "<strong>Figure 14.</strong> Pour un désordre suffisamment faible, le spectre de l'opérateur d'Anderson sur l'arbre est purement absolument continu dans une région intérieure. <em>Démontré</em> (Klein 1998 ; Froese-Hasler-Spitzer 2006 ; Drogin-Smart 2025). C'est le seul modèle de Schrödinger aléatoire homogène où la délocalisation à faible désordre est rigoureusement prouvée.",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "klein"
+  },
+  {
+    title: "Théorème de Poincaré-Hopf",
+    subtitle: "Indice et caractéristique d'Euler",
+    equation: String.raw`\[ \sum_{p:\, X(p)=0} \operatorname{ind}(X,p) = \chi(S) = 2 - 2g \]`,
+    legend: "<strong>Figure 15.</strong> Sur une surface fermée orientable, la somme des indices de tous les zéros isolés d'un champ de vecteurs tangents est égale à la caractéristique d'Euler χ(S). Sphère : χ=2. Tore : χ=0. <em>Démontré</em> (théorie de Morse + argument d'invariance).",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "poincare"
+  },
+  {
+    title: "Sphère : parallèles et polygones",
+    subtitle: "Découpage polygonal et caractéristique d'Euler",
+    equation: String.raw`\[ \chi(S^2) = V - E + F = 2 \]`,
+    legend: "<strong>Figure 16.</strong> Pour tout découpage d'une sphère en polygones, la somme alternée du nombre de sommets, d'arêtes et de faces vaut toujours 2. La formule de Gauss-Bonnet : (1/2π)∫K dA = χ(S). <em>Démontré.</em>",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "spherepoly"
+  },
+  {
+    title: "Contre-exemples : localisation d'Anderson",
+    subtitle: "Le chaos classique n'est pas suffisant pour Wigner",
+    equation: String.raw`\[ \text{Chaos classique} \not\Rightarrow \text{Wigner} \quad \text{si localisation d'Anderson} \]`,
+    legend: "<strong>Figure 17.</strong> En d ≤ 2, la localisation d'Anderson est inévitable pour tout désordre. En d = 3, la région de désordre fort localise. Le spectre peut être de Poisson même si la dynamique classique est chaotique. <em>Démontré :</em> la localisation d'Anderson sur Z² et Z³ (fort désordre) est établie.",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "counter"
+  },
+  {
+    title: "Graphes quantiques (Pluhař–Weidenmüller)",
+    subtitle: "La conjecture BGS démontrée pour une classe de systèmes",
+    equation: String.raw`\[ \lim_{N\to\infty} P(s) = P_{\text{GOE}}(s) \quad \text{pour graphes mélangeants} \]`,
+    legend: "<strong>Figure 18.</strong> Pluhař et Weidenmüller (2015) ont prouvé la forme la plus générale de la conjecture BGS pour des graphes quantiques classiquement mélangeants (limite de taille infinie). Leur méthode utilise la supersymétrie et l'analyse spectrale de l'opérateur de Perron-Frobenius, et non Monte Carlo. <em>Démontré.</em>",
+    status: "proved", statusLabel: "DÉMONTRÉ", type: "quantumgraph"
+  },
+  {
+    title: "Tores discrets : orbites périodiques",
+    subtitle: "Visualisation des géodésiques fermées sur T²",
+    equation: String.raw`\[ \gamma_{m,n}(t) = (mt \bmod 1, \, nt \bmod 1), \quad L = \sqrt{m^2 + n^2} \]`,
+    legend: "<strong>Figure 19.</strong> Sur le tore discret T² = ℝ²/ℤ², les géodésiques sont des lignes droites de pente rationnelle. Les orbites périodiques sont paramétrées par (m,n) ∈ ℤ². Leur longueur est √(m²+n²). La formule de trace de Gutzwiller somme sur ces orbites. <em>Démontré (géométrie) :</em> la correspondance orbites ↔ géodésiques fermées est classique. <em>Heuristique :</em> l'utilisation de cette somme pour démontrer BGS reste incomplète.",
+    status: "heuristic", statusLabel: "HEURISTIQUE", type: "torus"
+  },
+  {
+    title: "Systèmes hyperboliques (Gutzwiller)",
+    subtitle: "Orbites périodiques et formule de trace",
+    equation: String.raw`\[ d(E) \sim \bar{d}(E) + \frac{1}{\pi\hbar} \operatorname{Re} \sum_{\gamma} \frac{T_\gamma}{\sqrt{|\det(M_\gamma - I)|}} e^{iS_\gamma/\hbar} \]`,
+    legend: "<strong>Figure 20.</strong> Pour les systèmes hyperboliques (flot géodésique sur variété à courbure négative), la théorie des orbites périodiques de Gutzwiller fournit des arguments heuristiques puissants, mais pas de preuve complète de la conjecture BGS. Les corrections en ℏ (série asymptotique) sont connues, mais la convergence vers la statistique RMT n'est pas démontrée. <em>Heuristique.</em>",
+    status: "heuristic", statusLabel: "HEURISTIQUE", type: "hyperbolic"
+  },
+  {
+    title: "Chaîne complète",
+    subtitle: "Ce qui manque",
+    equation: String.raw`\[ \text{Chaos classique} + \text{absence de localisation} \Rightarrow \text{Wigner ?} \]`,
+    legend: "<strong>Figure 21.</strong> La flèche manquante est celle qui va de l'approximation diagonale ou du CLT à la statistique de Wigner dans le cas général. Pour les graphes quantiques mélangeants, Pluhař–Weidenmüller ont fermé cette chaîne. Pour les billards ergodiques et les systèmes hyperboliques généraux, la conjecture reste ouverte. <em>Ouvert.</em>",
+    status: "open", statusLabel: "OUVERT", type: "chain"
+  },
+  {
+    title: "Verrou 1 — BGS billards : la voie Pluhař–Weidenmüller",
+    subtitle: "Contournement : discrétiser le billard en graphe quantique",
+    equation: String.raw`\[ \det Y(k)=0 \ \Rightarrow\ \lim_{N\to\infty}P(s)=P_{\text{GOE}}(s)\quad(\text{supersymétrie + Perron–Frobenius}) \]`,
+    legend: "<strong>Verrou 1 — verrou central.</strong> Aucune preuve que le chaos d'un billard implique GOE. Stratégie : étendre la machinerie Pluhař–Weidenmüller (prouvée pour graphes quantiques mélangeants) aux flots hyperboliques, en discrétisant le billard en graphe quantique de plus en plus fin et en contrôlant la convergence des statistiques. Contre-exemples contrôlés : la diffusion atome–ion 2025 (résonances équidistantes) révèle des hypothèses manquantes. <em>→ démo interactive : heuristiques.html H15 (graphe → GOE en direct).</em>",
+    status: "open", statusLabel: "VERROU OUVERT", type: "pwgraph"
+  },
+  {
+    title: "Verrou 2 — Anderson Z³ : scaling multi-tailles",
+    subtitle: "Contournement : hiérarchie de boucles + FSS numérique",
+    equation: String.raw`\[ \langle r\rangle = f\big((\lambda-\lambda_c)L^{1/\nu}\big), \qquad g = W^{-d/2} \]`,
+    legend: "<strong>Verrou 2.</strong> Le spectre AC à faible désordre sur Z³ reste ouvert. Stratégies : (i) la hiérarchie de boucles a résolu les matrices de bande aléatoires en 2025 (diagrammes + corrélations longue portée), étendue à l'Anderson par blocs d≥3 avec l'échelle g=W^{-d/2} ; (ii) analyse de scaling multi-tailles (L=6,8,10,12 × 8 réalisations) → data-collapse de r, exposant ν et croisement λc. <em>→ démo interactive : heuristiques.html H16 (collapse ajustable) + données réelles data/scaling.json.</em>",
+    status: "open", statusLabel: "VERROU OUVERT", type: "scaling"
+  },
+  {
+    title: "Verrou 3 — CLT : cocycles & paires de Sieber–Richter",
+    subtitle: "Contournement : théorie des cocycles + calcul diagrammatique",
+    equation: String.raw`\[ S_{\gamma_1\circ\gamma_2}=S_{\gamma_1}+S_{\gamma_2}\ \Rightarrow\ R_2(s)=1 \xrightarrow{+\text{paires SR}} 1-\Big(\tfrac{\sin\pi s}{\pi s}\Big)^2 \]`,
+    legend: "<strong>Verrou 3.</strong> Le CLT ne s'applique pas : les actions forment un cocycle exact. Stratégies : (i) théorèmes limites pour cocycles / martingales inversées (théorie ergodique, non adaptés à Gutzwiller) ; (ii) calculer exactement les paires de Sieber–Richter (rencontres d'orbites, même action) et vérifier qu'elles reproduisent les corrections RMT connues (rigidité, facteur de forme) → preuve diagrammatique de BGS à l'ordre dominant. <em>→ démo : heuristiques.html H17 (cocycle + R₂ mesuré sur GOE).</em>",
+    status: "open", statusLabel: "VERROU OUVERT", type: "cocycle"
+  },
+  {
+    title: "Verrou 4 — Problèmes inverses : graphes isospectraux",
+    subtitle: "Contournement : restreindre les classes + fonctions propres",
+    equation: String.raw`\[ G_1 \not\cong G_2, \quad \mathrm{spec}(G_1)=\mathrm{spec}(G_2) \quad\Rightarrow\quad \text{valeurs propres insuffisantes} \]`,
+    legend: "<strong>Verrou 4.</strong> Caractériser les domaines dont le spectre détermine la géométrie. Stratégies : (i) restreindre les classes (Hezari–Zelditch : ellipses) ; (ii) extraire les longueurs d'orbites par la formule de trace (FFT du spectre) et reconstruire la géométrie ; (iii) exploiter les fonctions propres. Ici : couple de graphes connexes non isomorphes à même spectre (énumération exhaustive vérifiée — même principe de Sunada que Gordon–Webb–Wolpert) : les barres ⟨ψ²⟩ discriminent. <em>→ démo : heuristiques.html H18 (FFT du rectangle + graphes).</em>",
+    status: "open", statusLabel: "VERROU OUVERT", type: "inverse2"
+  },
+  {
+    title: "Verrou 5 — Contrôle des ondes : seuil de dispersion",
+    subtitle: "Contournement : interpoler d'Alembert ↔ Schrödinger",
+    equation: String.raw`\[ u_{tt}=\Delta u \quad\text{vs}\quad i\psi_t=-\alpha\Delta\psi+V\psi : \quad T_{\text{capture}}\sim 1/\alpha \]`,
+    legend: "<strong>Verrou 5.</strong> Le contrôle total de d'Alembert exige d'intercepter toutes les trajectoires (whispering gallery = zone d'ombre). Stratégies : (i) ajouter un terme dispersif α et identifier le seuil qui garantit le contrôle ; (ii) contrôle en milieu chaotique : taille minimale de la zone de contrôle vs entropie topologique h_top (méthodes variationnelles). <em>→ démo : heuristiques.html H19 (onde vs Schrödinger, fraction centrale en direct).</em>",
+    status: "open", statusLabel: "VERROU OUVERT", type: "dispersion"
+  },
+  {
+    title: "Verrou 6 — Géométrie aléatoire : géodésiques fermées",
+    subtitle: "Contournement : formules de Mirzakhani + semi-classique",
+    equation: String.raw`\[ N(\ell)\sim\frac{e^{h\ell}}{h\ell}, \qquad \int_{\mathcal M_{g,n}}\prod_i f_i(\lambda_i)\ \text{(récursion Mirzakhani)} \]`,
+    legend: "<strong>Verrou 6.</strong> Évaluer la probabilité de motifs géodésiques sur surfaces aléatoires (Weil–Petersson). Stratégies : (i) conditionner sur une géodésique de longueur donnée puis intégrer sur l'espace des modules — la récursion de Mirzakhani réduit l'intégration à des combinatoires ; (ii) coupler avec la semi-classique : distribution des actions S_γ sur l'espace de WP → statistique spectrale moyenne. <em>→ démo : heuristiques.html H20 (énumération Schottky exacte, N(ℓ) ~ e^{hℓ}/hℓ).</em>",
+    status: "open", statusLabel: "VERROU OUVERT", type: "geodesic"
+  },
+  {
+    title: "Verrou 7 — Scars : Quantum Birthmarks",
+    subtitle: "Contournement : baseline RMT + contribution revival-enhanced",
+    equation: String.raw`\[ P(t)=\underbrace{P_{\text{RMT}}(t)}_{\text{baseline}}+\underbrace{P_{\text{revival}}(t)}_{\text{réurrences à }T_\gamma} \]`,
+    legend: "<strong>Verrou 7.</strong> L'ergodicité quantique est prouvée pour les fonctions propres, mais les scars violent l'équidistribution : quelle est leur mesure ? Stratégies : (i) le cadre Quantum Birthmarks (2025) unifie scars/localisation via la probabilité de revisite = baseline RMT + revival-enhanced ; (ii) scars dissipatifs à N corps → caractérisation expérimentale (atomes froids, cavités). <em>→ démo : heuristiques.html H21 (P(t) exact sur GOE, pic à T_orbite).</em>",
+    status: "open", statusLabel: "VERROU OUVERT", type: "birthmark"
+  }
+];
+
+// ===== ÉTAT =====
+let currentSection = 0;
+let animating = true;
+let rotSpeed = 0.3;
+let lambdaVal = 0.5;
+let orbCount = 12;
+let indexSum = 2;
+let latAngle = 0.4;
+let deformVal = 0.0;
+let polySubdiv = 4;
+let edgeLength = 1.0;
+let qNodeCount = 12;
+
+// ===== THREE.JS =====
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+camera.position.set(0, 0, 8);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.enableZoom = true;
+controls.zoomSpeed = 1.2;
+controls.minDistance = 1;
+controls.maxDistance = 50;
+controls.enablePan = true;
+
+scene.add(new THREE.AmbientLight(0x404060, 1.5));
+const dirLight1 = new THREE.DirectionalLight(0xffffff, 2); dirLight1.position.set(5, 5, 5); scene.add(dirLight1);
+const dirLight2 = new THREE.DirectionalLight(0x6a8caf, 1.5); dirLight2.position.set(-5, -3, 2); scene.add(dirLight2);
+const pointLight = new THREE.PointLight(0x6a8caf, 1, 20); pointLight.position.set(0, 2, 4); scene.add(pointLight);
+
+const mainGroup = new THREE.Group();
+scene.add(mainGroup);
+
+function clearGroup() {
+  torusFlat = null;
+  while (mainGroup.children.length > 0) {
+    const child = mainGroup.children[0];
+    mainGroup.remove(child);
+    // Disposition récursive (les builders ajoutent des Group imbriqués)
+    child.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
+      }
+    });
+  }
+}
+
+// ===== CONSTRUCTEURS =====
+
+// 1. Genèse du spectre
+function buildGenesis() {
+  const g = new THREE.Group();
+  const prismGeo = new THREE.CylinderGeometry(1.0, 1.0, 1.6, 3);
+  const prism = new THREE.Mesh(prismGeo, new THREE.MeshPhongMaterial({ color: 0x2a3a5a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 80, transparent: true, opacity: 0.7 }));
+  prism.rotation.y = Math.PI / 6; g.add(prism);
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3, 0.5, 0), new THREE.Vector3(-0.8, 0.2, 0)]), new THREE.LineBasicMaterial({ color: 0xffffff })));
+  const colors = [0xff0000, 0xff8800, 0xffff00, 0x00ff00, 0x0088ff, 0x4400ff, 0x8800ff];
+  for (let i = 0; i < colors.length; i++) {
+    const angle = -0.6 + i * 0.2;
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.8, 0.2, 0), new THREE.Vector3(3, 0.2 + Math.sin(angle) * 2, 0)]), new THREE.LineBasicMaterial({ color: colors[i], transparent: true, opacity: 0.8 })));
+  }
+  mainGroup.add(g);
+}
+
+// 2. Opérateur de Laplace
+function buildLaplace() {
+  const g = new THREE.Group();
+  const N = 20;
+  const vertices = [], indices = [];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+    const x = (i/N - 0.5) * 4, y = (j/N - 0.5) * 4;
+    const z = Math.sin(x*1.5) * Math.cos(y*1.5) * 0.8;
+    vertices.push(x, y, z);
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const a = i*(N+1)+j, b = a+1, c = a+(N+1), d = c+1;
+    indices.push(a, c, b, b, c, d);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  g.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 30, transparent: true, opacity: 0.7, side: THREE.DoubleSide, wireframe: true })));
+  mainGroup.add(g);
+}
+
+// 3. Chaos quantique
+function buildChaos() {
+  const g = new THREE.Group();
+  const r = 1.2, w = 2.0;
+  const shape = new THREE.Shape();
+  shape.moveTo(-w/2, -r); shape.lineTo(w/2, -r);
+  shape.absarc(w/2, 0, r, -Math.PI/2, Math.PI/2, false);
+  shape.lineTo(-w/2, r);
+  shape.absarc(-w/2, 0, r, Math.PI/2, 3*Math.PI/2, false);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: false });
+  g.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 60, transparent: true, opacity: 0.7 })));
+  for (let i = 0; i < orbCount; i++) {
+    const pts = []; let x = (Math.random()-0.5)*2, y = (Math.random()-0.5)*1.8, vx = (Math.random()-0.5)*2, vy = (Math.random()-0.5)*2;
+    for (let j = 0; j < 10; j++) { pts.push(new THREE.Vector3(x, y, 0.15)); x += vx*0.3; y += vy*0.3; if (Math.abs(x) > w/2+r*0.8) vx *= -1; if (Math.abs(y) > r*0.9) vy *= -1; }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x6a8caf, transparent: true, opacity: 0.5 })));
+  }
+  mainGroup.add(g);
+}
+
+// 4. Théorème de l'indice
+function buildIndex() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1.5, 48, 48), new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 40, transparent: true, opacity: 0.6 })));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 16), new THREE.MeshBasicMaterial({ color: 0x6fcf6f })));
+  const torus = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.03, 8, 32), new THREE.MeshBasicMaterial({ color: 0xe06060, transparent: true, opacity: 0.5 }));
+  torus.rotation.x = Math.PI/2; g.add(torus);
+  const inner = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 24), new THREE.MeshBasicMaterial({ color: 0x6a8caf, transparent: true, opacity: 0.15, wireframe: true }));
+  g.add(inner);
+  mainGroup.add(g);
+}
+
+// 5. Problèmes inverses
+function buildInverse() {
+  const g = new THREE.Group();
+  for (let side = 0; side < 2; side++) {
+    const xOff = side === 0 ? -1.5 : 1.5;
+    const shape = new THREE.Shape();
+    if (side === 0) {
+      shape.moveTo(-0.8, -0.8); shape.lineTo(0.8, -0.8); shape.lineTo(0.8, 0.8); shape.lineTo(-0.8, 0.8); shape.closePath();
+    } else {
+      shape.moveTo(-0.8, -0.5); shape.lineTo(0.5, -0.8); shape.lineTo(0.8, 0.5); shape.lineTo(-0.5, 0.8); shape.closePath();
+    }
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.15, bevelEnabled: false });
+    const mesh = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: side === 0 ? 0x6a8caf : 0xe0c060, emissive: 0x0a1520, transparent: true, opacity: 0.7 }));
+    mesh.position.set(xOff, 0, 0); g.add(mesh);
+    for (let i = 0; i < 8; i++) {
+      const h = 0.3 + Math.sin(i * 1.2 + side * 0.5) * 0.2 + 0.2;
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.08, h, 0.08), new THREE.MeshBasicMaterial({ color: 0x6fcf6f }));
+      bar.position.set(xOff - 0.7 + i * 0.2, -1.5, 0); g.add(bar);
+    }
+  }
+  mainGroup.add(g);
+}
+
+// 6. Contrôle des ondes — démonstration complète
+function buildControl() {
+  const g = new THREE.Group();
+  // Disque (domaine 2D)
+  const R = 2.2;
+  const discGeo = new THREE.CircleGeometry(R, 64);
+  const discMat = new THREE.MeshPhongMaterial({ color: 0x0a1520, emissive: 0x050a10, side: THREE.DoubleSide, transparent: true, opacity: 0.45 });
+  const disc = new THREE.Mesh(discGeo, discMat); disc.position.z = -0.1; g.add(disc);
+  // Bord du disque
+  const ringGeo = new THREE.TorusGeometry(R, 0.03, 8, 64);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x6a8caf });
+  const ring = new THREE.Mesh(ringGeo, ringMat); ring.rotation.x = 0; g.add(ring);
+
+  // === Sous-panneau GAUCHE : d'Alembert (whispering gallery) ===
+  const leftGroup = new THREE.Group();
+  leftGroup.position.x = -R * 0.55;
+  // Zone de contrôle centrale (petit disque)
+  const ctrlCentral = new THREE.Mesh(new THREE.CircleGeometry(0.35, 32), new THREE.MeshBasicMaterial({ color: 0xe06060, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
+  ctrlCentral.position.z = 0.02; leftGroup.add(ctrlCentral);
+  // Whispering gallery modes : cercles concentriques près du bord
+  for (let i = 0; i < 6; i++) {
+    const r = R * (0.78 + i * 0.025);
+    const wg = new THREE.Mesh(new THREE.TorusGeometry(r, 0.015, 6, 48, Math.PI * 1.4), new THREE.MeshBasicMaterial({ color: 0xe0c060, transparent: true, opacity: 0.7 }));
+    wg.rotation.z = i * 0.5;
+    wg.position.z = 0.05;
+    leftGroup.add(wg);
+  }
+  // Rayon qui évite le centre
+  const rays = [];
+  for (let i = 0; i < 3; i++) {
+    const pts = [];
+    for (let a = 0; a < 40; a++) {
+      const t = a / 40;
+      const ang = t * Math.PI * 1.5 + i * 0.8;
+      const rr = R * 0.85;
+      pts.push(new THREE.Vector3(Math.cos(ang) * rr, Math.sin(ang) * rr, 0.1));
+    }
+    rays.push(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xe0c060, transparent: true, opacity: 0.9 })));
+  }
+  leftGroup.add(...rays);
+  leftGroup.add(makeLabel("d'Alembert", 0, -R * 0.95, 0.2, 0xe06060));
+  leftGroup.add(makeLabel("whispering\ngallery", 0, R * 0.9, 0.2, 0xe0c060));
+  leftGroup.add(makeLabel("zone\ncentrale", 0, 0, 0.3, 0xe06060));
+  g.add(leftGroup);
+
+  // === Sous-panneau DROIT : Schrödinger (dispersion) ===
+  const rightGroup = new THREE.Group();
+  rightGroup.position.x = R * 0.55;
+  // Zone de contrôle sur le BORD (petit arc)
+  const ctrlEdge = new THREE.Mesh(new THREE.TorusGeometry(R * 0.99, 0.06, 8, 16, Math.PI / 4), new THREE.MeshBasicMaterial({ color: 0x6fcf6f }));
+  ctrlEdge.rotation.x = 0; ctrlEdge.position.z = 0.02;
+  rightGroup.add(ctrlEdge);
+  // Onde dispersée : cercles concentriques qui se remplissent
+  for (let i = 0; i < 8; i++) {
+    const r = 0.3 + i * 0.22;
+    if (r > R) break;
+    const wave = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 6, 48), new THREE.MeshBasicMaterial({ color: 0x6fcf6f, transparent: true, opacity: 0.6 - i * 0.05 }));
+    wave.position.z = 0.05;
+    rightGroup.add(wave);
+  }
+  // Flèche de propagation depuis le bord
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 0.1), 1.8, 0x6fcf6f, 0.15, 0.1);
+  rightGroup.add(arrow);
+  rightGroup.add(makeLabel("Schrödinger", 0, -R * 0.95, 0.2, 0x6fcf6f));
+  rightGroup.add(makeLabel("zone\nbord", 0, R * 0.9, 0.2, 0x6fcf6f));
+  rightGroup.add(makeLabel("dispersion", 0, 0, 0.3, 0x6fcf6f));
+  g.add(rightGroup);
+
+  mainGroup.add(g);
+}
+
+// Helper étiquette
+function makeLabel(text, x, y, z, color) {
+  const canvas = document.createElement('canvas');
+  const w = 512, h = 256;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = 'bold 42px "Times New Roman", serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#' + color.toString(16).padStart(6, '0');
+  const lines = text.split('\n');
+  lines.forEach((line, i) => ctx.fillText(line, w/2, h/2 + (i - (lines.length-1)/2) * 50));
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.position.set(x, y, z);
+  sprite.scale.set(1.2, 0.6, 1);
+  return sprite;
+}
+
+// 7. Géométrie aléatoire
+function buildRandom() {
+  const g = new THREE.Group();
+  const N = 16;
+  const vertices = [], indices = [];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+    const x = (i/N - 0.5) * 4, y = (j/N - 0.5) * 4;
+    const z = Math.sin(x*2) * Math.cos(y*2) * 0.4 + (Math.random()-0.5) * 0.3;
+    vertices.push(x, y, z);
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const a = i*(N+1)+j, b = a+1, c = a+(N+1), d = c+1;
+    indices.push(a, c, b, b, c, d);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  g.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 30, transparent: true, opacity: 0.6, side: THREE.DoubleSide, wireframe: true })));
+  mainGroup.add(g);
+}
+
+// 8. Billard ergodique
+function buildBilliard() {
+  const g = new THREE.Group();
+  const r = 1.2, w = 2.2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-w/2, -r); shape.lineTo(w/2, -r);
+  shape.absarc(w/2, 0, r, -Math.PI/2, Math.PI/2, false);
+  shape.lineTo(-w/2, r);
+  shape.absarc(-w/2, 0, r, Math.PI/2, 3*Math.PI/2, false);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.3, bevelEnabled: false });
+  const mesh = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 60, transparent: true, opacity: 0.85 }));
+  mesh.position.z = -0.15; g.add(mesh);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x6a8caf }));
+  edges.position.z = -0.15; g.add(edges);
+  const orbColors = [0x6a8caf, 0x8ab0d0, 0x4a7a9f, 0xa0c0e0];
+  for (let i = 0; i < orbCount; i++) {
+    const points = []; let x = (Math.random()-0.5)*2, y = (Math.random()-0.5)*1.8, vx = (Math.random()-0.5)*2, vy = (Math.random()-0.5)*2;
+    for (let j = 0; j < 10; j++) { points.push(new THREE.Vector3(x, y, 0.1)); x += vx*0.3; y += vy*0.3; if (Math.abs(x) > w/2+r*0.8) vx *= -1; if (Math.abs(y) > r*0.9) vy *= -1; }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: orbColors[i%4], transparent: true, opacity: 0.6 })));
+  }
+  mainGroup.add(g);
+}
+
+// 9. Formule de trace
+function buildTrace() {
+  const g = new THREE.Group();
+  for (let i = 0; i < orbCount; i++) {
+    const radius = 0.4 + i * 0.22;
+    const torus = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.02, 8, 64), new THREE.MeshPhongMaterial({ color: new THREE.Color().setHSL(0.6+i*0.02, 0.6, 0.5), emissive: new THREE.Color().setHSL(0.6+i*0.02, 0.6, 0.15), transparent: true, opacity: 0.4 + 0.5*Math.exp(-i*0.1) }));
+    torus.rotation.x = Math.PI/2 + (Math.random()-0.5)*0.3; torus.rotation.y = (Math.random()-0.5)*0.3; g.add(torus);
+  }
+  mainGroup.add(g);
+}
+
+// 10. Statistique de Wigner
+function buildWigner() {
+  const g = new THREE.Group();
+  const points = [];
+  for (let i = 0; i < 80; i++) { const s = i/80*4; points.push(new THREE.Vector3(s-2, (Math.PI/2)*s*Math.exp(-Math.PI*s*s/4)*2-0.5, 0)); }
+  const curve = new THREE.CatmullRomCurve3(points);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.03, 8, false), new THREE.MeshPhongMaterial({ color: 0x6a8caf, emissive: 0x2a4a6a, shininess: 60 })));
+  const axisMat = new THREE.LineBasicMaterial({ color: 0x444 });
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.2,-0.5,0), new THREE.Vector3(2.5,-0.5,0)]), axisMat));
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.2,-0.5,0), new THREE.Vector3(-2.2,1.5,0)]), axisMat));
+  mainGroup.add(g);
+}
+
+// 11. Ergodicité quantique
+function buildQuantum() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1.5, 64, 64), new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 30, transparent: true, opacity: 0.85 })));
+  for (let i=0;i<400;i++) {
+    const th = Math.random()*Math.PI*2, ph = Math.acos(2*Math.random()-1), r = 1.52;
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.025, 4, 4), new THREE.MeshBasicMaterial({ color: 0x6a8caf, transparent: true, opacity: 0.6 }));
+    s.position.set(r*Math.sin(ph)*Math.cos(th), r*Math.sin(ph)*Math.sin(th), r*Math.cos(ph)); g.add(s);
+  }
+  mainGroup.add(g);
+}
+
+// 12. Anderson Z³ — le slider « Désordre λ » pilote la figure
+function buildAnderson3D() {
+  const g = new THREE.Group();
+  const n = 5;
+  const lam = Math.min(lambdaVal / 2, 1);          // 0 (faible) → 1 (fort)
+  const colExt = new THREE.Color(0x6a8caf);        // étendu (bleu)
+  const colLoc = new THREE.Color(0xe06060);        // localisé (rouge)
+  const siteGeo = new THREE.SphereGeometry(0.09, 10, 10);
+  const pts = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
+    pts.push([(i - n / 2) * 0.5, (j - n / 2) * 0.5, (k - n / 2) * 0.5, Math.random()]);
+  }
+  // arêtes du réseau Z³
+  const edge = [];
+  const key = (p) => p[0] + '|' + p[1] + '|' + p[2];
+  const map = new Map(pts.map(p => [key(p), p]));
+  pts.forEach(p => {
+    [[0.5, 0, 0], [0, 0.5, 0], [0, 0, 0.5]].forEach(d => {
+      const q = [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+      if (map.has(key(q))) edge.push(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(q[0], q[1], q[2]));
+    });
+  });
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edge), new THREE.LineBasicMaterial({ color: 0x2a4a6a, transparent: true, opacity: 0.7 })));
+  // sites : couleur = mélange étendu→localisé selon λ et énergie du site
+  pts.forEach(p => {
+    const energy = p[3];
+    const color = colExt.clone().lerp(colLoc, lam * (0.35 + 0.65 * energy));
+    const s = new THREE.Mesh(siteGeo, new THREE.MeshBasicMaterial({ color }));
+    s.position.set(p[0], p[1], p[2]);
+    s.scale.setScalar(0.7 + energy * 0.6);
+    g.add(s);
+  });
+  const labelColor = lam > 0.6 ? 0xe06060 : 0x6a8caf;
+  g.add(makeLabel(`λ = ${lambdaVal.toFixed(2)}`, 0, -1.75, 0, 0xc0d8f0));
+  g.add(makeLabel(lam > 0.6 ? "désordre fort → localisation (Poisson)" : "désordre faible → états étendus (bande centrale)", 0, -2.3, 0, labelColor));
+  mainGroup.add(g);
+}
+
+// 13. Arbre de Bethe
+function buildTree() {
+  const g = new THREE.Group();
+  const K = 2, maxDepth = 4;
+  function addBranch(origin, dir, depth) {
+    if (depth > maxDepth) return;
+    const len = 0.8/(depth+1);
+    const end = origin.clone().add(dir.clone().multiplyScalar(len));
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,len,6), new THREE.MeshPhongMaterial({ color: 0x6a8caf, emissive: 0x1a2a3a, transparent: true, opacity: 0.8-depth*0.1 }));
+    cyl.position.copy(origin.clone().add(end).multiplyScalar(0.5));
+    cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize()); g.add(cyl);
+    const node = new THREE.Mesh(new THREE.SphereGeometry(0.04,8,8), new THREE.MeshBasicMaterial({ color: depth===maxDepth ? 0xa0c0e0 : 0x6a8caf, transparent: true, opacity: 0.9 }));
+    node.position.copy(end); g.add(node);
+    if (depth < maxDepth) for (let i=0;i<K+1;i++) {
+      const angle = (i/(K+1))*Math.PI*2 + depth*0.7;
+      addBranch(end, new THREE.Vector3(Math.sin(angle)*0.7, Math.cos(angle)*0.7+0.3, Math.sin(angle+1)*0.5).normalize(), depth+1);
+    }
+  }
+  addBranch(new THREE.Vector3(0,-1.5,0), new THREE.Vector3(0,1,0), 0);
+  mainGroup.add(g);
+}
+
+// 14. Théorème de Klein
+function buildKlein() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1.5, 48, 48), new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 40, transparent: true, opacity: 0.7 })));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.04, 8, 64), new THREE.MeshBasicMaterial({ color: 0x6fcf6f, transparent: true, opacity: 0.9 }));
+  ring.rotation.x = Math.PI/2; g.add(ring);
+  for (let i=0;i<40;i++) {
+    const a = (i/40)*Math.PI*2;
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.05,6,6), new THREE.MeshBasicMaterial({ color: 0x6fcf6f }));
+    s.position.set(Math.cos(a)*1.52, 0, Math.sin(a)*1.52); g.add(s);
+  }
+  mainGroup.add(g);
+}
+
+// 15. Poincaré-Hopf — le slider « Indice total » pilote les zéros du champ
+function buildPoincare() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1.6, 48, 48), new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 50, transparent: true, opacity: 0.75, side: THREE.DoubleSide })));
+  // champ de vecteurs tangent (flèches)
+  for (let i=0;i<60;i++) {
+    const th = Math.random()*Math.PI*2, ph = Math.acos(2*Math.random()-1), r = 1.62;
+    const px = r*Math.sin(ph)*Math.cos(th), py = r*Math.sin(ph)*Math.sin(th), pz = r*Math.cos(ph);
+    const normal = new THREE.Vector3(px,py,pz).normalize();
+    let tangent = new THREE.Vector3(-Math.sin(th), Math.cos(th), 0);
+    if (Math.abs(tangent.dot(normal)) > 0.9) tangent = new THREE.Vector3(0, -Math.sin(ph), Math.cos(ph));
+    tangent.cross(normal).normalize();
+    g.add(new THREE.ArrowHelper(tangent, new THREE.Vector3(px,py,pz), 0.15, 0x6a8caf, 0.06, 0.04));
+  }
+  // zéros d'indice : somme = indexSum (slider)
+  const target = indexSum;
+  const signs = [];
+  if (target > 0) { for (let k = 0; k < target; k++) signs.push(1); }
+  else if (target === 0) { signs.push(1, -1); }
+  else { for (let k = 0; k < -target; k++) signs.push(-1); }
+  const zeroCol = (target === 2) ? 0x6fcf6f : 0xe06060;
+  const R = 1.65;
+  const zeroGeo = new THREE.SphereGeometry(0.13, 16, 16);
+  const nb = signs.length;
+  signs.forEach((sgn, idx) => {
+    let px, py, pz;
+    if (nb === 1) { px = 0; py = R; pz = 0; }
+    else if (nb === 2 && target === 2) { px = 0; py = R * (idx === 0 ? 1 : -1); pz = 0; }
+    else { // répartition en spirale sphérique
+      const t = (idx + 0.5) / nb;
+      const ph = Math.acos(1 - 2 * t), th = idx * Math.PI * (3 - Math.sqrt(5));
+      px = R * Math.sin(ph) * Math.cos(th); py = R * Math.cos(ph); pz = R * Math.sin(ph) * Math.sin(th);
+    }
+    const z = new THREE.Mesh(zeroGeo, new THREE.MeshBasicMaterial({ color: zeroCol }));
+    z.position.set(px, py, pz); g.add(z);
+    g.add(makeLabel(sgn > 0 ? "+1" : "−1", px * 1.22, py * 1.22, pz * 1.22, zeroCol));
+  });
+  // verdict Poincaré-Hopf : Σ ind = χ(S²) = 2
+  const ok = (target === 2);
+  g.add(makeLabel(`Σ ind = ${target}`, 0, -2.35, 0, zeroCol));
+  g.add(makeLabel(ok ? "✓ conforme : Σ ind = χ(S²) = 2" : `✗ impossible sur S² : Σ ind ≠ χ(S²) = 2`, 0, -2.9, 0, zeroCol));
+  mainGroup.add(g);
+}
+
+// 16. Sphère : parallèles et polygones
+function buildSpherePoly() {
+  const g = new THREE.Group();
+  const R = 1.6;
+  const geo = new THREE.SphereGeometry(R, 48, 48);
+  const sphere = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 40, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const r = Math.sqrt(x*x+y*y+z*z);
+    if (r > 0.01) {
+      const theta = Math.acos(y/r), phi = Math.atan2(z, x);
+      const deform = 1 + deformVal * Math.sin(3*theta) * Math.cos(2*phi);
+      pos.setXYZ(i, x*deform, y*deform, z*deform);
+    }
+  }
+  geo.computeVertexNormals();
+  g.add(sphere);
+  for (let lat = -1; lat <= 1; lat += latAngle) {
+    const y = R * Math.sin(lat), rad = R * Math.cos(lat);
+    if (rad < 0.1) continue;
+    const pts = [];
+    for (let a = 0; a <= 64; a++) { const th = (a/64)*Math.PI*2; pts.push(new THREE.Vector3(rad*Math.cos(th), y, rad*Math.sin(th))); }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x6a8caf, transparent: true, opacity: 0.5 })));
+  }
+  for (let m = 0; m < 8; m++) {
+    const phi = (m/8)*Math.PI*2; const pts = [];
+    for (let a = 0; a <= 64; a++) { const th = (a/64)*Math.PI*2; pts.push(new THREE.Vector3(R*Math.sin(th)*Math.cos(phi), R*Math.cos(th), R*Math.sin(th)*Math.sin(phi))); }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x4a6a8a, transparent: true, opacity: 0.3 })));
+  }
+  const nSub = polySubdiv;
+  for (let i = 0; i < nSub; i++) for (let j = 0; j < nSub; j++) {
+    const th = Math.acos(1 - 2*(i+0.5)/nSub), phi = (j+0.5)/nSub * Math.PI * 2;
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshBasicMaterial({ color: 0xe0c060 }));
+    s.position.set(R*Math.sin(th)*Math.cos(phi), R*Math.cos(th), R*Math.sin(th)*Math.sin(phi)); g.add(s);
+  }
+  mainGroup.add(g);
+}
+
+// 17. Contre-exemples — le slider « Désordre λ » pilote le contraste
+function buildCounter() {
+  const g = new THREE.Group();
+  const lam = Math.min(lambdaVal / 2, 1);
+  for (let side = 0; side < 2; side++) {
+    const xOff = side === 0 ? -1.5 : 1.5;
+    const n = side === 0 ? 6 : 5;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      // gauche : toujours localisé (Poisson) ; droite : étendu si λ faible, localisé si λ fort
+      const energy = side === 0 ? Math.random() * 0.3 + 0.1 : Math.random() * (0.25 + 1.35 * lam) + 0.1;
+      const color = side === 0
+        ? new THREE.Color(0xe06060)
+        : new THREE.Color(0x6a8caf).lerp(new THREE.Color(0xe06060), lam * 0.85);
+      const s = new THREE.Mesh(new THREE.SphereGeometry(0.06 + energy*0.08, 8, 8), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 }));
+      s.position.set(xOff + (i-n/2)*0.3, (j-n/2)*0.3, side === 0 ? 0 : Math.random()*0.5); g.add(s);
+    }
+  }
+  g.add(makeLabel("localisé → Poisson", -1.5, -1.7, 0, 0xe06060));
+  g.add(makeLabel(lam > 0.6 ? "λ fort → localisé (Poisson)" : "étendu → Wigner-Dyson", 1.5, -1.7, 0, lam > 0.6 ? 0xe06060 : 0x6a8caf));
+  g.add(makeLabel(`λ = ${lambdaVal.toFixed(2)}`, 0, -2.25, 0, 0xc0d8f0));
+  mainGroup.add(g);
+}
+
+// 18. Graphes quantiques
+function buildQuantumGraph() {
+  const g = new THREE.Group();
+  const n = qNodeCount;
+  const pos = [];
+  for (let i = 0; i < n; i++) {
+    const th = (i/n)*Math.PI*2;
+    const r = 1.2 + (i%2)*0.5;
+    pos.push(new THREE.Vector3(r*Math.cos(th), r*Math.sin(th), (i%3-1)*0.4));
+  }
+  for (let i = 0; i < n; i++) {
+    const j = (i+1)%n;
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pos[i], pos[j]]), new THREE.LineBasicMaterial({ color: 0x6a8caf, transparent: true, opacity: 0.6 })));
+    if (i % 3 === 0) {
+      const k = (i+3)%n;
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pos[i], pos[k]]), new THREE.LineBasicMaterial({ color: 0xe0c060, transparent: true, opacity: 0.4 })));
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshBasicMaterial({ color: 0x6fcf6f }));
+    s.position.copy(pos[i]); g.add(s);
+  }
+  for (let i = 0; i < n; i++) {
+    const j = (i+1)%n;
+    const steps = Math.max(2, Math.floor(edgeLength * 4));
+    for (let s = 1; s < steps; s++) {
+      const t = s / steps;
+      const pt = pos[i].clone().lerp(pos[j], t);
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.025, 4, 4), new THREE.MeshBasicMaterial({ color: 0xa0c0e0, transparent: true, opacity: 0.6 }));
+      dot.position.copy(pt); g.add(dot);
+    }
+  }
+  mainGroup.add(g);
+}
+
+// 19. Tores discrets — tore plat T²=ℝ²/ℤ² + plongement 3D
+// Paires (m,n) uniques (à ≈ près), triées par longueur L = √(m²+n²)
+function torusPairs(count) {
+  const pairs = [];
+  const M = 7;
+  for (let m = 0; m <= M; m++) for (let n = -M; n <= M; n++) {
+    if (m === 0 && n <= 0) continue;   // exclut (0,0) et les doublures (m,n)~(-m,-n)
+    pairs.push([m, n]);
+  }
+  pairs.sort((a, b) => (Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])) || (a[1] - b[1]));
+  return pairs.slice(0, count);
+}
+
+let torusFlat = null;   // panneau « tore plat » : fait face à la caméra (billboard)
+
+function buildTorus() {
+  const g = new THREE.Group();
+  const pairs = torusPairs(Math.min(orbCount, 40));
+  const palette = [0x6a8caf, 0x8ab0d0, 0xe0c060, 0x6fcf6f, 0xe06060, 0xa0c0e0, 0x4a7a9f, 0xd0a0e0];
+
+  // ---------- A. Plongement 3D du tore ----------
+  const R = 1.5, r = 0.62;
+  const torusGroup = new THREE.Group();
+  torusGroup.position.x = -1.75;
+  g.add(torusGroup);
+  // surface (opaque → les orbites au premier plan restent visibles)
+  torusGroup.add(new THREE.Mesh(
+    new THREE.TorusGeometry(R, r, 24, 64),
+    new THREE.MeshPhongMaterial({ color: 0x141c26, emissive: 0x060a10, specular: 0x6a8caf, shininess: 25 })
+  ));
+  const surf = (u, v, off = 0) => new THREE.Vector3(
+    (R + (r + off) * Math.cos(v)) * Math.cos(u),
+    (R + (r + off) * Math.cos(v)) * Math.sin(u),
+    (r + off) * Math.sin(v));
+  // grille u,v
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x3a5a7a, transparent: true, opacity: 0.6 });
+  for (let i = 0; i < 16; i++) {
+    const pts = []; const u = (i / 16) * Math.PI * 2;
+    for (let j = 0; j <= 48; j++) pts.push(surf(u, (j / 48) * Math.PI * 2, 0.012));
+    torusGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat));
+  }
+  for (let j = 0; j < 10; j++) {
+    const pts = []; const v = (j / 10) * Math.PI * 2;
+    for (let i = 0; i <= 64; i++) pts.push(surf((i / 64) * Math.PI * 2, v, 0.012));
+    torusGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat));
+  }
+  // sites discrets du tore : 12 × 8
+  const siteGeo = new THREE.SphereGeometry(0.05, 6, 6);
+  const siteMat = new THREE.MeshBasicMaterial({ color: 0xa0c0e0 });
+  const NU = 12, NV = 8;
+  for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+    const s = new THREE.Mesh(siteGeo, siteMat);
+    s.position.copy(surf((i / NU) * Math.PI * 2, (j / NV) * Math.PI * 2, 0.03));
+    torusGroup.add(s);
+  }
+  // géodésiques (m,n) : u = mt·2π, v = nt·2π → fermeture après t = 1
+  pairs.forEach(([m, n], idx) => {
+    const pts = [];
+    for (let s = 0; s <= 360; s++) {
+      const t = s / 360;
+      pts.push(surf(m * t * Math.PI * 2, n * t * Math.PI * 2, 0.05));
+    }
+    torusGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: palette[idx % palette.length] })));
+  });
+  torusGroup.add(makeLabel("plongement 3D : géodésiques (m,n)", 0, -(R + r + 0.4), 0, 0xa0c0e0));
+
+  // ---------- B. Tore plat : domaine fondamental [0,1)² avec identification ----------
+  const flat = new THREE.Group();
+  flat.position.set(1.95, 0, 0);
+  flat.scale.setScalar(0.92);
+  g.add(flat);
+  torusFlat = flat;
+  const S = 1.1;                                 // demi-côté du carré fondamental
+  const frac = (x) => x - Math.floor(x);
+  // bord du carré
+  const corners = [new THREE.Vector3(-S, -S, 0), new THREE.Vector3(S, -S, 0), new THREE.Vector3(S, S, 0), new THREE.Vector3(-S, S, 0), new THREE.Vector3(-S, -S, 0)];
+  flat.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(corners), new THREE.LineBasicMaterial({ color: 0x6a8caf })));
+  // flèches d'identification : haut↔bas, gauche→droite
+  const arrC = 0x6fcf6f;
+  flat.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-S * 0.55, S + 0.14, 0), S * 0.8, arrC, 0.11, 0.06));
+  flat.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-S * 0.55, -S - 0.14, 0), S * 0.8, arrC, 0.11, 0.06));
+  flat.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(S + 0.14, -S * 0.55, 0), S * 0.8, arrC, 0.11, 0.06));
+  flat.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-S - 0.14, -S * 0.55, 0), S * 0.8, arrC, 0.11, 0.06));
+  // sites discrets : grille 5 × 5
+  const fSiteGeo = new THREE.SphereGeometry(0.045, 6, 6);
+  const fSiteMat = new THREE.MeshBasicMaterial({ color: 0xa0c0e0 });
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+    const s = new THREE.Mesh(fSiteGeo, fSiteMat);
+    s.position.set((i / 5) * 2 * S - S, (j / 5) * 2 * S - S, 0.02);
+    flat.add(s);
+  }
+  // géodésiques repliées : γ(t) = (mt mod 1, nt mod 1) — coupure à chaque repli
+  pairs.forEach(([m, n], idx) => {
+    const runs = []; let run = []; let prev = null;
+    const N = 400;
+    for (let s = 0; s <= N; s++) {
+      const t = s / N;
+      const px = frac(m * t) * 2 * S - S, py = frac(n * t) * 2 * S - S;
+      if (prev && (Math.abs(px - prev[0]) > S || Math.abs(py - prev[1]) > S)) {
+        if (run.length > 1) runs.push(run);
+        run = [];
+      }
+      run.push(new THREE.Vector3(px, py, 0.05));
+      prev = [px, py];
+    }
+    if (run.length > 1) runs.push(run);
+    const mat = new THREE.LineBasicMaterial({ color: palette[idx % palette.length] });
+    runs.forEach(rn => flat.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rn), mat)));
+  });
+  // étiquettes
+  flat.add(makeLabel("T² = ℝ²/ℤ²", 0, S + 0.5, 0.1, 0xc0d8f0));
+  flat.add(makeLabel("γ(t) = (mt, nt) mod 1", 0, S + 0.95, 0.1, 0xa0b0c0));
+  const list = pairs.slice(0, 4).map(([m, n]) => `(${m},${n})`).join('  ');
+  flat.add(makeLabel(`${list} …   ·   L = √(m²+n²)`, 0, -S - 0.5, 0.1, 0xa0c0e0));
+  mainGroup.add(g);
+}
+
+// 20. Hyperbolique
+function buildHyperbolic() {
+  const g = new THREE.Group();
+  const N = 32;
+  const vertices = [], indices = [];
+  for (let i = 0; i <= N; i++) {
+    for (let j = 0; j <= N; j++) {
+      const u = (i / N - 0.5) * 4;
+      const v = (j / N - 0.5) * 4;
+      const z = (u*u - v*v) * 0.15;
+      vertices.push(u, v, z);
+    }
+  }
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) {
+      const a = i*(N+1)+j, b = a+1, c = a+(N+1), d = c+1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  g.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: 0x1a2a3a, emissive: 0x0a1520, specular: 0x6a8caf, shininess: 30, transparent: true, opacity: 0.55, side: THREE.DoubleSide, wireframe: true })));
+  const nOrb = Math.min(orbCount, 15);
+  for (let k = 0; k < nOrb; k++) {
+    const pts = [];
+    const a = 0.5 + k * 0.2;
+    for (let s = 0; s <= 100; s++) {
+      const t = (s / 100) * Math.PI * 2;
+      const x = a * Math.cos(t), y = a * Math.sin(t);
+      pts.push(new THREE.Vector3(x, y, (x*x - y*y)*0.15 + 0.1));
+    }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x6a8caf, transparent: true, opacity: 0.5 })));
+  }
+  mainGroup.add(g);
+}
+
+// 21. Chaîne complète
+function buildChain() {
+  const g = new THREE.Group();
+  for (let i = 0; i < 8; i++) {
+    const x = (i-4)*0.7;
+    const color = i < 7 ? 0x6a8caf : 0xe06060;
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), new THREE.MeshPhongMaterial({ color, emissive: i < 7 ? 0x1a2a3a : 0x3a1a1a, transparent: true, opacity: 0.9 }));
+    s.position.set(x, Math.sin(i*0.8)*0.3, 0); g.add(s);
+    if (i < 7) {
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, Math.sin(i*0.8)*0.3, 0), new THREE.Vector3(x+0.7, Math.sin((i+1)*0.8)*0.3, 0)]), new THREE.LineBasicMaterial({ color: i < 6 ? 0x6a8caf : 0xe06060, transparent: true, opacity: 0.5 })));
+    }
+  }
+  mainGroup.add(g);
+}
+
+// ===== Verrous (sections 22–28) =====
+// données de scaling réelles (repli : premier passage, 11 λ)
+let scalingJson = null;
+fetch('data/scaling.json').then(r => r.ok ? r.json() : null)
+  .then(j => { if (j) scalingJson = j; }).catch(() => {});
+
+// 22. Verrou 1 — voie Pluhař–Weidenmüller : graphe mélangeant → GOE
+function buildPwGraph() {
+  const g = new THREE.Group();
+  const n = 12, R = 1.45;
+  const pos = [];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+    pos.push(new THREE.Vector3(R * Math.cos(a), R * Math.sin(a), 0));
+  }
+  const edges = [];
+  for (let i = 0; i < n; i++) {
+    edges.push([i, (i + 1) % n]);
+    edges.push([i, (i + 3) % n]);
+    if (i % 2 === 0) edges.push([i, (i + 5) % n]);
+  }
+  edges.forEach(([u, v], i) => {
+    g.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([pos[u], pos[v]]),
+      new THREE.LineBasicMaterial({ color: i % 3 === 0 ? 0xe0c060 : 0x6a8caf, transparent: true, opacity: 0.65 })));
+  });
+  pos.forEach(p => {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), new THREE.MeshBasicMaterial({ color: 0x6fcf6f }));
+    s.position.copy(p); g.add(s);
+  });
+  // histogramme P(s) GOE en bas
+  for (let i = 0; i < 16; i++) {
+    const s = (i + 0.5) * 0.25;
+    const h = (Math.PI / 2) * s * Math.exp(-Math.PI * s * s / 4) * 1.8;
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.16, Math.max(0.02, h), 0.16),
+      new THREE.MeshPhongMaterial({ color: 0x6a8caf, emissive: 0x1a2a3a }));
+    bar.position.set(-2.05 + i * 0.27, -2.35 + h / 2, 0);
+    g.add(bar);
+  }
+  g.add(makeLabel("graphe mélangeant → GOE (Perron–Frobenius)", 0, 1.95, 0, 0x6fcf6f));
+  g.add(makeLabel("→ démo live : heuristiques H15", 0, -2.85, 0, 0xa0b0c0));
+  mainGroup.add(g);
+}
+
+// 23. Verrou 2 — scaling multi-tailles (données réelles data/scaling.json)
+function buildScaling() {
+  const g = new THREE.Group();
+  const FB_L = [10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22];
+  const FB_PR = {
+    '6': [0.1808, 0.1129, 0.1356, 0.0852, 0.0886, 0.085, 0.0594, 0.0458, 0.056, 0.0397, 0.0432],
+    '8': [0.1551, 0.084, 0.0855, 0.0616, 0.0736, 0.0479, 0.0364, 0.0383, 0.0442, 0.0234, 0.0141],
+    '10': [0.1307, 0.0982, 0.0725, 0.0601, 0.0419, 0.038, 0.0269, 0.0201, 0.0197, 0.0141, 0.0114],
+    '12': [0.1167, 0.073, 0.0622, 0.0378, 0.0365, 0.0306, 0.0236, 0.0184, 0.013, 0.0117, 0.0082]
+  };
+  const D = scalingJson || { lambdas: FB_L, pr_norm: FB_PR, Ls: [6, 8, 10, 12] };
+  const lam = D.lambdas, Ls = D.Ls;
+  const colors = { 6: 0x5c6b7c, 8: 0x6a8caf, 10: 0xe0c060, 12: 0x6fcf6f, 14: 0xd0a0e0 };
+  const nL = Ls.length, nX = lam.length;
+  let maxPR = 0;
+  Ls.forEach(L => D.pr_norm[String(L)].forEach(v => { if (v > maxPR) maxPR = v; }));
+  const dx = 4.8 / Math.max(1, nX - 1);
+  Ls.forEach((L, li) => {
+    const arr = D.pr_norm[String(L)];
+    arr.forEach((v, xi) => {
+      const h = (v / (maxPR || 1)) * 2.3;
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(dx * 0.6, Math.max(0.03, h), 0.42),
+        new THREE.MeshPhongMaterial({ color: colors[L] || 0x6a8caf, emissive: 0x0a1520 }));
+      bar.position.set(-2.4 + xi * dx + li * dx * 0.16, -1.7 + h / 2, (li - (nL - 1) / 2) * 0.72);
+      g.add(bar);
+    });
+  });
+  // marqueur λc (croisement r mesuré ou valeur littérature)
+  const xc = (scalingJson && scalingJson.fit && scalingJson.fit.lambda_cross_r) || 18.6;
+  const frac = (xc - lam[0]) / ((lam[nX - 1] - lam[0]) || 1);
+  const x0 = -2.4 + frac * (nX - 1) * dx + (nL - 1) * dx * 0.08;
+  g.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x0, -1.7, -1.6), new THREE.Vector3(x0, 1.1, -1.6)]),
+    new THREE.LineBasicMaterial({ color: 0xe06060 })));
+  g.add(makeLabel(`λc ≈ ${xc.toFixed(1)} (r)`, x0 + 0.9, 1.35, -1.6, 0xe06060));
+  g.add(makeLabel("PR/L³ vs λ — L=6,8,10,12 · 8 réalisations", 0, 2.1, 0, 0xa0c0e0));
+  g.add(makeLabel(scalingJson ? "data/scaling.json (réel)" : "repli : premier passage — lancer simulations.py", 0, -2.5, 0, 0xa0b0c0));
+  mainGroup.add(g);
+}
+
+// 24. Verrou 3 — cocycle exact + correction RMT (Sieber–Richter)
+function buildCocycle() {
+  const g = new THREE.Group();
+  let seed = 12345;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  // droite y = x (cocycle exact)
+  g.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.1, 0.1, 0), new THREE.Vector3(3, 3, 0)]),
+    new THREE.LineBasicMaterial({ color: 0xe06060, transparent: true, opacity: 0.7 })));
+  // points rouges : S(γ1∘γ2) − S(γ2) = S(γ1)
+  for (let i = 0; i < 55; i++) {
+    const t = 0.2 + 2.7 * i / 54;
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshBasicMaterial({ color: 0xe06060 }));
+    s.position.set(t, t, 0); g.add(s);
+  }
+  // nuage gris : paires indépendantes
+  for (let i = 0; i < 55; i++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0x5c6b7c, transparent: true, opacity: 0.8 }));
+    s.position.set(0.2 + 2.7 * rnd(), 0.2 + 2.7 * rnd(), 0); g.add(s);
+  }
+  // courbe cible R2 GOE en bas
+  const pts = [];
+  for (let i = 1; i <= 90; i++) {
+    const s = 4 * i / 90;
+    const sinc = Math.sin(Math.PI * s) / (Math.PI * s);
+    pts.push(new THREE.Vector3(-2.9 + s * 1.45, -2.6 + (1 - sinc * sinc) * 1.0, 0));
+  }
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: 0x6fcf6f })));
+  g.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.9, -1.6, 0), new THREE.Vector3(1.5, -1.6, 0)]),
+    new THREE.LineBasicMaterial({ color: 0xe06060, transparent: true, opacity: 0.6 })));
+  g.add(makeLabel("cocycle : ρ = 1.000 (rouge) vs indépendant (gris)", 0, 2.0, 0, 0xe0c060));
+  g.add(makeLabel("R₂ : + paires SR → 1 − (sin πs/πs)² (vert)", -0.7, -2.9, 0, 0x6fcf6f));
+  g.add(makeLabel("→ démo : heuristiques H17", 2.4, -2.4, 0, 0xa0b0c0));
+  mainGroup.add(g);
+}
+
+// 25. Verrou 4 — graphes isospectraux non isomorphes (vérifié numpy)
+function buildInverse2() {
+  const g = new THREE.Group();
+  const E1 = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 4], [2, 3]];
+  const E2 = [[0, 2], [0, 3], [0, 5], [1, 2], [1, 3], [1, 4], [2, 3]];
+  const draw = (edges, cx) => {
+    const R = 0.8, pos = [];
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / 6;
+      pos.push(new THREE.Vector3(cx + R * Math.cos(a), R * Math.sin(a), 0));
+    }
+    edges.forEach(([u, v]) => g.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([pos[u], pos[v]]),
+      new THREE.LineBasicMaterial({ color: 0x6a8caf }))));
+    pos.forEach(p => {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), new THREE.MeshBasicMaterial({ color: 0x6fcf6f }));
+      s.position.copy(p); g.add(s);
+    });
+  };
+  draw(E1, -1.7); draw(E2, 1.7);
+  // spectre commun (vérifié : [-1.903, -1, -1, 0.194, 1, 2.709])
+  const ev = [-1.90321193, -1, -1, 0.19393657, 1, 2.70927536];
+  g.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-2.4, 2.1, 0), new THREE.Vector3(2.4, 2.1, 0)]),
+    new THREE.LineBasicMaterial({ color: 0x2a3540 })));
+  ev.forEach(e => {
+    const x = e * 0.8;
+    g.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 2.0, 0), new THREE.Vector3(x, 2.2, 0)]),
+      new THREE.LineBasicMaterial({ color: 0x6fcf6f })));
+  });
+  g.add(makeLabel("même spectre (6 valeurs propres identiques)", 0, 2.55, 0, 0x6fcf6f));
+  g.add(makeLabel("G₁ ≇ G₂ — ⟨ψ²⟩ discrimine (barres)", 0, -1.35, 0, 0xe0c060));
+  g.add(makeLabel("→ démo : heuristiques H18 (Sunada/GWW)", 0, -2.6, 0, 0xa0b0c0));
+  mainGroup.add(g);
+}
+
+// 26. Verrou 5 — contrôle : onde vs Schrödinger (seuil de dispersion)
+function buildDispersion() {
+  const g = new THREE.Group();
+  // gauche : équation des ondes — WGM au bord, centre jamais atteint
+  const left = new THREE.Group(); left.position.x = -1.9;
+  left.add(new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.025, 8, 64),
+    new THREE.MeshBasicMaterial({ color: 0x6a8caf })));
+  left.add(new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 8, 64, Math.PI * 1.6),
+    new THREE.MeshBasicMaterial({ color: 0xe0c060 })));
+  left.add(new THREE.Mesh(new THREE.CircleGeometry(0.33, 32),
+    new THREE.MeshBasicMaterial({ color: 0xe06060, transparent: true, opacity: 0.55, side: THREE.DoubleSide })));
+  left.add(makeLabel("onde : WGM au bord", 0, -1.55, 0, 0xe0c060));
+  left.add(makeLabel("zone centrale : jamais touchée", 0, -2.0, 0, 0xe06060));
+  g.add(left);
+  // droite : Schrödinger — dispersion vers le centre
+  const right = new THREE.Group(); right.position.x = 1.9;
+  right.add(new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.025, 8, 64),
+    new THREE.MeshBasicMaterial({ color: 0x6a8caf })));
+  right.add(new THREE.Mesh(new THREE.CircleGeometry(0.33, 32),
+    new THREE.MeshBasicMaterial({ color: 0xe06060, transparent: true, opacity: 0.55, side: THREE.DoubleSide })));
+  // chemin dispersé : anneaux verts du bord vers le centre
+  [[0.92, 8], [0.68, 6], [0.45, 4], [0.2, 2]].forEach(([r, cnt]) => {
+    for (let i = 0; i < cnt; i++) {
+      const a = i * Math.PI * 2 / cnt + r * 3;
+      const s = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0x6fcf6f, transparent: true, opacity: 0.4 + 0.6 * (1 - r) }));
+      s.position.set(r * Math.cos(a), r * Math.sin(a), 0.05);
+      right.add(s);
+    }
+  });
+  right.add(new THREE.ArrowHelper(new THREE.Vector3(-1, -0.4, 0).normalize(),
+    new THREE.Vector3(0.8, 0.45, 0.1), 0.7, 0x6fcf6f, 0.12, 0.08));
+  right.add(makeLabel("Schrödinger : dispersion α", 0, -1.55, 0, 0x6fcf6f));
+  right.add(makeLabel("T_capture ~ 1/α", 0, -2.0, 0, 0x6fcf6f));
+  g.add(right);
+  g.add(makeLabel("seuil de dispersion → contrôle total", 0, 2.3, 0, 0xc0d8f0));
+  mainGroup.add(g);
+}
+
+// 27. Verrou 6 — géodésiques fermées : N(ℓ) ~ e^{hℓ}/(hℓ)
+function buildGeodesic() {
+  const g = new THREE.Group();
+  // escalier cumulé (log → barres croissantes)
+  for (let i = 0; i < 14; i++) {
+    const h = 0.17 * i;
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.24, Math.max(0.04, h), 0.5),
+      new THREE.MeshPhongMaterial({ color: 0x6a8caf, emissive: 0x0a1520 }));
+    bar.position.set(-2.5 + i * 0.36, -1.9 + h / 2, 0.7);
+    g.add(bar);
+  }
+  // courbe exponentielle e^{hℓ}/(hℓ)
+  const pts = [];
+  for (let i = 0; i <= 80; i++) {
+    const x = -2.7 + 5.4 * i / 80;
+    const y = Math.min(2.2, 0.35 * Math.exp(0.62 * (x + 2.7)) - 1.7);
+    pts.push(new THREE.Vector3(x, y, -0.4));
+  }
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: 0xe0c060 })));
+  // zigzag : géodésique = mot du groupe
+  const zz = [new THREE.Vector3(-2.6, -2.7, 0.8)];
+  let x = -2.6, y = -2.7;
+  for (let i = 0; i < 9; i++) {
+    x += 0.55; y = -2.7 + (i % 2 ? 0.5 : 0);
+    zz.push(new THREE.Vector3(x, y, 0.8));
+  }
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(zz),
+    new THREE.LineBasicMaterial({ color: 0x6fcf6f })));
+  g.add(makeLabel("N(ℓ) ~ e^{hℓ}/(hℓ) — géodésiques premières", 0, 2.4, 0, 0xe0c060));
+  g.add(makeLabel("mot réduite w → ℓ = 2 arcosh(|tr M_w|/2)", 0, -3.1, 0, 0x6fcf6f));
+  g.add(makeLabel("→ démo : heuristiques H20 (Schottky exact)", 2.2, 1.6, 0, 0xa0b0c0));
+  mainGroup.add(g);
+}
+
+// 28. Verrou 7 — Quantum Birthmarks : baseline + revivals
+function buildBirthmark() {
+  const g = new THREE.Group();
+  const ptsB = [], ptsS = [];
+  const peaks = [1.6, 3.2, 4.8];
+  for (let i = 0; i <= 200; i++) {
+    const t = 6 * i / 200;
+    const base = 0.10 + 0.8 * Math.exp(-0.85 * t)
+      + 0.05 * Math.sin(t * 7.3 + 1) * Math.exp(-0.25 * t);
+    let scar = base;
+    peaks.forEach(T => { scar += 1.1 * Math.exp(-(((t - T) / 0.08) ** 2)); });
+    ptsB.push(new THREE.Vector3(-3 + t, base * 1.7 - 2.0, 0));
+    ptsS.push(new THREE.Vector3(-3 + t, Math.min(scar, 2.4) * 1.7 - 2.0, 0.25));
+  }
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsB),
+    new THREE.LineBasicMaterial({ color: 0x8fa3b8 })));
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsS),
+    new THREE.LineBasicMaterial({ color: 0xe0c060 })));
+  peaks.forEach(T => {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: 0xe06060 }));
+    s.position.set(-3 + T, 2.3, 0.25); g.add(s);
+    g.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3 + T, -2.1, 0.25), new THREE.Vector3(-3 + T, 2.2, 0.25)]),
+      new THREE.LineBasicMaterial({ color: 0xe06060, transparent: true, opacity: 0.4 })));
+  });
+  g.add(makeLabel("baseline RMT : P(t) décroît (gris)", -1.2, 2.7, 0, 0x8fa3b8));
+  g.add(makeLabel("revival-enhanced : pics à T_γ (jaune)", 1.4, 2.7, 0, 0xe0c060));
+  g.add(makeLabel("→ démo exacte : heuristiques H21 (GOE N=140)", 0, -2.7, 0, 0xa0b0c0));
+  mainGroup.add(g);
+}
+
+const builders = {
+  genesis: buildGenesis, laplace: buildLaplace, chaos: buildChaos, index: buildIndex,
+  inverse: buildInverse, control: buildControl, random: buildRandom,
+  billiard: buildBilliard, trace: buildTrace, wigner: buildWigner, quantum: buildQuantum,
+  anderson3d: buildAnderson3D, tree: buildTree, klein: buildKlein, poincare: buildPoincare,
+  spherepoly: buildSpherePoly, counter: buildCounter, quantumgraph: buildQuantumGraph,
+  torus: buildTorus, hyperbolic: buildHyperbolic, chain: buildChain,
+  pwgraph: buildPwGraph, scaling: buildScaling, cocycle: buildCocycle,
+  inverse2: buildInverse2, dispersion: buildDispersion, geodesic: buildGeodesic,
+  birthmark: buildBirthmark
+};
+
+function renderEquation(tex) {
+  const el = document.getElementById('equation-display');
+  el.innerHTML = tex;
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise([el]).catch(err => console.error(err));
+  }
+}
+
+function updateSection(index) {
+  currentSection = index;
+  const sec = SECTIONS[index];
+  document.getElementById('main-title').textContent = sec.title;
+  document.getElementById('sub-title').textContent = sec.subtitle;
+  renderEquation(sec.equation);
+  document.getElementById('legend-text').innerHTML = sec.legend;
+  const badge = document.getElementById('status-badge');
+  badge.textContent = sec.statusLabel;
+  badge.className = 'status-badge badge-' + sec.status;
+  clearGroup();
+  const builder = builders[sec.type];
+  if (builder) builder();
+  camera.position.set(0, 0, 8);
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+
+let time = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  time += 0.016;
+  if (animating) {
+    mainGroup.rotation.y += rotSpeed * 0.01;
+    mainGroup.rotation.x = Math.sin(time * 0.3) * 0.1;
+  }
+  // Le panneau du tore plat reste face à la caméra (billboard)
+  if (torusFlat) torusFlat.quaternion.copy(mainGroup.quaternion).invert().multiply(camera.quaternion);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// ===== ÉVÉNEMENTS =====
+// Sections (index 0-based) affectées par chaque paramètre → rebuild live
+const REBUILD_ON = {
+  'lambda-slider': ['anderson3d', 'counter'],
+  'orb-slider':    ['chaos', 'billiard', 'trace', 'torus', 'hyperbolic'],
+  'index-slider':  ['poincare'],
+  'lat-slider':    ['spherepoly'],
+  'deform-slider': ['spherepoly'],
+  'poly-slider':   ['spherepoly'],
+  'edge-slider':   ['quantumgraph'],
+  'qnode-slider':  ['quantumgraph']
+};
+function rebuildIfCurrent(type) {
+  if (SECTIONS[currentSection].type === type) { clearGroup(); builders[type](); }
+}
+document.getElementById('section-select').addEventListener('change', (e) => updateSection(parseInt(e.target.value)));
+document.getElementById('rot-speed').addEventListener('input', (e) => { rotSpeed = parseFloat(e.target.value); document.getElementById('rot-val').textContent = rotSpeed.toFixed(2); });
+document.getElementById('lambda-slider').addEventListener('input', (e) => {
+  lambdaVal = parseFloat(e.target.value); document.getElementById('lambda-val').textContent = lambdaVal.toFixed(2);
+  REBUILD_ON['lambda-slider'].forEach(rebuildIfCurrent);
+});
+document.getElementById('orb-slider').addEventListener('input', (e) => {
+  orbCount = parseInt(e.target.value); document.getElementById('orb-val').textContent = orbCount;
+  REBUILD_ON['orb-slider'].forEach(rebuildIfCurrent);
+});
+document.getElementById('index-slider').addEventListener('input', (e) => {
+  indexSum = parseInt(e.target.value); document.getElementById('index-val').textContent = indexSum;
+  REBUILD_ON['index-slider'].forEach(rebuildIfCurrent);
+});
+document.getElementById('lat-slider').addEventListener('input', (e) => { latAngle = parseFloat(e.target.value); document.getElementById('lat-val').textContent = latAngle.toFixed(2); REBUILD_ON['lat-slider'].forEach(rebuildIfCurrent); });
+document.getElementById('deform-slider').addEventListener('input', (e) => { deformVal = parseFloat(e.target.value); document.getElementById('deform-val').textContent = deformVal.toFixed(2); REBUILD_ON['deform-slider'].forEach(rebuildIfCurrent); });
+document.getElementById('poly-slider').addEventListener('input', (e) => { polySubdiv = parseInt(e.target.value); document.getElementById('poly-val').textContent = polySubdiv; REBUILD_ON['poly-slider'].forEach(rebuildIfCurrent); });
+document.getElementById('edge-slider').addEventListener('input', (e) => { edgeLength = parseFloat(e.target.value); document.getElementById('edge-val').textContent = edgeLength.toFixed(1); REBUILD_ON['edge-slider'].forEach(rebuildIfCurrent); });
+document.getElementById('qnode-slider').addEventListener('input', (e) => { qNodeCount = parseInt(e.target.value); document.getElementById('qnode-val').textContent = qNodeCount; REBUILD_ON['qnode-slider'].forEach(rebuildIfCurrent); });
+
+document.getElementById('btn-animate').addEventListener('click', (e) => {
+  animating = !animating;
+  e.target.textContent = animating ? '⏸ Pause' : '▶ Lecture';
+  e.target.classList.toggle('active', animating);
+});
+document.getElementById('btn-reset').addEventListener('click', () => {
+  camera.position.set(0, 0, 8); controls.target.set(0, 0, 0); controls.update();
+  mainGroup.rotation.set(0, 0, 0); updateSection(currentSection);
+});
+
+// Démonstrations
+document.getElementById('btn-proof-genesis').addEventListener('click', () => alert("GENÈSE DU SPECTRE\n\nNewton (1672) : le mot « spectre » naît de l'observation du prisme. La lumière blanche est un mélange de rayons de différentes couleurs.\n\nFraunhofer (1814) : raies sombres dans le spectre solaire. Chaque élément chimique possède sa signature lumineuse.\n\nPlanck (1900), Einstein (1905) : quanta d'énergie.\n\nBohr (1913) : quantification de l'atome d'hydrogène.\n\nHeisenberg (1925), Schrödinger (1926) : mécanique quantique.\n\nLa quantification des niveaux d'énergie explique les spectres discrets."));
+document.getElementById('btn-proof-laplace').addEventListener('click', () => alert("OPÉRATEUR DE LAPLACE\n\nΔ = ∂²/∂x² + ∂²/∂y² + ∂²/∂z² = div grad.\n\nIl calcule l'écart entre la valeur d'une fonction en un point et la moyenne de son voisinage.\n\nÉquations fondamentales :\n- Laplace (Δφ=0) : potentiel gravitationnel, électrostatique\n- Chaleur (Fourier) : diffusion\n- Ondes (D'Alembert) : propagation\n- Navier-Stokes : viscosité\n- Mouvement brownien (Bachelier 1900)\n\nDans les systèmes linéaires, la superposition permet de décomposer en modes propres (fréquences propres). C'est l'essence de la théorie spectrale."));
+document.getElementById('btn-proof-chaos').addEventListener('click', () => alert("CHAOS QUANTIQUE\n\nEinstein (1917) : étend la quantification de Bohr aux systèmes non intégrables.\n\nWigner (1955) : le spectre des noyaux lourds suit les statistiques des matrices aléatoires.\n\nAnnées 1980 : simulations confirment la conjecture BGS.\n\nShnirelman : théorème d'ergodicité quantique. Pour un billard ergodique, la majorité des modes propres se délocalisent.\n\nAnderson (1958) : transition conducteur/isolant (spectre continu/discret).\n\nPreuve rigoureuse de la transition d'Anderson : défi ouvert."));
+document.getElementById('btn-proof-index').addEventListener('click', () => alert("THÉORÈME DE L'INDICE\n\nCaractéristique d'Euler-Poincaré : 2 pour une sphère, 0 pour un tore.\n\nMorse : somme alternée des points critiques = invariant topologique.\n\nGauss-Bonnet : intégrale de la courbure = caractéristique d'Euler. Une quantité a priori continue est contrainte à des valeurs entières.\n\nAtiyah-Singer (1963) : l'indice analytique d'un opérateur elliptique (Dirac) est égal à un invariant topologique.\n\nLa topologie impose une contrainte sur le bas du spectre du laplacien."));
+document.getElementById('btn-proof-inverse').addEventListener('click', () => alert("PROBLÈMES INVERSES\n\nMark Kac (1966) : « Peut-on entendre la forme d'un tambour ? »\n\nGordon, Webb, Wolpert (1992) : NON. Polygones plans isospectraux (même spectre) mais non isométriques (formes différentes).\n\nHezari, Zelditch (2019-2020) : OUI pour une ellipse de faible excentricité.\n\nLe spectre ne détermine pas toujours la géométrie."));
+document.getElementById('btn-proof-control').addEventListener('click', () => alert("CONTRÔLE DES ONDES : GÉOMÉTRIE ET DISPERSION\n\nLa question : peut-on « téléguider » une onde d'un état initial vers un état final en ajoutant des sources ? Dans quelle zone géométrique faut-il placer ces sources ?\n\nCas classique (d'Alembert) :\n- Si la zone de contrôle est au centre du disque, le contrôle total est impossible.\n- Les « whispering gallery modes » restent confinés près du bord sans traverser le centre (ex : dôme de la cathédrale Saint-Paul à Londres).\n- La zone d'action doit intercepter toutes les trajectoires géométriques (les rayons). Contrainte géométrique stricte.\n\nCas quantique (Schrödinger) :\n- La relation de dispersion est différente : Schrödinger disperse beaucoup plus efficacement.\n- L'énergie ne peut pas rester confinée indéfiniment le long d'une trajectoire précise.\n- L'onde s'étale et explore tout le domaine.\n- Conséquence : il suffit d'agir sur n'importe quelle région du bord, aussi petite soit-elle, pour téléguider n'importe quelle onde vers une destination finale.\n- La contrainte géométrique stricte de d'Alembert disparaît.\n\nRésultat démontré par Matthieu Léautaud et Fabricio Macià."));
+document.getElementById('btn-proof-random').addEventListener('click', () => alert("GÉOMÉTRIE ALÉATOIRE\n\nRecherches actuelles : modèles probabilistes. Démontrer des propriétés valables pour une « immense majorité » de structures (à 99%).\n\nSurfaces aléatoires : modèle de Weil-Petersson.\n\nPour évaluer la probabilité d'observer des motifs géométriques (géodésiques fermées), il faut développer de nouvelles techniques d'intégration, en s'appuyant sur les formules de Maryam Mirzakhani sur les volumes de Weil-Petersson.\n\nL'analyse semi-classique reste l'outil privilégié."));
+document.getElementById('btn-proof-poincare').addEventListener('click', () => alert("POINCARÉ-HOPF → BGS\n\nΣ ind(X,p) = χ(S).\n\nUn champ de vecteurs X sur S possède des zéros isolés, chacun d'indice entier. La somme est un invariant topologique égal à χ(S).\n\nAnalogie BGS : les fluctuations locales du spectre sont verrouillées par la classe de symétrie (GOE/GUE/GSE). Un invariant global détermine le comportement statistique local."));
+document.getElementById('btn-proof-tree').addEventListener('click', () => alert("ARBRE DE BETHE : DÉLOCALISATION\n\nLe modèle d'Anderson sur l'arbre de Bethe est le SEUL modèle de Schrödinger aléatoire homogène où la délocalisation à faible désordre est rigoureusement prouvée.\n\nThéorème de Klein (1998) : σ_ac ∩ I = I, σ_pp ∩ I = ∅, σ_sc ∩ I = ∅.\n\nDrogin-Smart (2025) ont étendu la délocalisation.\n\nLa croissance exponentielle du volume (Vol(B_R) ~ (K+1)^R) rend la localisation instable à la formation d'états étendus par résonances rares."));
+document.getElementById('btn-proof-counter').addEventListener('click', () => alert("CONTRE-EXEMPLES : LOCALISATION D'ANDERSON\n\nLe chaos classique n'est PAS une condition suffisante pour Wigner.\n\n1. En d ≤ 2 : localisation inévitable pour tout désordre → Poisson.\n2. En d = 3 : région de désordre fort → localisation → Poisson.\n\nConclusion : BGS doit être conditionnelle : « chaos classique + absence de localisation d'Anderson ⇒ Wigner-Dyson »."));
+document.getElementById('btn-proof-quantum').addEventListener('click', () => alert("PLUHAŘ–WEIDENMÜLLER (2015)\n\nPreuve de la forme la plus générale de la conjecture BGS pour des graphes quantiques classiquement mélangeants (limite de taille infinie).\n\nMéthode : supersymétrie + analyse spectrale de l'opérateur de Perron-Frobenius.\n\nPas de Monte Carlo. Preuve rigoureuse.\n\n[1] arXiv:1407.1148, J. Phys. A 48 (2015)."));
+document.getElementById('btn-proof-hyperbolic').addEventListener('click', () => alert("SYSTÈMES HYPERBOLIQUES : GUTZWILLER\n\nLa théorie des orbites périodiques de Gutzwiller fournit des arguments heuristiques puissants pour les systèmes hyperboliques.\n\nMais elle ne constitue PAS une preuve complète de la conjecture BGS. Les corrections en ℏ sont connues, mais la convergence vers la statistique RMT n'est pas démontrée.\n\nPour les graphes quantiques, Pluhař–Weidenmüller ont fermé la chaîne. Pour les systèmes hyperboliques généraux, la conjecture reste ouverte."));
+
+window.addEventListener('resize', () => {
+  const w = container.clientWidth, h = container.clientHeight;
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+updateSection(0);
+animate();
+</script>
+</body>
+</html>

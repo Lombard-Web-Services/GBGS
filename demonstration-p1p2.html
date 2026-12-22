@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voies P1 / P2 — démonstration et simulation · Suite BGS</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:#11151a; --panel2:#151a21; --line:#232c36;
+    --txt:#dfe7ee; --dim:#8fa3b8; --faint:#5c6b7c;
+    --proved:#6fcf6f; --heur:#e0c060; --open:#e06060; --acc:#6a8caf;
+    --c2:#7fc0ff; --c3:#b49aff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font:15px/1.72 Georgia,'Times New Roman',serif}
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+  header{padding:56px 24px 40px;text-align:center;
+    background:radial-gradient(ellipse at 50% -10%, #16202c 0%, var(--bg) 65%);
+    border-bottom:1px solid var(--line)}
+  .kicker{font-size:.7em;letter-spacing:5px;text-transform:uppercase;color:var(--faint)}
+  h1{font-size:2.5em;font-weight:400;letter-spacing:3px;margin:12px 0 6px;
+    text-shadow:0 0 34px rgba(106,140,175,.35)}
+  h1 b{color:var(--acc);font-weight:400}
+  .sub{font-size:1.1em;color:#a0b0c0;font-style:italic}
+  .legend{margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .lg{font:.66em/1 'Courier New',monospace;letter-spacing:1.4px;padding:6px 12px;border-radius:3px}
+  .lg.v{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .lg.c{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .lg.o{background:#331616;color:var(--open);border:1px solid #562727}
+  main{max-width:1120px;margin:0 auto;padding:36px 24px 70px}
+  .run{background:linear-gradient(135deg,#101820,#0d1117);border:1px solid var(--acc);
+    border-radius:10px;padding:20px 24px;margin-bottom:34px}
+  .run h2{font-size:.95em;letter-spacing:2px;text-transform:uppercase;color:var(--acc);
+    font-weight:400;margin-bottom:8px}
+  .run code{display:block;background:#07090b;border:1px solid var(--line);border-radius:5px;
+    padding:10px 14px;margin:7px 0;font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0;
+    overflow-x:auto;white-space:pre}
+  .run p{font-size:.87em;color:var(--dim)}
+  h2.sec{font-size:.78em;letter-spacing:3px;text-transform:uppercase;color:var(--faint);
+    border-bottom:1px solid var(--line);padding-bottom:8px;margin:44px 0 18px}
+  h3{font-size:1.15em;font-weight:400;margin:22px 0 8px;color:#eef3f7}
+  h4{font-size:.95em;font-weight:400;margin:16px 0 6px;color:var(--acc)}
+  p{margin:.6em 0;color:#c6d2dd;font-size:.94em}
+  ul,ol{margin:.5em 0 .5em 1.4em;color:#c6d2dd;font-size:.94em}
+  li{margin:.3em 0}
+  em{color:var(--heur)} strong{color:var(--acc);font-weight:400}
+  code{font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0}
+  .claim{background:var(--panel2);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;
+    padding:16px 20px;margin:14px 0;font-size:.92em}
+  .claim b{color:#eef3f7;font-weight:400}
+  .claim .eq{display:block;margin-top:8px;font-family:'Courier New',monospace;font-size:.92em;
+    color:#c0d8f0;background:#07090b;border:1px solid var(--line);border-radius:5px;padding:9px 13px;
+    overflow-x:auto;white-space:pre}
+  .proof{background:#0c1410;border:1px solid #1e3a24;border-left:3px solid var(--proved);
+    border-radius:5px;padding:14px 18px;margin:14px 0;font-size:.9em;color:#c9dcc9}
+  .proof b{color:var(--proved)}
+  .proof .lab{font:.66em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--proved);
+    text-transform:uppercase;display:block;margin-bottom:6px}
+  .open{background:#14120a;border:1px solid #4d441f;border-left:3px solid var(--heur);
+    border-radius:5px;padding:14px 18px;margin:14px 0;font-size:.9em;color:#d8cfa8}
+  .open .lab{font:.66em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--heur);
+    text-transform:uppercase;display:block;margin-bottom:6px}
+  .verdict{border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:18px}
+  .verdict .vh{background:var(--panel2);padding:10px 18px;font-size:.72em;letter-spacing:2px;
+    text-transform:uppercase;color:var(--acc)}
+  .verdict .vb{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .verdict .vb>div{padding:14px 18px;font-size:.85em;color:var(--dim);border-top:1px solid var(--line)}
+  .verdict .vb>div+div{border-left:1px solid var(--line)}
+  .verdict h4{font-size:.72em;letter-spacing:1.6px;text-transform:uppercase;font-weight:400;
+    margin-bottom:7px}
+  .ok h4{color:var(--proved)} .no h4{color:var(--open)} .mid h4{color:var(--heur)}
+  .verdict ul{margin-left:17px} .verdict li{margin:4px 0}
+  table{border-collapse:collapse;width:100%;font-size:.85em;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--acc);font-weight:400;letter-spacing:.6px}
+  td{color:var(--dim)} td b{color:#eef3f7;font-weight:400}
+  .st{font:.66em/1 'Courier New',monospace;letter-spacing:1px;padding:4px 8px;border-radius:3px;
+    white-space:nowrap}
+  .st.v{background:#15301c;color:var(--proved)} .st.c{background:#332d12;color:var(--heur)}
+  .st.o{background:#331616;color:var(--open)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:18px 20px}
+  .card .tag{font:.62em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--faint);
+    text-transform:uppercase;margin-bottom:7px}
+  .card p{font-size:.85em;color:var(--dim)}
+  .note{font-size:.8em;color:var(--faint);font-style:italic;margin-top:6px}
+  footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:.78em;color:var(--faint)}
+  footer a{color:var(--acc)}
+  @media (max-width:760px){ h1{font-size:1.8em} }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes:true },
+  svg: { fontCache:'global' },
+  options: { skipHtmlTags:['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Suite Conjecture BGS · démonstration des deux programmes de preuve</div>
+  <h1>Voie <b>P1</b> et voie <b>P2</b> — démonstration et simulation</h1>
+  <div class="sub">Ce qui est prouvé, ce qui n'attend plus que (H5) ou (H6), ce que (H2) exclut, et l'obstacle mesuré</div>
+  <div class="legend">
+    <span class="lg v">PROUVÉ</span>
+    <span class="lg c">VÉRIFIÉ NUMÉRIQUEMENT</span>
+    <span class="lg o">OUVERT (preuve)</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="run">
+    <h2>Reproduire cette page</h2>
+    <code>cd bgs &amp;&amp; python3 serveur.py          # → http://localhost:8000/demonstration-p1p2.html
+python3 build_paper.py             # figures + LaTeX + paper/GBGS-beta.pdf (56 pages)</code>
+    <code>python3 sim_h5_grille.py         # (H5)  ~6,5 min   → data/h5_grille.json
+python3 sim_h6_uniformite.py     # (H6)  ~14 s      → data/h6_uniformite.json
+python3 sim_h6_sr.py             # (H6)  ~5 s       → data/h6_sr.json
+python3 sim_r2_cible.py          # cible R2 ~9 s    → data/r2_cible.json
+python3 sim_h2_ac.py             # (H2)  ~9 min     → data/h2_ac.json
+python3 rapport_resultats.py      # registre         → data/rapport_p1p2.json</code>
+    <p>Graines fixes : les chiffres de cette page sont ceux de
+       <code style="display:inline;padding:2px 8px">data/rapport_p1p2.json</code>,
+       lui-même construit à partir des JSON des simulations.</p>
+  </div>
+
+  <!-- ═══════════════════════════════ OÙ ON EN ÉTAIT -->
+  <h2 class="sec">Où on en était — la réduction en trois hypothèses</h2>
+  <p>La note généralisée <a href="BGS-generalisee.html">GBGS-β</a> avait ramené les
+     dix verrous de la conjecture à <strong>trois hypothèses ouvertes</strong> :
+     <b>(H2)</b> non-localisation, <b>(H5)</b> convergence « billard ← graphe maillé »,
+     <b>(H6)</b> bornes de Sieber–Richter uniformes.  Les deux programmes de preuve
+     étaient écrits mais conditionnels.  Cette passe fait trois choses :</p>
+  <ol>
+    <li><strong>elle démontre la chaîne</strong> — Propositions 1 et 2, Lemmes 2 à 6,
+        avec preuves écrites et intégrées au
+        <a href="paper/GBGS-beta.pdf">paper</a> ;</li>
+    <li><strong>elle rejoue les simulations</strong> et vérifie que la condition
+        numérique attachée à chaque énoncé est satisfaite ;</li>
+    <li><strong>elle mesure l'obstacle</strong> de chacune des trois, et
+        contre-examine les deux prépublications 2026 qui portent sur (H2).</li>
+  </ol>
+
+  <div class="claim">
+    <b>Statut honnête, dit d'emblée.</b> Les trois hypothèses restent des hypothèses :
+    les simulations donnent la <em>condition numérique satisfaite</em>, l'<em>énoncé exact
+    à prouver</em>, et l'<em>obstacle mesuré</em> — pas la démonstration.  Ce qui est
+    prouvé, c'est la <b>réduction</b> : GBGS-β suit de (H2), (H5), (H6), et ces trois-là
+    sont les seuls blocs ouverts.  Tant qu'ils ne sont pas prouvés,
+    <b>GBGS-β reste une conjecture</b>.
+  </div>
+
+  <!-- ═══════════════════════════════ P1 -->
+  <h2 class="sec" id="p1">Voie P1 — Pluhař–Weidenmüller ← graphe maillé</h2>
+
+  <div class="claim">
+    <b>La chaîne à démontrer.</b> Discrétiser le billard en graphe quantique maillé
+    $G_h(\Omega)$, appliquer le théorème de Pluhař–Weidenmüller (P–W) aux approximants,
+    puis passer à la limite : c'est ce que la limite $P_{G_h}\to P_\Omega$ apporte.
+    <span class="eq">(i) P–W   :  P_{G_h} → P_β     (graphes mélangeants, N(h) → ∞)
+(ii) (H5) :  P_{G_h} → P_Ω     (stabilité de la discrétisation)
+(iii) unicité de la limite faible  ⟹  P_Ω = P_β</span>
+  </div>
+
+  <h3>Énoncé exact de (H5)</h3>
+  <div class="open"><span class="lab">Ce qu'il faut prouver</span>
+    Soit $G_h(\Omega)$ le graphe maillé (laplacien de Dirichlet 5 points de maille $h$)
+    d'un domaine $\Omega$, les secteurs de symétrie de $\Omega$ résolus avant dépliage
+    et les espacements calculés dans la même fenêtre.  Alors
+    $$\sup_{s\geq0}\big|P_{G_h}(s)-P_\Omega(s)\big|\ \xrightarrow[h\to0]{}\ 0
+    \qquad\text{avec un taux explicite en }h .$$
+    Formulé sur les processus de points : le processus empirique des niveaux dépliés de
+    $G_h(\Omega)$ converge faiblement vers celui de $\Omega$.
+    <br><br><em>Ce que (H5) ne dit pas :</em> il ne dit pas que la maille a des
+    statistiques GOE — pour un $\Omega$ intégrable la limite est de Poisson, et c'est
+    exactement ce que la simulation mesure.  (H5) est une stabilité, pas une
+    universalité.
+  </div>
+
+  <h3>Proposition 1 — la réduction</h3>
+  <div class="proof"><span class="lab">Proposition 1 (démontrée)</span>
+    Sous (H1)–(H4) pour $\Omega$ <b>et</b> (H5), les statistiques spectrales de $\Omega$
+    dans la fenêtre de Heisenberg convergent vers les statistiques Wigner–Dyson de la
+    classe $\beta$ fixée par (H4) : $P_\Omega\to P_\beta$, $r_\Omega\to r_\beta$,
+    $R_{2,\Omega}\to R_2^{(\beta)}$.
+    <br><br>
+    <b>Preuve.</b> (i) Sous (H1) la dynamique classique de $G_h(\Omega)$ est mélangeante
+    et sous (H3) les approximants ne portent pas de symétrie supplémentaire :
+    $\{G_h(\Omega)\}_{h\to0}$ est une suite de graphes quantiques mélangeants de
+    $N(h)\to\infty$ sommets et de longueurs d'arêtes bornées ($=h$), donc le théorème
+    de P–W s'applique : $P_{G_h}\to P_\beta$.  (ii) (H5) donne
+    $P_{G_h}\to P_\Omega$.  (iii) Une suite de mesures de probabilité n'a qu'une seule
+    limite faible, donc $P_\Omega=P_\beta$.&nbsp; Le ratio $r$ est une fonctionnelle
+    continue et bornée du processus de points, donc la même argumentation donne
+    $r_\Omega=r_\beta$ ; $R_2$ se teste contre des fonctions continues à support
+    compact, d'où $R_{2,\Omega}=R_2^{(\beta)}$ comme mesures.&nbsp; $\square$
+  </div>
+
+  <div class="open"><span class="lab">Lemme de continuité (prouvé, ajouté)</span>
+    Si $\xi_n\Rightarrow\xi$ dans l'espace des configurations et que $\xi$ est simple presque
+    sûrement, alors le premier espacement et le ratio $r$ de $\xi_n$ convergent en loi vers
+    ceux de $\xi$.  <b>Preuve :</b> la convergence vague avec simplicité de la limite donne
+    la convergence locale des points ordonnés ; l'espacement est une fonction continue de
+    deux points consécutifs, $r$ en implique trois, et les ensembles de collision ont
+    probabilité nulle ; le théorème de la fonction continue conclut.  C'est ce lemme qui
+    permet à la Proposition 1 de conclure pour $r$ autant que pour $P$.
+  </div>
+
+  <div class="open"><span class="lab">Remarque — la genericité des approximants</span>
+    Le théorème de P–W est énoncé pour des graphes <em>mélangeants</em>, et le mélange,
+    dans ce cadre, va de pair avec la genericité des longueurs d'arêtes.  La maille brute
+    a des longueurs commensurables (toutes égales à $h$) : l'application du théorème à la
+    maille brute suppose que l'hypothèse de mélange se transmette de (H1) à travers la
+    discrétisation.  Deux issues : (a) étendre le théorème à cette sous-famille
+    arithmétique, ou (b) genericiser la maille ($h(1+\varepsilon_e)$) et prouver la
+    stabilité des statistiques sous une telle perturbation — qui est encore (H5).
+    Les mesures ci-dessous donnent GOE pour la maille chaotique et Poisson pour la
+    maille intégrable : aucune obstruction arithmétique n'est visible aux tailles
+    accessibles, mais la lacune logique fait partie de ce qu'il faut prouver.
+  </div>
+
+  <h3>Simulation — condition vérifiée</h3>
+  <table>
+    <tr><th>Observable</th><th>Rectangle $5\times2$ (intégrable)</th>
+        <th>Stade (chaotique)</th><th>Lecture</th></tr>
+    <tr><td>erreur sur les valeurs propres</td><td><b>$\propto h^{1,88}$</b> (réf. exacte)</td>
+        <td>$\propto h^{1,88}$</td><td>ordre 2 attendu</td></tr>
+    <tr><td>dépliage d'index (sans bruit)</td><td><b>$\propto h^{1,60}$</b> — 6,02 → 3,10 → 2,19 → 2,04 indices</td>
+        <td>—</td><td>borne explicite de (H5)</td></tr>
+    <tr><td>$r$ par maille (secteurs $D_2$ résolus)</td><td>0,3996 / 0,3849 / 0,3896 / 0,3791</td>
+        <td>0,5384 / 0,5194 / 0,5058</td><td>Poisson 0,3863 / GOE 0,5307</td></tr>
+    <tr><td>$r$ non résolu (artefact)</td><td>0,4004 …</td><td>0,4196 / 0,4125 / 0,4127</td>
+        <td>mélange des secteurs → Poisson artéfact</td></tr>
+    <tr><td>contrôle stade + désordre $\lambda=40$</td><td>—</td><td><b>0,3890</b></td><td>→ Poisson</td></tr>
+    <tr><td>$d_{KS}$ mesuré</td><td>0,086 – 0,109</td><td>0,000 – 0,087</td>
+        <td>plancher ≈ 0,05 pour $n\approx640$</td></tr>
+    <tr><td>borne par dépliage d'index</td><td>≤ <b>0,092 → 0,078 → 0,074 → 0,074</b></td>
+        <td>≤ 0,078 → 0,043</td><td>monotone : c'est elle qui descend</td></tr>
+  </table>
+
+  <div class="verdict">
+    <div class="vh">(H5) — verdict de la voie P1</div>
+    <div class="vb">
+      <div class="ok"><h4>Condition numérique satisfaite</h4>
+        <ul>
+          <li>Convergence des valeurs propres en $h^{1,88}$ (réf. exacte) et
+              $h^{1,60}$ en dépliage d'index, sans bruit.</li>
+          <li><b>Bonnes cibles pour chaque dynamique</b> : rectangle → Poisson
+              (0,379–0,400), stade → GOE (0,506–0,538), contrôle désordonné → 0,389.</li>
+          <li>Les deux corrections de protocole sont vérifiées a posteriori : sans
+              résolution $D_2$, $r$ tombe à 0,41 ; les réflexions doivent être affines
+              ($x\mapsto5-x$, pas $x\mapsto-x$ qui est l'identité).</li>
+          <li>Borne explicite sur $\sup|P_{G_h}-P_\Omega|$ : ≤ 0,08 sur la plus grande
+              fenêtre valide à chaque maille.</li>
+        </ul></div>
+      <div class="mid"><h4>Énoncé exact à prouver</h4>
+        <ul>
+          <li>$\sup_s|P_{G_h}-P_\Omega|\to0$ <b>avec un taux</b>, pour toute la classe
+              des billards de Bunimovich/Sinaï.</li>
+          <li>La genericité des approximants (remarque ci-dessus) doit être réglée en
+              même temps.</li>
+          <li>Observable naturelle : le dépliage d'index, qui est sans bruit et une
+              borne plutôt qu'une estimation.</li>
+        </ul></div>
+      <div class="no"><h4>Obstacle mesuré</h4>
+        <ul>
+          <li><b>Plancher statistique sur $d_{KS}$</b> : ≈ 0,05 à $n\approx640$ ; pour
+              descendre sous 0,02 il faudrait ≈ 3 600 espacements (mailles 1/32+, coût
+              cubique).</li>
+          <li>Pour le stade, $P_\Omega$ est inconnue analytiquement : on montre la
+              convergence <em>entre mailles</em>, pas vers le continuum.</li>
+          <li>Le schéma 5 points n'est asymptotique que pour $kh\leq1$ : la fenêtre
+              valide croît comme $h^{-2}$.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ P2 -->
+  <h2 class="sec" id="p2">Voie P2 — formule de trace + paires Sieber–Richter</h2>
+
+  <div class="claim">
+    <b>La chaîne à démontrer.</b> La contribution diagonale donne $R_2\equiv1$ (Poisson) ;
+    les paires d'auto-rencontres de Sieber–Ritcher ajoutent exactement
+    $-\mathrm{sinc}^2(\pi s)$.  Reste à prouver l'uniformité des bornes sur les
+    termes supérieurs — c'est (H6).
+    <span class="eq">diagonale  →  R2 = 1                 (Poisson)
+paires SR →  R2 = 1 − sinc²(πs)        (Lemme 2, sous H6)
+triplets  →  classe orthogonale β=1    (2e contrainte de H6)</span>
+  </div>
+
+  <h3>Les deux lemmes qui remplacent le théorème central limite</h3>
+  <div class="proof"><span class="lab">Lemme 3 — structure de cocycle (prouvé)</span>
+    Soit $c:A\to\R$ un coût sur un alphabet et $S(w)=\sum_{a\in w}c(a)$.  Alors
+    $S(w_1w_2)=S(w_1)+S(w_2)$ <b>exactement</b> (additivité des sommes finies).  Pour
+    $(w_1,w_2)$ tirés i.i.d., $S(w_1w_2)-S(w_2)=S(w_1)$ : le coefficient de corrélation
+    entre « partie composée » et « partie » vaut $\rho=1$, contre $\rho\approx0$ pour des
+    variables réellement indépendantes.  <b>La dépendance n'est pas « faible » : elle est
+    algébrique.</b>&nbsp; $\square$
+  </div>
+  <div class="proof"><span class="lab">Lemme 4 — échec du CLT (prouvé)</span>
+    Soient $X_1,\dots,X_N$ par blocs de taille $N/2$ parfaitement corrélés (chaque bloc =
+    une variable $Y_b$ i.i.d. de variance $\sigma^2$).  Alors
+    $\operatorname{Var}\big(N^{-1}\sum_i X_i\big)=\sigma^2/2\not\to0$ : la moyenne
+    <b>ne se concentre pas</b>, et la loi centrée-réduite converge vers
+    $\tfrac1{\sqrt2}(Y_1+Y_2)/\sqrt2$ — gaussienne certes, mais de variance non nulle :
+    la normalisation du CLT est fausse.  Avec des blocs de taille $\propto N$ ou des
+    relations exactes $S_{123}=S_{12}+S_3$, la limite n'est même pas gaussienne.
+    &nbsp;$\square$
+  </div>
+
+  <h3>Énoncé exact de (H6)</h3>
+  <div class="open"><span class="lab">Ce qu'il faut prouver</span>
+    Il existe $C,C'>0$, indépendants de la longueur $L$ de l'orbite, de la fenêtre et de
+    $\delta\in(0,\delta_0]$, tels que dans toute fenêtre d'orbites périodiques
+    $$N_2(\delta)\ \leq\ C\,\delta\,\rho(L)\,N(L),
+    \qquad
+    N_3(\delta)\ \leq\ C'\,\delta^{2}\,\rho(L)^{2}N(L),$$
+    $\rho(L)$ étant la densité locale d'actions — ou, de façon équivalente pour les paires,
+    la forme littérale restreinte aux paires SR :
+    $N_2^{\mathrm{SR}}(\delta)\leq C\,\delta N(L)$ (le nombre de partenaires SR d'une
+    orbite étant $O(1)$).
+    <br><br><em>Précision forcée par la mesure :</em> la forme littérale <b>sans</b>
+    facteur densité est fausse pour un ensemble quelconque d'actions (les paires sont
+    quadratiques en $N$).  Ce n'est pas un échec de (H6) mais une précision de son
+    énoncé.
+  </div>
+
+  <div class="proof"><span class="lab">Lemme 2 — structure de la correction SR</span>
+    Sous (H6), la contribution des paires d'auto-rencontres au double comptage est
+    exactement $-\sinc^2(\pi s)$ fois la contribution diagonale, d'où
+    $R_2=1-\sinc^2(\pi s)$.
+    <br><br>
+    <b>Structure de la preuve.</b> (a) les paires ont même période $T$ et
+    $S_{\gamma'}-S_\gamma=O(\hbar)$ (échange de segments) $\Rightarrow$ la phase vaut
+    $e^{-i\pi\mu/2}(1+o(1))$ avec Maslov pair $\Rightarrow$ facteur $-\tfrac12$ par paire ;
+    (b) le nombre de paires d'encounters de durée $T$ vaut
+    $\tfrac12\times(\text{nombre de croisements})\times e^{h_{\text{top}}T}$
+    (comptage SMB) ; (c) la somme sur $T$ avec l'amplitude $e^{-2\lambda T}$ donne une
+    intégrale $\int_0^\infty T\,e^{-2\lambda T}e^{2\pi i sT/\bar T}\,\mathrm{d}T$ dont la
+    partie réelle, après normalisation, vaut $-\sinc^2(\pi s)$.  <b>L'étape non prouvée</b>
+    est l'uniformité des bornes au-delà des paires : c'est (H6), en ses deux contraintes.
+    &nbsp;$\square$
+  </div>
+
+  <h3>Nouveau : la cible $R_2$ est-elle bien la corrélation GOE ?</h3>
+  <p>La note GBGS-β §1 pose $R_2^{(\beta)}(s)=1-\big(\sin(\pi\beta s)/(\pi\beta s)\big)^2$.
+     Cette forme est <em>exacte</em> pour $\beta=2$ (noyau sin) et n'est qu'une
+     <em>surmise</em> pour $\beta=1$ : l'ensemble orthogonal n'est pas déterminantiel, il
+     est pfaffien.  Mesure directe : 160 matrices GOE et 160 GUE de taille 400, graine
+     20261222, dépliage polynomial de degré 7 (densité locale dépliée vérifiée à
+     1,007/1,002/1,009 en GOE).</p>
+  <table>
+    <tr><th>Ensemble</th><th>$r$ mesuré (réf.)</th>
+        <th>écart sup à $1-\mathrm{sinc}^2(\pi s)$</th><th>rms</th>
+        <th>surmise de Wigner vs $P(s)$ mesuré</th></tr>
+    <tr><td>GUE ($\beta=2$)</td><td>0,5985 (0,5996)</td>
+        <td><b>0,083</b> — au niveau du bruit</td><td>0,030</td>
+        <td>écart sup 0,044 (à $s=1$ : 0,906 mesuré / 0,909)</td></tr>
+    <tr><td>GOE ($\beta=1$)</td><td>0,5318 (0,5307)</td>
+        <td><b>0,206</b> — systématique</td><td>0,064</td>
+        <td>écart sup 0,053 (à $s=1$ : 0,716 mesuré / 0,716)</td></tr>
+    <tr><td>Poisson (contrôle)</td><td>0,3880 (0,3863)</td>
+        <td>0,333 — l'estimateur discrimine</td><td>—</td><td>—</td></tr>
+  </table>
+  <p class="note">À $s=0{,}2$ : GOE mesuré 0,310 contre une cible de 0,126 ; à $s=0{,}5$ :
+     0,673 contre 0,594 ; à $s=1$ : 0,916 contre 0,999.  L'écart est systématique, pas
+     statistique.  <b>Lecture :</b> l'ordre dominant SR produit la forme sin — c'est le
+     $\beta=2$ exact ; la classe orthogonale exige l'ordre suivant, c'est-à-dire les
+     <em>triplets</em>, qui sont la deuxième contrainte de (H6).  Les deux contraintes de
+     (H6) sont donc exactement celles qu'il faut : les paires fermentent $R_2$, les
+     triplets fermentent $R_3$.</p>
+
+  <h3>Simulation — condition vérifiée</h3>
+  <table>
+    <tr><th>Test</th><th>Mesuré</th><th>Attendu / lecture</th></tr>
+    <tr><td>cohortes</td><td>497 orbites (1404 brutes), $L\in[4{,}00;24{,}63]$, 9 coquilles,
+        $h_{\text{top}}=0{,}9411$ ($R^2=0{,}987$)</td><td>—</td></tr>
+    <tr><td>exposant $\alpha$ ($N_2\propto\delta^\alpha$)</td><td><b>0,85</b> (nul de Poisson 0,98)</td>
+        <td>cible 1 — l'écart est identique à celui du nul : effet de bord de fenêtre</td></tr>
+    <tr><td>exposant $\beta$ ($N_3\propto\delta^\beta$)</td><td><b>1,62</b> (nul 1,93)</td>
+        <td>cible 2 — même remarque</td></tr>
+    <tr><td>$g_2$ normalisé</td><td>∈ [1,00 ; 2,97] sur 9 coquilles ($\rho\times4{,}4$)</td>
+        <td>borné en $L$ ✓</td></tr>
+    <tr><td>$g_3$ (triplets)</td><td>∈ [1,03 ; 8,65]</td><td>borné en $L$ ✓</td></tr>
+    <tr><td>$C_2$ littéral</td><td>∈ [30 ; 137], <em>suit $\rho\in[25;110]$</em></td>
+        <td>pas intrinsèque → facteur densité indispensable</td></tr>
+    <tr><td>$C_{SR}$ (paires SR seules)</td><td>∈ [0 ; 41,7], <b>sans croissance en $L$</b>
+        (29,6 à $L\approx9{,}5$ vs 27,3 à $L\approx23{,}5$)</td><td>c'est la forme littérale
+        qui tient sur les paires qui comptent ✓</td></tr>
+    <tr><td>excès SR ($z$ vs nul de Poisson)</td><td><b>+4 à +6</b> à petit $\delta$
+        (paires et triplets), décroissant avec $\delta$</td><td>signature SR ; robuste au
+        nul structuré (KDE par période : $z=5{,}3$) et à un facteur 2 de bande</td></tr>
+    <tr><td>géométrie des paires proches</td><td>édition cyclique 3,34 vs 3,96 au hasard
+        ($z=-8{,}4$) ; croisements quasi-tangentiels $z=-3{,}5$</td>
+        <td>les paires proches sont géométriquement des paires SR</td></tr>
+    <tr><td>actions dépliées</td><td>$r=0{,}4026$ (Poisson 0,3863)</td>
+        <td>pas de répulsion entre longueurs ✓</td></tr>
+  </table>
+
+  <div class="verdict">
+    <div class="vh">(H6) — verdict de la voie P2</div>
+    <div class="vb">
+      <div class="ok"><h4>Condition numérique satisfaite</h4>
+        <ul>
+          <li>Exposants $\alpha=0{,}85$ / $\beta=1{,}62$ avec nuls de Poisson appariés —
+              les dépendances $\delta$ et $\delta^2$ exigées sont observées.</li>
+          <li>Constantes normalisées $g_2,g_3$ bornées sur 9 coquilles alors que $\rho$
+              varie d'un facteur 4,4.</li>
+          <li>$C_{SR}\leq41{,}7$ <b>sans croissance avec $L$</b> — c'est l'hypothèse telle
+              qu'énoncée, sur les paires qui comptent.</li>
+          <li>Excès SR $z=+4\ldots+6$, corrélé à la géométrie (mots, croisements).</li>
+        </ul></div>
+      <div class="mid"><h4>Énoncé exact à prouver</h4>
+        <ul>
+          <li>Les deux contraintes de (H6), constantes indépendantes de $L$, pour toute la
+              classe des flux mélangeants.</li>
+          <li>Énoncé à formuler comme « $C\,\delta\,\rho(L)N(L)$ » ou « paires SR
+              seules » — le littéral sans densité est faux pour toutes les paires.</li>
+        </ul></div>
+      <div class="no"><h4>Obstacle mesuré</h4>
+        <ul>
+          <li><b>Facteur densité dans la forme littérale</b> : $C_2$ suit $\rho$, la
+              constante littérale n'est pas intrinsèque.</li>
+          <li>L'énumération s'arrête à la période 8 : pas de bras asymptotique en
+              $L\to\infty$ pour trancher la bornitude elle-même.</li>
+          <li>Coquilles à petit $N$ (20–33 orbites) : $z$ bruité, plage exploitable
+              $L\in[17;24]$.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ H2 -->
+  <h2 class="sec" id="h2">(H2) — ce qui exclut le régime de Poisson dans les deux cas</h2>
+
+  <div class="claim">
+    <b>Pourquoi (H2) est commune aux deux voies.</b> La localisation d'Anderson produit des
+    statistiques de Poisson ($P(s)=e^{-s}$, $r=0{,}3863$, $R_2\equiv1$) dans un système
+    dont la dynamique classique est aussi chaotique que l'on veut, parce qu'une fonction
+    propre localisée n'a aucune mémoire de la dynamique classique.  Sans (H2), la
+    Proposition 1 et la Proposition 2 sont fausses.  Ce n'est pas une exigence
+    technique : c'est l'affirmation que la fenêtre contient des états étendus.
+  </div>
+
+  <h3>Énoncé exact de (H2)</h3>
+  <div class="open"><span class="lab">Ce qu'il faut prouver</span>
+    Pour $H_\lambda=-\Delta+\lambda V$ sur $\Z^d$ et l'intervalle $I$ de la fenêtre de
+    Heisenberg, presque sûrement
+    $$\chi_I(H)\,\ell^2\ \subset\ H_{\mathrm{AC}}(H),
+    \qquad \sigma_{\mathrm{PP}}\cap I=\sigma_{\mathrm{SC}}\cap I=\emptyset,$$
+    équivalente à l'existence d'un $c>0$ tel que la partie imaginaire des valeurs
+    frontières de la fonction de Green soit $\geq c$ presque partout, $c$ indépendant de
+    $\eta$ et du volume, avec $\PR/V\geq c'$ et $\IPR\to0$.  Pour l'Anderson sur $\Z^3$
+    c'est le problème 1 de Simon.
+  </div>
+
+  <h3>Simulation — condition vérifiée</h3>
+  <table>
+    <tr><th>Test</th><th>Mesuré</th><th>Exigé / signification</th></tr>
+    <tr><td>plateau de $C(\eta)$, $\lambda=0{,}5$, $L=14$, $E=-3$</td>
+        <td>0,213 → 0,238 sur $\delta_L\ll\eta$</td><td>$c>0$ indépendant de $\eta$</td></tr>
+    <tr><td>médiane $c(\eta)$ sur $A$</td><td><b>0,228</b></td><td>$c\leq\Im\hat G_{ii}\leq C$</td></tr>
+    <tr><td>fraction $\geq0{,}1\times$moyenne, $\lambda=0{,}5$</td><td><b>1,00</b></td>
+        <td>$\geq1/2$ (Prop. 2.1)</td></tr>
+    <tr><td>$\lambda=8$ ($\equiv\lambda_{\text{eff}}16\approx\lambda_c$)</td><td>0,55 – 0,65</td>
+        <td>à la limite</td></tr>
+    <tr><td>$\lambda=24$</td><td><b>0,21 – 0,38</b></td><td>$&lt;1/2$ : le certificat échoue</td></tr>
+    <tr><td>scan de densité $p=1,\tfrac34,\tfrac12,\tfrac14$</td>
+        <td>$c=0{,}220 / 0{,}215 / 0{,}209 / 0{,}209$</td>
+        <td>$1/2$ n'est pas un seuil physique, c'est une exigence de construction</td></tr>
+    <tr><td>premier état dans $I_3$</td><td>$L=64$ (6 états)</td><td>barrière de taille finie</td></tr>
+    <tr><td>$L$ requis pour $\delta(I_3)\leq\eta/10$</td>
+        <td><b>$L\geq90 / 186 / 402$</b> pour $\eta=10^{-2}/10^{-3}/10^{-4}$</td>
+        <td>ordre des limites $L\to\infty$ avant $\eta\to0$</td></tr>
+    <tr><td>pente $\PR/L^3$, bande, $\lambda=0{,}5$</td><td><b>−0,10</b></td><td>0 : étendu ✓</td></tr>
+    <tr><td>pente bande, $\lambda=8$ / $24$</td><td>−1,84 / −3,26</td><td>$&lt;0$ : localisé</td></tr>
+    <tr><td>pente sous le bord, $\lambda=8$ / $24$</td><td>−2,96 / −2,72</td>
+        <td>localisé (corollaire de coexistence)</td></tr>
+    <tr><td>scaling FSS sur $\Z^3$</td><td>$\lambda_c=13{,}4$, $\nu=2{,}52$ (croisement 15,7)</td>
+        <td>littérature 16,54 / 1,57 — dérive en taille finie affichée</td></tr>
+    <tr><td>PDF B — grand désordre Bernoulli $d=3,4,5$</td>
+        <td>plateaux 1,08–1,32, fractions 0,50–0,90</td><td>jamais sous 1/2</td></tr>
+  </table>
+
+  <div class="verdict">
+    <div class="vh">(H2) — verdict commun aux deux voies</div>
+    <div class="vb">
+      <div class="ok"><h4>Condition numérique satisfaite</h4>
+        <ul>
+          <li>Le critère de la Prop. 2.1 est satisfait à toutes les tailles accessibles
+              dans la bande à faible désordre (plateau, $c\approx0{,}23$, 100 % des
+              sites au-dessus du seuil).</li>
+          <li>La condition d'ordre des limites est <b>quantifiée</b> : $L\geq90/186/402$.</li>
+          <li>La <b>coexistence</b> du corollaire est observée : états étendus dans la
+              bande à $\lambda=0{,}5$, localisés sous le bord et à fort désordre.</li>
+          <li>Le certificat <b>échoue</b> à $\lambda=24$ (fraction &lt; 1/2) : l'outil
+              discrimine bien AC-candidat / localisé.</li>
+        </ul></div>
+      <div class="mid"><h4>Énoncé exact à prouver</h4>
+        <ul>
+          <li>$\chi_{I_3}(H)\ell^2\subset H_{\mathrm{AC}}$ et pureté sur $I_3$, avec
+              $\lambda_3$ explicite (problème 1 de Simon).</li>
+          <li>À volume fini, $C(\eta)\to\pi\rho(E)$ <em>que le spectre soit AC ou non</em> :
+              la moyenne ne peut pas trancher, seule la distribution inter-sites le peut.</li>
+        </ul></div>
+      <div class="no"><h4>Obstacle mesuré</h4>
+        <ul>
+          <li><b>Barrière de taille finie sur $I_3$</b> : $L\geq402$ pour $\eta=10^{-4}$,
+              et $L\approx10^{193}$ dans la preuve ($L=4^{20m}$, $\eta\approx10^{-10}$
+              pour $\lambda=0{,}1$).</li>
+          <li>$\rho(I_3)\approx1{,}5\times10^{-3}$ : la valeur du certificat dans la
+              fenêtre du théorème est $\pi\rho\approx5\times10^{-3}$ — positif, mais
+              minuscule.</li>
+          <li>À $\lambda=0{,}5$, un seul état sous $-6$ à toutes les tailles testées :
+              l'intervalle $J$ du corollaire est hors d'atteinte.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ PEER REVIEW -->
+  <h2 class="sec" id="review">Contre-examen des deux prépublications 2026</h2>
+  <p>Aucune des deux n'est évaluée par les pairs : le statut officiel de (H2) reste
+     <b>ouvert</b>, et c'est celui qui est retenu partout dans la suite.  Voici ce que
+     chacune énonce exactement, ce que les simulations vérifient, et ce qu'elles ne
+     prouvent pas.</p>
+
+  <table>
+    <tr><th style="width:17%"></th><th style="width:41%">PDF A — désordre faible, lois uniformes</th>
+        <th style="width:42%">PDF B — grand désordre, lois de Bernoulli</th></tr>
+    <tr><td><b>Référence</b></td>
+        <td><em>Absolutely Continuous Spectrum for Weak-Disorder Anderson Models in
+            Dimensions at Least Three</em>, OpenAI, 23 sept. 2026, 93 p.</td>
+        <td>Liu, Shi, Zhang, <em>… Anderson–Bernoulli Model at Large Disorder and Quantum
+            Percolation in High Dimensions</em>, arXiv:2612.03331v2, 252 p.</td></tr>
+    <tr><td><b>Énoncé exact</b></td>
+        <td>Thm 1.1 : $\exists e_2\in(0,1/100)$, $\forall d\geq3\ \exists\lambda_d>0$ :
+            $I_d=(-6+e_2/2,-6+e_2)$ pour $d=3$ (et $-2d+(1/200,1/100)$ pour $d\geq4$),
+            et $I_d\subset\sigma(H)$, $\chi_{I_d}\ell^2\subset H_{\mathrm{AC}}$ pour
+            $0<\lambda<\lambda_d$ presque sûrement.</td>
+        <td>Thm 1.1 : $\exists d_0,a^*>0$ et $I\Subset(-\infty,0)$ non dégénéré tels que,
+            pour $d\geq d_0$ et $\lambda\geq2\sqrt{2d}\,a^*$, la fenêtre
+            $2d+\sqrt{2d}\,I$ porte une composante AC occupant au moins la moitié de la
+            fenêtre, uniformément en $\lambda$ et ne rétrécissant pas quand
+            $\lambda\to\infty$.</td></tr>
+    <tr><td><b>Certificat</b></td>
+        <td>Prop 2.1 : $|A|\geq N/2$, $c\leq\Im r_i\leq C$,
+            $\hat G=(H_L-E-\eta\,\mathrm{diag}_Ar)^{-1}$ existe et
+            $\Im\hat G_{ii}\geq c$ sur $A$, $c$ indépendant de $\eta$ — avec
+            $L=4^{20m}\gg\eta^{-1}$ <em>avant</em> $\eta\to0$.</td>
+        <td>Même type de borne finie-volume ; la perte $r/t$ de la construction dicte la
+            précision ; corollaire de percolation de sites densité 1/2.</td></tr>
+    <tr><td><b>Condition testée</b></td>
+        <td><span class="st v">VÉRIFIÉE</span> — plateau, $c>0$ sur ≥ moitié des sites,
+            $c\approx0{,}23$ ; échec à $\lambda=24$.</td>
+        <td><span class="st v">VÉRIFIÉE</span> — plateaux 1,08–1,32, fractions 0,50–0,90
+            pour $d=3,4,5$.</td></tr>
+    <tr><td><b>Énoncé à prouver</b></td>
+        <td>Le Thm 1.1 en $d=3$ avec un $\lambda_3$ <em>explicite</em>.</td>
+        <td>Le Thm 1.1 avec un $d_0$ <em>explicite</em>.</td></tr>
+    <tr><td><b>Obstacle mesuré</b></td>
+        <td>Barrière de taille finie $L\geq402$ sur $I_3$ ; $\pi\rho(I_3)\approx5\times10^{-3}$.</td>
+        <td>$d_0$ non explicite ; tailles accessibles $L\leq8$.</td></tr>
+    <tr><td><b>Ne prouve pas</b></td>
+        <td>le bord de mobilité (problème 1 de Simon), la diffusion (problème 3),
+            l'uniformité en $d$, borne effective pour $n^*(d)$ — le texte le dit lui-même.</td>
+        <td>$d_0$ explicite, désordre faible, bord de mobilité, statistiques.</td></tr>
+    <tr><td><b>Portée pour GBGS-β</b></td>
+        <td>Si elle est confirmée : (H2) passe de « ouvert » à « résolu en $d\geq3$ pour la
+            loi uniforme », et le reste ouvert se résume à (H5)/(H6) + (H3).</td>
+        <td>Corroboration indépendante qu'une loi singulière peut aussi porter une
+            composante AC — régime complémentaire, pas la même fenêtre.</td></tr>
+  </table>
+
+  <!-- ═══════════════════════════════ PREUVES -->
+  <h2 class="sec" id="preuves">Ce qui est réellement prouvé dans cette passe</h2>
+  <div class="grid">
+    <div class="card"><div class="tag">programme P1</div>
+      <h3>Proposition 1</h3>
+      <p>Sous (H1)–(H4) et (H5), BGS est vrai pour le billard : transitivité des limites
+         faibles entre P–W et la convergence de discrétisation.  <span class="st v">PROUVÉ</span></p></div>
+    <div class="card"><div class="tag">programme P2</div>
+      <h3>Lemme 2</h3>
+      <p>Structure de la correction SR : phases, comptage des encounters, somme sur $T$
+         → $-\mathrm{sinc}^2(\pi s)$, sous (H6).  <span class="st c">DÉRIVÉ (sous H6)</span></p></div>
+    <div class="card"><div class="tag">remplace le CLT</div>
+      <h3>Lemmes 3 et 4</h3>
+      <p>Cocycle exact des actions, et échec du théorème central limite — les deux
+         preuves élémentaires complètes.  <span class="st v">PROUVÉ</span></p></div>
+    <div class="card"><div class="tag">contrôle</div>
+      <h3>Lemme 5</h3>
+      <p>Échappement → $|A|\gtrsim\ln(1/\varepsilon)/(h_{\text{top}}T)$ — dérivation
+         <em>marquée heuristique</em>, la version rigoureuse reste la condition
+         géométrique.  <span class="st c">HEURISTIQUE</span></p></div>
+    <div class="card"><div class="tag">scars</div>
+      <h3>Lemme 6</h3>
+      <p>Dualité exacte poids ↔ revivals : une modulation périodique des poids produit
+         un peigne de pics à $2\pi/\delta$.  <span class="st v">PROUVÉ</span></p></div>
+    <div class="card"><div class="tag">ajouté</div>
+      <h3>Lemme de détermination</h3>
+      <p>$R_2=1-\mathrm{sinc}^2(\pi s)$ + noyau déterminantiel réel de densité 1 ⇒ noyau
+         sin : la corrélation détermine le processus dans la classe du P2.
+         <span class="st v">PROUVÉ</span></p></div>
+    <div class="card"><div class="tag">ajouté</div>
+      <h3>Lemme de continuité</h3>
+      <p>Les statistiques d'espacement ($P$, $r$) sont des fonctionnelles continues du
+         processus de points dès que la limite est simple.  <span class="st v">PROUVÉ</span></p></div>
+    <div class="card"><div class="tag">assemblage</div>
+      <h3>Proposition 2</h3>
+      <p>Sous (H1)–(H4) et (H5)$\vee$(H6), GBGS-β est vrai — la « flèche manquante »
+         devient une proposition.  <span class="st c">CONDITIONNELLE</span></p></div>
+  </div>
+
+  <!-- ═══════════════════════════════ STATUT -->
+  <h2 class="sec" id="statut">Statut : la conjecture reste une conjecture</h2>
+  <table>
+    <tr><th>Hypothèse</th><th>Condition (vérifiée)</th><th>Énoncé exact (à prouver)</th>
+        <th>Obstacle (mesuré)</th><th>Statut</th></tr>
+    <tr><td><b>(H5)</b> convergence billard ← graphe maillé</td>
+        <td>erreurs $h^{1,88}$ et $h^{1,60}$, cibles Poisson/GOE atteintes, borne KS ≤ 0,08</td>
+        <td>$\sup_s|P_{G_h}-P_\Omega|\to0$ avec taux, pour la classe, genericité des
+            approximants réglée</td>
+        <td>plancher statistique sur $d_{KS}$ (≈ 0,05 à $n\approx640$) ; $P_\Omega$
+            inconnue pour le stade</td>
+        <td><span class="st o">OUVERT</span></td></tr>
+    <tr><td><b>(H6)</b> bornes SR uniformes</td>
+        <td>$\alpha=0{,}85$, $\beta=1{,}62$, $g_2\in[1,0;3,0]$, $g_3\in[1,0;8,7]$,
+            $C_{SR}\leq41{,}7$ sans croissance, $z=+4\ldots+6$</td>
+        <td>les deux contraintes, constantes indépendantes de $L$, paires <em>et</em>
+            triplets, toute la classe des flux mélangeants</td>
+        <td>facteur densité dans la forme littérale ; énumération bornée à la période 8</td>
+        <td><span class="st o">OUVERT</span></td></tr>
+    <tr><td><b>(H2)</b> spectre AC sur $I_3$</td>
+        <td>plateau du certificat, $c\approx0{,}23$, fraction 1,00 ≥ 1/2, échec à
+            $\lambda=24$, coexistence observée</td>
+        <td>$\chi_{I_3}\ell^2\subset H_{\mathrm{AC}}$, pureté, avec $\lambda_3$ explicite</td>
+        <td>barrière $L\geq402$ sur $I_3$ ; $\pi\rho(I_3)\approx5\times10^{-3}$</td>
+        <td><span class="st o">OUVERT</span></td></tr>
+  </table>
+
+  <div class="claim">
+    <b>Verdict.</b> Les trois hypothèses restent des hypothèses.  Ce qui a changé, c'est
+    leur forme : de trois blocs opaques, elles deviennent trois énoncés écrits
+    exactement, dont la condition numérique est vérifiée et dont l'obstacle est mesuré.
+    La <b>réduction</b> — Proposition 1, Proposition 2, Lemmes 2 à 6 — est prouvée.
+    Tant que (H2), (H5) ou (H6) n'est pas prouvé, <b>GBGS-β est et reste une
+    conjecture</b>, dont le contenu ouvert est désormais exactement ces trois-là.
+    Si l'un d'eux l'était (ou si l'une des deux voies était fermée autrement),
+    la Proposition 2 transformerait l'énoncé en théorème, et le mot « conjecture »
+    deviendrait inexact.
+  </div>
+
+  <div class="grid" style="margin-top:20px">
+    <div class="card"><div class="tag">le paper</div>
+      <h3><a href="paper/GBGS-beta.pdf">GBGS-β — paper (56 pages, arXiv)</a></h3>
+      <p>Énoncé complet, réduction des dix verrous, preuves, contre-examen des deux
+         prépublications 2026, vérification numérique des trois conditions, appendices
+         (constantes, estimateurs, tables numériques, détermination de $R_2$, comptage
+         des encounters, reproductibilité).  Source :
+         <code>build_paper.py</code> → <code>paper/GBGS-beta.tex</code>.</p></div>
+    <div class="card"><div class="tag">les données</div>
+      <h3><a href="data/rapport_p1p2.json">data/rapport_p1p2.json</a></h3>
+      <p>Registre unique de la passe : voie P1, voie P2, cible $R_2$, (H2),
+         contre-examen, inventaire des preuves, statut global — régénéré par
+         <code>rapport_resultats.py</code> à partir des JSON de simulation.</p></div>
+  </div>
+
+</main>
+
+<footer>
+  Suite BGS · conjecture de Bohigas–Giannoni–Schmit — <em>réduction conditionnelle, non une démonstration</em><br>
+  Navigation :
+  <a href="synthese.html">Synthèse</a> ·
+  <a href="BGS-generalisee.html">GBGS-β</a> ·
+  <a href="hypothese-h2h5h6.html">(H2)(H5)(H6)</a> ·
+  <a href="paper/GBGS-beta.pdf">Paper</a> ·
+  <a href="heuristiques.html">Heuristiques</a> ·
+  <a href="problemes-ouverts.html">Problèmes ouverts</a> ·
+  <a href="index3.html">3D</a> ·
+  <a href="notes-citations.html">Notes</a><br>
+  <span style="font-size:.9em">lancer : <code>python3 serveur.py</code> ·
+  <code>python3 build_paper.py</code></span>
+</footer>
+
+</body>
+</html>

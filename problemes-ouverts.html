@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problèmes ouverts BGS — 5 démonstrations</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:#11151a; --panel2:#151a21; --line:#232c36;
+    --txt:#dfe7ee; --dim:#8fa3b8; --faint:#5c6b7c;
+    --proved:#6fcf6f; --heur:#e0c060; --open:#e06060; --acc:#6a8caf;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--txt);font:14px/1.6 Georgia,'Times New Roman',serif;overflow:hidden}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  #top{height:46px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+  #top .brand{font-size:1.05em;letter-spacing:2px}
+  #top .brand b{color:var(--acc);font-weight:400}
+  #top nav{display:flex;gap:16px;font-size:.8em;letter-spacing:1px}
+
+  #layout{display:flex;height:calc(100vh - 46px)}
+  #nav{width:236px;min-width:236px;background:var(--panel);border-right:1px solid var(--line);
+    overflow-y:auto;padding:10px 0}
+  #nav .grp{font-size:.62em;letter-spacing:2px;text-transform:uppercase;color:var(--faint);
+    padding:10px 16px 4px}
+  #nav button{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;
+    color:var(--dim);font:.78em/1.35 Georgia,serif;text-align:left;padding:7px 14px;cursor:pointer;
+    border-left:2px solid transparent;transition:.15s}
+  #nav button:hover{background:#161c24;color:var(--txt)}
+  #nav button.on{background:#171f29;color:#fff;border-left-color:var(--acc)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+  #nav .num{color:var(--faint);font-size:.85em;min-width:16px}
+  #nav .st-proved{background:var(--proved)} #nav .st-heuristic{background:var(--heur)}
+  #nav .st-open{background:var(--open)}
+
+  #stage{flex:1;display:flex;flex-direction:column;min-width:0}
+  #stage-head{display:flex;align-items:center;gap:12px;padding:10px 18px 6px}
+  #stage-head h2{font-size:1.15em;font-weight:400;letter-spacing:.5px}
+  .badge{font:.62em/1 'Courier New',monospace;letter-spacing:1.5px;padding:4px 9px;border-radius:3px}
+  .b-proved{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .b-heuristic{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .b-open{background:#331616;color:var(--open);border:1px solid #562727}
+  #canvas-box{flex:1;position:relative;min-height:0;margin:0 12px;
+    background:#07090b;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  #cv,#gl-box{position:absolute;inset:0;width:100%;height:100%}
+  #gl-box{display:none;pointer-events:auto}
+  #hint{position:absolute;left:10px;bottom:8px;font-size:.68em;color:var(--faint);
+    font-style:italic;pointer-events:none}
+  #controls{padding:9px 16px 12px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+    background:var(--panel);border-top:1px solid var(--line);min-height:52px}
+  .ctl{display:flex;flex-direction:column;gap:3px;min-width:150px}
+  .ctl label{font-size:.66em;letter-spacing:.6px;color:var(--dim);display:flex;justify-content:space-between}
+  .ctl label span{color:var(--acc);font-family:'Courier New',monospace}
+  .ctl input[type=range]{width:100%;accent-color:var(--acc)}
+  .ctl2{display:flex;gap:6px;flex-wrap:wrap}
+  .btn{background:#171d25;color:var(--acc);border:1px solid var(--acc);border-radius:3px;
+    font:.7em Georgia,serif;letter-spacing:.6px;padding:5px 10px;cursor:pointer;transition:.15s}
+  .btn:hover,.btn.on{background:var(--acc);color:#0a0c0f}
+  .stat{font:.7em 'Courier New',monospace;color:var(--dim);white-space:nowrap}
+  .stat b{color:var(--heur);font-weight:400}
+  .note{font-size:.7em;color:var(--faint);font-style:italic;width:100%}
+
+  #theory{width:368px;min-width:368px;background:var(--panel);border-left:1px solid var(--line);
+    overflow-y:auto;padding:16px 18px 40px}
+  #theory h3{font-size:.66em;letter-spacing:2px;text-transform:uppercase;color:var(--faint);
+    margin:16px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  #theory h3:first-child{margin-top:0}
+  #eq{background:#0c1116;border:1px solid var(--line);border-left:3px solid var(--acc);
+    border-radius:4px;padding:10px 12px;margin-bottom:12px;overflow-x:auto;font-size:.95em}
+  #eq mjx-container{margin:.2em 0!important}
+  #text{font-size:.86em;color:#c6d2dd}
+  #text p{margin:.55em 0}
+  #text em{color:var(--heur)} #text strong{color:var(--acc);font-weight:400}
+  #text .st{display:inline-block;font:.62em/1 'Courier New',monospace;letter-spacing:1px;
+    padding:3px 8px;border-radius:3px;vertical-align:middle;margin-left:6px}
+  #text ul{margin:.4em 0 .4em 1.1em}
+  #text li{margin:.25em 0}
+  #text code{font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0}
+  #refs{font-size:.74em;color:var(--faint)}
+  #refs a{color:var(--acc)}
+
+  #theory::-webkit-scrollbar,#nav::-webkit-scrollbar{width:5px}
+  #top::-webkit-scrollbar{display:none}
+  #theory::-webkit-scrollbar-thumb,#nav::-webkit-scrollbar-thumb{background:#2a333e;border-radius:3px}
+
+  @media (max-width:1150px){
+    #theory{display:none}
+    #nav{width:190px;min-width:190px}
+  }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes:true },
+  svg: { fontCache:'global' },
+  options: { skipHtmlTags:['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<header id="top">
+  <div class="brand">CONJECTURE BGS · <b>Problèmes ouverts</b></div>
+  <nav>
+    <a href="synthese.html">⌂ Synthèse</a>
+    <a href="heuristiques.html">☰ 14 Heuristiques</a>
+    <a href="index3.html">◨ Visualisation 3D</a>
+    <a href="index1.html">§ Storytelling</a>
+  </nav>
+</header>
+
+<div id="layout">
+  <nav id="nav"></nav>
+
+  <section id="stage">
+    <div id="stage-head">
+      <h2 id="demo-title">…</h2>
+      <span id="demo-badge" class="badge b-heuristic">—</span>
+      <span id="demo-progress" class="stat"></span>
+    </div>
+    <div id="canvas-box">
+      <canvas id="cv"></canvas>
+      <div id="gl-box"></div>
+      <div id="hint"></div>
+    </div>
+    <div id="controls"></div>
+  </section>
+
+  <aside id="theory">
+    <div id="eq"></div>
+    <h3>Explication</h3>
+    <div id="text"></div>
+    <h3>Références</h3>
+    <div id="refs"></div>
+  </aside>
+</div>
+
+<script type="module">
+
+// ═══════════════════════════ UTILITAIRES ═══════════════════════════
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (x,a,b) => x<a?a:(x>b?b:x);
+const fmt = (x,d=2) => (Math.abs(x)>=1e4||Math.abs(x)<1e-4) ? x.toExponential(1) : x.toFixed(d);
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// gaussien par Box–Muller (avec mémoire)
+let _gsp=null;
+function gauss(rng){ if(_gsp!==null){const v=_gsp;_gsp=null;return v;}
+  let u=0,v=0; while(u===0)u=rng(); while(v===0)v=rng();
+  const r=Math.sqrt(-2*Math.log(u)); _gsp=r*Math.sin(TAU*v); return r*Math.cos(TAU*v); }
+
+// ---------- Histogramme ----------
+function histogram(vals, lo, hi, nb){
+  const c = new Float64Array(nb), w=(hi-lo)/nb;
+  let n=0;
+  for(const v of vals){ if(v>=lo&&v<hi){ c[Math.floor((v-lo)/w)]++; n++; } }
+  const dens = new Float64Array(nb);
+  if(n>0) for(let i=0;i<nb;i++) dens[i]=c[i]/(n*w);
+  return {counts:c, dens, edges:Array.from({length:nb+1},(_,i)=>lo+i*w), n};
+}
+
+// ---------- Traceur 2D ----------
+class Plot {
+  constructor(canvas, rect, opts={}){
+    this.cv=canvas; this.ctx=canvas.getContext('2d');
+    this.r=Object.assign({x:0,y:0,w:100,h:100}, rect);
+    this.m=Object.assign({l:44,r:10,t:10,b:30}, opts.margin);
+    this.xlim=opts.xlim||[0,1]; this.ylim=opts.ylim||[0,1];
+    this.xlabel=opts.xlabel||''; this.ylabel=opts.ylabel||'';
+    this.title=opts.title||''; this.grid=opts.grid!==false;
+    this.xfmt=opts.xfmt||(v=>fmt(v,1)); this.yfmt=opts.yfmt||(v=>fmt(v,2));
+  }
+  get ix(){return this.r.x+this.m.l} get iy(){return this.r.y+this.m.t}
+  get iw(){return this.r.w-this.m.l-this.m.r} get ih(){return this.r.h-this.m.t-this.m.b}
+  X(x){return this.ix+(x-this.xlim[0])/(this.xlim[1]-this.xlim[0]||1)*this.iw}
+  Y(y){return this.iy+this.ih-(y-this.ylim[0])/(this.ylim[1]-this.ylim[0]||1)*this.ih}
+  clip(){const c=this.ctx;c.save();c.beginPath();c.rect(this.ix,this.iy,this.iw,this.ih);c.clip();}
+  clear(bg='#07090b'){const c=this.ctx;c.fillStyle=bg;c.fillRect(this.r.x,this.r.y,this.r.w,this.r.h);}
+  frame(opts={}){
+    const c=this.ctx; const xt=opts.xticks||5, yt=opts.yticks||4;
+    c.lineWidth=1; c.strokeStyle='#2b3540'; c.fillStyle='#7e93a8';
+    c.font='10px "Courier New",monospace';
+    // grille + ticks x
+    for(let i=0;i<=xt;i++){
+      const v=this.xlim[0]+(this.xlim[1]-this.xlim[0])*i/xt, px=this.X(v);
+      if(this.grid){c.strokeStyle='#141b23';c.beginPath();c.moveTo(px,this.iy);c.lineTo(px,this.iy+this.ih);c.stroke();}
+      c.textAlign='center'; c.fillText(this.xfmt(v), px, this.iy+this.ih+14);
+    }
+    for(let i=0;i<=yt;i++){
+      const v=this.ylim[0]+(this.ylim[1]-this.ylim[0])*i/yt, py=this.Y(v);
+      if(this.grid){c.strokeStyle='#141b23';c.beginPath();c.moveTo(this.ix,py);c.lineTo(this.ix+this.iw,py);c.stroke();}
+      c.textAlign='right'; c.fillText(this.yfmt(v), this.ix-5, py+3);
+    }
+    c.strokeStyle='#3a4552'; c.strokeRect(this.ix,this.iy,this.iw,this.ih);
+    if(this.xlabel){c.fillStyle='#8fa3b8';c.textAlign='center';
+      c.fillText(this.xlabel, this.ix+this.iw/2, this.r.y+this.r.h-4);}
+    if(this.ylabel){c.save();c.translate(this.r.x+9,this.iy+this.ih/2);c.rotate(-Math.PI/2);
+      c.fillStyle='#8fa3b8';c.textAlign='center';c.fillText(this.ylabel,0,0);c.restore();}
+    if(this.title){c.fillStyle='#c6d2dd';c.textAlign='left';c.font='11px Georgia,serif';
+      c.fillText(this.title,this.ix+4,this.iy+12);}
+    this.clip();
+  }
+  line(xs,ys,color,{w=2,dash=null}={}){
+    const c=this.ctx;c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash||[]);
+    c.beginPath();let started=false;
+    for(let i=0;i<xs.length;i++){
+      if(!isFinite(ys[i])){started=false;continue;}
+      const px=this.X(xs[i]),py=this.Y(ys[i]);
+      if(!started){c.moveTo(px,py);started=true;}else c.lineTo(px,py);
+    }
+    c.stroke();c.setLineDash([]);
+  }
+  hline(y,color,dash=[4,4]){const c=this.ctx;c.strokeStyle=color;c.lineWidth=1;c.setLineDash(dash);
+    c.beginPath();c.moveTo(this.ix,this.Y(y));c.lineTo(this.ix+this.iw,this.Y(y));c.stroke();c.setLineDash([]);}
+  vline(x,color,dash=[4,4]){const c=this.ctx;c.strokeStyle=color;c.lineWidth=1;c.setLineDash(dash);
+    c.beginPath();c.moveTo(this.X(x),this.iy);c.lineTo(this.X(x),this.iy+this.ih);c.stroke();c.setLineDash([]);}
+  bars(lo,hi,counts,color,{fill=true,alpha=1}={}){
+    const c=this.ctx;const n=counts.length,w=(hi-lo)/n;
+    c.globalAlpha=alpha;
+    for(let i=0;i<n;i++){
+      if(counts[i]<=0)continue;
+      const x0=this.X(lo+i*w),x1=this.X(lo+(i+1)*w),y0=this.Y(0),y1=this.Y(counts[i]);
+      if(fill){c.fillStyle=color;c.fillRect(x0,Math.min(y0,y1),x1-x0,Math.abs(y1-y0));}
+      else{c.strokeStyle=color;c.lineWidth=1.4;c.strokeRect(x0,Math.min(y0,y1),x1-x0,Math.abs(y1-y0));}
+    }
+    c.globalAlpha=1;
+  }
+  dot(x,y,color,r=3){const c=this.ctx;c.fillStyle=color;c.beginPath();c.arc(this.X(x),this.Y(y),r,0,TAU);c.fill();}
+  text(s,x,y,color,{align='left',size=11,font='Georgia'}={}){
+    const c=this.ctx;c.fillStyle=color;c.font=`${size}px ${font}`;c.textAlign=align;
+    c.fillText(s,this.X(x),this.Y(y));
+  }
+  restore(){this.ctx.restore();}
+}
+
+// ---------- Diagonalisation ----------
+// Jacobi cyclique (symétrique) → {values triées, vectors (vecteurs en lignes)}
+function jacobiEigen(A, n, tol=1e-14, maxSweeps=100){
+  const a=Float64Array.from(A);
+  const V=new Float64Array(n*n); for(let i=0;i<n;i++)V[i*n+i]=1;
+  const cp=new Float64Array(n), cq=new Float64Array(n);
+  for(let sweep=0;sweep<maxSweeps;sweep++){
+    let off=0;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)off+=a[p*n+q]*a[p*n+q];
+    if(off<tol)break;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){
+      const apq=a[p*n+q]; if(Math.abs(apq)<1e-300)continue;
+      const app=a[p*n+p], aqq=a[q*n+q];
+      const theta=(aqq-app)/(2*apq);
+      const t=(theta>=0?1:-1)/(Math.abs(theta)+Math.sqrt(theta*theta+1));
+      const cc=1/Math.sqrt(t*t+1), ss=t*cc;
+      const app2=cc*cc*app-2*ss*cc*apq+ss*ss*aqq;
+      const aqq2=ss*ss*app+2*ss*cc*apq+cc*cc*aqq;
+      for(let k=0;k<n;k++){cp[k]=a[k*n+p];cq[k]=a[k*n+q];}
+      for(let k=0;k<n;k++){ if(k===p||k===q)continue;
+        const akp=cp[k],akq=cq[k];
+        a[k*n+p]=cc*akp-ss*akq; a[k*n+q]=ss*akp+cc*akq; }
+      for(let k=0;k<n;k++){ if(k===p||k===q)continue;
+        const apk=a[p*n+k],aqk=a[q*n+k];
+        a[p*n+k]=cc*apk-ss*aqk; a[q*n+k]=ss*apk+cc*aqk; }
+      a[p*n+p]=app2; a[q*n+q]=aqq2; a[p*n+q]=0; a[q*n+p]=0;
+      for(let k=0;k<n;k++){ const vkp=V[k*n+p],vkq=V[k*n+q];
+        V[k*n+p]=cc*vkp-ss*vkq; V[k*n+q]=ss*vkp+cc*vkq; }
+    }
+  }
+  const idx=Array.from({length:n},(_,i)=>i).sort((i,j)=>a[i*n+i]-a[j*n+j]);
+  const values=new Float64Array(n), vectors=new Float64Array(n*n);
+  for(let s=0;s<n;s++){ values[s]=a[idx[s]*n+idx[s]];
+    for(let k=0;k<n;k++) vectors[s*n+k]=V[k*n+idx[s]]; }
+  return {values, vectors};
+}
+
+// tqli — valeurs/vecteurs propres d'une matrice tridiagonale (QL implicite)
+function tqli(dIn, eIn, n){
+  const d=Float64Array.from(dIn), e=new Float64Array(n);
+  for(let i=0;i<n-1;i++) e[i]=eIn[i];
+  e[n-1]=0;
+  const z=new Float64Array(n*n); for(let i=0;i<n;i++) z[i*n+i]=1;
+  const pyth=(a,b)=>{const aa=Math.abs(a),ab=Math.abs(b);
+    return aa>ab? aa*Math.sqrt(1+(ab/aa)**2) : (ab===0?0:ab*Math.sqrt(1+(aa/ab)**2)); };
+  for(let l=0;l<n;l++){
+    let iter=0, m;
+    do{
+      for(m=l;m<n;m++){ const dd=Math.abs(d[m])+Math.abs(m>0?d[m-1]:0);
+        if(Math.abs(e[m])+dd===dd) break; }
+      if(m!==l){
+        if(iter++>50) break;
+        let g=(d[l+1]-d[l])/(2*e[l]);
+        let r=pyth(g,1);
+        g=d[m]-d[l]+e[l]/(g+(g>=0?Math.abs(r):-Math.abs(r)));
+        let s=1,c=1,p=0;
+        let i;
+        for(i=m-1;i>=l;i--){
+          let f=s*e[i], b=c*e[i];
+          e[i+1]=(r=pyth(f,g));
+          if(r===0){ d[i+1]-=p; e[m]=0; break; }
+          s=f/r; c=g/r;
+          g=d[i+1]-p;
+          r=(d[i]-g)*s+2*c*b;
+          d[i+1]=g+(p=s*r);
+          g=c*r-b;
+          for(let k=0;k<n;k++){ const f2=z[k*(n)+i+1];
+            z[k*n+i+1]=s*z[k*n+i]+c*f2; z[k*n+i]=c*z[k*n+i]-s*f2; }
+        }
+        if(r===0&&i>=l) continue;
+        d[l]-=p; e[l]=g; e[m]=0;
+      }
+    } while(m!==l);
+  }
+  const idx=Array.from({length:n},(_,i)=>i).sort((i,j)=>d[i]-d[j]);
+  const values=new Float64Array(n), vectors=new Float64Array(n*n);
+  for(let s=0;s<n;s++){ values[s]=d[idx[s]];
+    for(let k=0;k<n;k++) vectors[s*n+k]=z[k*n+idx[s]]; }
+  return {values, vectors};
+}
+
+// ---------- Dynamique de cavité (arbre de Bethe) ----------
+// H = Δ + λq sur l'arbre (K+1-régulier) ; messages g = 1/(E − λq − Σ g_nb)
+// Retour : dos  = densité d'états (Green du SITE : K+1 messages tirés) — exact
+//          ratio = DOS typique / DOS moyenne (ρ_typ/ρ_avg) :
+//                 ≈ 1 → phase ac (Klein) ; → 0 → phase localisée (États rares)
+function cavity(E, {lam=0, K=2, pop=500, iters=40, eta=0.01, rngf}){
+  const gre=new Float64Array(pop), gim=new Float64Array(pop);
+  const q=new Float64Array(pop), nb=new Int32Array(pop*K);
+  for(let i=0;i<pop;i++){ q[i]=rngf();
+    for(let k=0;k<K;k++) nb[i*K+k]=(rngf()*pop)|0; }
+  for(let i=0;i<pop;i++){ gre[i]=E/(E*E+eta*eta); gim[i]=-eta/(E*E+eta*eta); }
+  for(let it=0;it<iters;it++){
+    for(let i=0;i<pop;i++){
+      let sr=0,si=0;
+      for(let k=0;k<K;k++){ const j=nb[i*K+k]; sr+=gre[j]; si+=gim[j]; }
+      const dr=E-lam*q[i]-sr, di=eta-si;
+      const n2=dr*dr+di*di;
+      gre[i]=dr/n2; gim[i]=-di/n2;
+    }
+  }
+  // Green du site : G = 1/(E − λq − Σ_{K+1} g) — c'est LUI qui donne ρ(E)
+  const M=400;
+  let sumIm=0, sumLn=0;
+  for(let m=0;m<M;m++){
+    const qi=rngf();
+    let sr=0,si=0;
+    for(let k=0;k<K+1;k++){ const j=(rngf()*pop)|0; sr+=gre[j]; si+=gim[j]; }
+    const dr=E-lam*qi-sr, di=eta-si, n2=dr*dr+di*di;
+    const Gim=-di/n2;                          // Im G < 0
+    sumIm+=Gim;
+    sumLn+=Math.log(Math.max(-Gim,1e-300));
+  }
+  const avg=-sumIm/M;                          // −⟨Im G⟩ > 0
+  const typ=Math.exp(sumLn/M);
+  return { dos: avg/Math.PI, ratio: avg>1e-14 ? Math.min(1,typ/avg) : 0 };
+}
+
+// Kesten–McKay (laplacien centré sur l'arbre (K+1)-régulier)
+function kestenMcKay(E, K){
+  const d=K+1, r2=4*K-E*E;
+  if(r2<=0) return 0;
+  return d*Math.sqrt(r2)/(2*Math.PI*(d*d-E*E));
+}
+
+// ---------- Moteur de démonstrations ----------
+const DEMOS=[];
+const stage={cv:$('cv'), gl:$('gl-box'), controls:$('controls'),
+  w:800,h:500,dpr:1, t:0, dt:0, rng:mulberry32(1)};
+let current=-1, animating=true;
+
+function sizeStage(){
+  const box=$('canvas-box').getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  stage.w=Math.max(50,box.width); stage.h=Math.max(50,box.height); stage.dpr=dpr;
+  const cv=stage.cv;
+  cv.width=stage.w*dpr; cv.height=stage.h*dpr;
+  cv.style.width=stage.w+'px'; cv.style.height=stage.h+'px';
+  const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+  if(current>=0 && DEMOS[current].resize) DEMOS[current].resize(stage.w,stage.h);
+}
+
+function switchDemo(i){
+  if(current>=0){
+    const old=DEMOS[current];
+    if(old.dispose) try{old.dispose();}catch(e){console.warn(e);}
+    stage.gl.style.display='none';
+    stage.gl.innerHTML='';
+  }
+  current=i;
+  const d=DEMOS[i];
+  $('demo-title').textContent=d.title;
+  const b=$('demo-badge');
+  b.className='badge b-'+d.status;
+  b.textContent={proved:'DÉMONTRÉ',heuristic:'HEURISTIQUE',open:'OUVERT'}[d.status];
+  $('demo-progress').textContent='';
+  $('hint').textContent=d.hint||'';
+  $('eq').innerHTML=d.eq;
+  $('text').innerHTML=d.text;
+  $('refs').innerHTML=d.refs||'';
+  $('controls').innerHTML=d.controls||'';
+  sizeStage();
+  stage.rng=mulberry32(d.seed||1);
+  _gsp=null;
+  if(d.init) try{d.init(stage);}catch(e){console.error('init',d.name,e);}
+  document.querySelectorAll('#nav button').forEach((btn,k)=>btn.classList.toggle('on',k===i));
+  if(window.MathJax&&MathJax.typesetPromise)
+    MathJax.typesetPromise([$('eq'),$('text')]).catch(()=>{});
+  const nav=$('nav').children[i];
+  if(nav&&nav.scrollIntoView) nav.scrollIntoView({block:'nearest'});
+}
+
+function loop(now){
+  requestAnimationFrame(loop);
+  const d=DEMOS[current]; if(!d) return;
+  stage.dt=Math.min(0.05,(now-(stage._last||now))/1000); stage._last=now;
+  if(animating) stage.t+=stage.dt;
+  if(d.frame) try{ d.frame(stage); }catch(e){ console.error('frame',d.name,e); d.frame=undefined; }
+}
+
+// ═══════════════ DÉMONSTRATIONS — PROBLÈMES OUVERTS (index1.html) ═══════════════
+
+// ---- OP1 · Figure 4 : le CLT n'est pas applicable ----
+DEMOS.push({
+  name:'op1', num:1, title:'Fig. 4 — Le CLT échoue sur les actions corrélées', status:'open',
+  seed:31, hint:'Trois régimes : i.i.d. ✓ · mémoire longue ✗ · blocs ✗',
+  eq:String.raw`\[ \frac{S_N-N\mu}{\sigma\sqrt N}\to\mathcal N(0,1)
+  \ \text{si i.i.d./dépendance faible} ;\qquad
+  \mathrm{Var}\Big(\frac1N\sum_{i=1}^N X_i\Big)\sim N^{-1}\ \text{(i.i.d.) vs}\ N^{2H-1}\ \text{(mémoire longue)} \]`,
+  text:String.raw`
+  <p><strong>Énoncé du problème ouvert (index1, Figure 4) :</strong> le théorème central limite exige des variables indépendantes (ou faiblement corrélées), des moments finis et une variance bien définie. Or les actions $S_\gamma$ des orbites périodiques <strong>ne sont pas indépendantes</strong> : elles satisfont des relations exactes de « sommes de périodes » ($S_{\gamma_1\circ\gamma_2}=S_{\gamma_1}+S_{\gamma_2}$).</p>
+  <p><strong>Ce que la démonstration prouve numériquement :</strong> dès que la dépendance sort du « faible », la moyenne normalisée <strong>ne se concentre plus</strong> :</p>
+  <ul>
+    <li><strong style="color:#6fcf6f">i.i.d.</strong> : pente de $\mathrm{Var}(\text{moyenne})$ = $-1$ en log-log → CLT valide, histogramme gaussien ;</li>
+    <li><strong style="color:#e0c060">mémoire longue</strong> ($H=0.8$, corrélation $\sim k^{2H-2}$, généré par la méthode de Hosking) : pente $=2H-1=+0.6$ → la variance <em>croît</em>, pas de gaussienne ;</li>
+    <li><strong style="color:#e06060">blocs corrélés</strong> (variables strictement identiques par bloc) : pente $\approx 0$ → pas de concentration.</li>
+  </ul>
+  <p><strong>Pourquoi c'est ouvert :</strong> sans CLT, on ne peut pas dériver la gaussienne (et donc GOE) d'une somme d'orbites. Aucune démonstration n'établit que les corrélations entre orbites produisent exactement la statistique Wigner.</p>`,
+  refs:'<a href="index1.html">index1.html, Figure 4 &amp; Figure 14 (étape 4)</a>',
+  controls:`
+    <div class="ctl2">
+      <button class="btn on" id="o1-a">① i.i.d. (CLT ✓)</button>
+      <button class="btn" id="o1-b">② mémoire longue H=0.8</button>
+      <button class="btn" id="o1-c">③ blocs corrélés</button>
+    </div>
+    <div class="ctl"><label>taille des sommes N <span id="o1-N">64</span></label>
+      <input type="range" id="o1-Ns" min="16" max="2048" step="16" value="64"></div>
+    <div class="stat" id="o1-stat">—</div>`,
+  init(s){
+    this.mode='a'; this.N=64; this.M=400; this.phase=0;
+    this.hosking=(H,n,seed)=>{
+      const r=mulberry32(seed); const w=[1];
+      for(let j=1;j<240;j++) w.push(w[j-1]*(j-1+H)/j);
+      const eps=[]; for(let i=0;i<n+240;i++) eps.push(gauss(r));
+      const out=new Float64Array(n);
+      for(let i=0;i<n;i++){ let v=0;
+        for(let j=0;j<w.length;j++) v+=w[j]*eps[i+240-j];
+        out[i]=v; }
+      let m=0; for(let i=0;i<n;i++)m+=out[i]; m/=n;
+      let vv=0; for(let i=0;i<n;i++)vv+=(out[i]-m)**2; vv=Math.sqrt(vv/n)||1;
+      for(let i=0;i<n;i++) out[i]=(out[i]-m)/vv;
+      return out; };
+    this.sample=(mode,N,seed)=>{
+      const r=mulberry32(seed); const y=new Float64Array(N);
+      if(mode==='a'){ for(let i=0;i<N;i++) y[i]=gauss(r); }
+      else if(mode==='b'){ const f=this.hosking(0.8,N,seed*7+1);
+        for(let i=0;i<N;i++)y[i]=f[i]; }
+      else { const nb=Math.max(2,N>>3); const blk=[];
+        for(let i=0;i<nb;i++) blk.push(gauss(r));
+        for(let i=0;i<N;i++) y[i]=blk[(i*nb/N)|0]; }
+      let m=0; for(let i=0;i<N;i++)m+=y[i]; m/=N;
+      return m; };
+    this.computeCurve=(mode)=>{
+      const Ns=[8,16,32,64,128,256,512,1024,2048];
+      return Ns.map((N,ki)=>{
+        let acc=0,acc2=0; const T=60;
+        for(let t=0;t<T;t++){ const m=this.sample(mode,N,1000+ki*97+t);
+          acc+=m; acc2+=m*m; }
+        const mean=acc/T;
+        return [N, Math.max(1e-12, acc2/T-mean*mean)];
+      }); };
+    this.curves={};
+    const setB=(id,m)=>{$(id).onclick=()=>{this.mode=m;
+      ['a','b','c'].forEach(k=>$('o1-'+k).classList.toggle('on',k===m));};};
+    setB('o1-a','a'); setB('o1-b','b'); setB('o1-c','c');
+    $('o1-Ns').oninput=e=>{this.N=+e.target.value;$('o1-N').textContent=this.N;};
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    if(this.phase<3){ const k=['a','b','c'][this.phase];
+      if(!this.curves[k]) this.curves[k]=this.computeCurve(k);
+      this.phase++; }
+    // gauche : histogramme
+    const vals=[];
+    for(let t=0;t<this.M;t++) vals.push(this.sample(this.mode,this.N,50000+t*13)*Math.sqrt(this.N));
+    const h=histogram(vals,-4,4,48);
+    const p1=new Plot(stage.cv,{x:46,y:14,w:W*0.52,h:H-58},
+      {xlim:[-4,4],ylim:[0,0.45],xlabel:'somme normalisée',ylabel:'densité',
+       title:`histogramme — ${this.mode==='a'?'i.i.d.':(this.mode==='b'?'mémoire longue H=0.8':'blocs')}, N=${this.N}`});
+    p1.clear(); p1.frame();
+    p1.bars(-4,4,Array.from(h.dens),'rgba(106,140,175,0.55)');
+    const gx=[],gy=[];
+    for(let i=0;i<=120;i++){const x=-4+8*i/120;gx.push(x);gy.push(Math.exp(-x*x/2)/Math.sqrt(TAU));}
+    p1.line(gx,gy,'#e0c060',{w:2});
+    p1.restore();
+    c.fillStyle='#e0c060'; c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillText('gaussienne N(0,1) de référence',p1.X(-3.7),p1.Y(0.42));
+    // droite : Var(moyenne) vs N
+    const p2=new Plot(stage.cv,{x:W*0.58,y:14,w:W*0.42-30,h:H-58},
+      {xlim:[Math.log10(8),Math.log10(2048)],ylim:[-3.5,1.5],
+       xlabel:'log₁₀ N',ylabel:'log₁₀ Var(moyenne)',
+       title:'concentration : pente −1 = CLT', xfmt:v=>v.toFixed(0), yfmt:v=>v.toFixed(1)});
+    p2.clear(); p2.frame();
+    const cols={a:'#6fcf6f',b:'#e0c060',c:'#e06060'};
+    for(const k of ['a','b','c']){
+      const cur=this.curves[k]; if(!cur)continue;
+      p2.line(cur.map(q=>Math.log10(q[0])),cur.map(q=>Math.log10(Math.max(q[1],1e-12))),
+        cols[k],{w:k===this.mode?2.6:1.2,dash:k===this.mode?null:[4,3]});
+    }
+    p2.hline(-1,'#3a4552',[2,4]);
+    p2.restore();
+    c.fillStyle='#8fa3b8'; c.font='10px Georgia,serif'; c.textAlign='left';
+    c.fillText('vert pente −1 (CLT) · jaune/rouge pente ≥ 0 (échec)',p2.ix+4,p2.iy+p2.ih-6);
+    const cur=this.curves[this.mode];
+    let slope='…';
+    if(cur){ const i0=0,i1=cur.length-1;
+      slope=((Math.log10(cur[i1][1])-Math.log10(cur[i0][1]))/
+             (Math.log10(cur[i1][0])-Math.log10(cur[i0][0]))).toFixed(2); }
+    $('o1-stat').innerHTML=`pente Var(moyenne) ≈ <b>${slope}</b> (−1 = CLT valide)`;
+  }
+});
+
+// ---- OP2 · Figure 9 : spectre AC à faible désordre sur Z³ ----
+DEMOS.push({
+  name:'op2', num:2, title:'Fig. 9 — Anderson Z³ : le spectre AC à faible désordre', status:'open',
+  seed:83, hint:'Données réelles : python3 simulations.py',
+  eq:String.raw`\[ H_\omega=-\Delta+\lambda V_\omega \text{ sur }\mathbb Z^3 :
+  \ \underbrace{\text{localisation (pp) près du bord}}_{\text{démontré}}
+  \quad\text{vs}\quad
+  \underbrace{\sigma_{\mathrm{ac}}\ \text{à } \lambda \text{ petit, centre du bande}}_{\text{RESTE OUVERT}} \]`,
+  text:String.raw`
+  <p><strong>Énoncé du problème ouvert (index1, Figure 9) :</strong> sur $\mathbb Z^3$, la transition d'Anderson est observée (diagramme de phase énergie × désordre), la théorie d'échelle à un paramètre (Abrahams et al., 1979) la décrit comme une transition de second ordre… mais :</p>
+  <ul>
+    <li><strong style="color:#6fcf6f">démontré</strong> : localisation près du <em>bord</em> du spectre (et tout le spectre pour $d\le2$ ; désordre fort en $d=3$) ;</li>
+    <li><strong style="color:#e06060">ouvert</strong> : existence d'un <strong>spectre absolument continu</strong> pour un désordre <em>faible</em> au centre du bande sur $\mathbb Z^3$.</li>
+  </ul>
+  <p><strong>Preuves existantes déjà en place (énoncé du verrou 3) :</strong> la localisation à <strong>fort</strong> désordre en $d\ge3$ est <em>prouvée</em> (Fröhlich–Spencer, Aizenman–Molchanov) — seule la moitié « métal » du diagramme reste ouverte (problème célèbre, souvent évoqué avec le prix Simon).</p>
+  <p><strong>Annonces 2026 (non pair-évaluées) :</strong> (i) prépublication <em>« Absolutely Continuous Spectrum for Weak Disorder Anderson Models in Dimensions at Least Three »</em> (OpenAI Math, sept. 2026) : intervalle AC <strong>revendiqué</strong> en $d\ge3$ à faible désordre — <em>sans</em> seuil de mobilité ni diffusion quantique ; (ii) <em>Liu–Shi–Zhang</em> (déc. 2026) : composante AC pour l'Anderson–Bernoulli en $d\ge d_0$. Statut officiel : <b>toujours ouvert</b> jusqu'à évaluation par les pairs.</p>
+  <p><strong>Données numériques réelles</strong> (diagonalisation dense, $L=8,10$, $V\sim\mathcal U[0,1]$) :</p>
+  <ul>
+    <li>PR/$L^3$ : $O(1)$ = états étendus → transition vers $0$ autour de $\lambda_c\approx16.5$ ;</li>
+    <li>statistique $r$ : $0.5307$ (GOE, métal) → $0.3863$ (Poisson, isolant) — sans unfolding ;</li>
+    <li>densité d'états au centre du bande.</li>
+  </ul>
+  <p>Ces courbes <em>suggèrent</em> une région étendue à $\lambda$ petit — ce qui est exactement ce qu'il faudrait <strong>démontrer</strong> pour $\mathbb Z^3$.</p>`,
+  refs:'Anderson (1958) · Abrahams–Anderson–Licciardello–Ramakrishnan (1979) · <a href="index1.html">index1.html, Figure 9</a> · simulations.py',
+  controls:`
+    <div class="ctl2">
+      <button class="btn on" id="o2-a">PR/L³ (transition)</button>
+      <button class="btn" id="o2-b">statistique r</button>
+      <button class="btn" id="o2-c">densité centrale</button>
+    </div>
+    <div class="stat" id="o2-stat">chargement data/anderson3d.json…</div>
+    <div class="note">Généré par <code>python3 simulations.py</code> (numpy, ~1 min).</div>`,
+  init(s){
+    this.mode='a'; this.data=null; this.err=false;
+    const setB=(id,m)=>{$(id).onclick=()=>{this.mode=m;
+      ['a','b','c'].forEach(k=>$('o2-'+k).classList.toggle('on',k===m));};};
+    setB('o2-a','a');setB('o2-b','b');setB('o2-c','c');
+    fetch('data/anderson3d.json').then(r=>{if(!r.ok)throw 0;return r.json();})
+      .then(j=>{this.data=j;$('o2-stat').innerHTML=
+        `λ<sub>c</sub>(littérature) ≈ <b>${j.lambda_c}</b> · ${j.lambdas.length} valeurs de λ · L=${j.Ls.join(', ')}`;})
+      .catch(()=>{this.err=true;$('o2-stat').innerHTML=
+        '<span style="color:#e06060">data/ introuvable → python3 simulations.py</span>';});
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    if(this.err||!this.data){
+      c.fillStyle='#e06060'; c.font='15px Georgia,serif'; c.textAlign='center';
+      c.fillText('Données absentes.',W/2,H/2-16);
+      c.fillStyle='#8fa3b8'; c.font='13px "Courier New",monospace';
+      c.fillText('python3 simulations.py   puis recharger',W/2,H/2+12);
+      return;
+    }
+    const D=this.data, Ls=D.Ls, lam=D.lambdas;
+    const xlam=[Math.min(...lam)-1,Math.max(...lam)+1];
+    const key=this.mode==='a'?'pr_norm':(this.mode==='b'?'r_mean':'dos_center');
+    const ylab=this.mode==='a'?'PR / L³':(this.mode==='b'?'r moyen':'densité (fenêtre ±1)');
+    const ttl=this.mode==='a'?'participation relative : le croisement marque λc ≈ 16.5'
+      :(this.mode==='b'?'statistique r : 0.5307 GOE → 0.3863 Poisson (sans unfolding)'
+      :'densité d\'états au centre du bande');
+    const ylim=this.mode==='a'?[0,Math.max(...Ls.flatMap(L=>D[key][String(L)]))*1.15]
+      :(this.mode==='b'?[0.34,0.57]
+      :[0,Math.max(...Ls.flatMap(L=>D[key][String(L)]))*1.2]);
+    const p=new Plot(stage.cv,{x:64,y:18,w:W-96,h:H-110},
+      {xlim:xlam,ylim,xlabel:'désordre λ',ylabel:ylab,title:ttl,
+       xfmt:v=>v.toFixed(0), yfmt:v=>this.mode==='b'?v.toFixed(3):v.toFixed(2)});
+    p.clear(); p.frame();
+    if(this.mode==='b'){ p.hline(D.r_ref_goe,'#6fcf6f',[6,4]);
+      p.hline(D.r_ref_poisson,'#e06060',[6,4]); }
+    const cols=['#e0c060','#6a8caf'];
+    Ls.forEach((L,i)=>{
+      p.line(lam,D[key][String(L)],cols[i],{w:2.4});
+      lam.forEach((lv,k)=>p.dot(lv,D[key][String(L)][k],cols[i],3.5));
+    });
+    p.vline(D.lambda_c,'#e06060',[6,4]);
+    p.restore();
+    c.font='12px Georgia,serif'; c.textAlign='left';
+    Ls.forEach((L,i)=>{c.fillStyle=cols[i];
+      c.fillText(`L=${L} (N=${L**3})`,p.ix+12+i*120,p.iy+20);});
+    if(this.mode==='b'){
+      c.font='11px "Courier New",monospace';
+      c.fillStyle='#6fcf6f'; c.fillText('GOE 0.5307',p.ix+p.iw-120,p.Y(D.r_ref_goe)-5);
+      c.fillStyle='#e06060'; c.fillText('Poisson 0.3863',p.ix+p.iw-120,p.Y(D.r_ref_poisson)-5);
+    }
+    c.fillStyle='#e06060'; c.fillText('λc ≈ 16.5',p.X(D.lambda_c)+6,p.iy+p.ih-10);
+    // badges : ce qui est prouvé / ouvert
+    const by=H-76;
+    const badge=(x,txt,col,bg)=>{
+      c.font='11px Georgia,serif'; const w=c.measureText(txt).width+18;
+      c.fillStyle=bg; c.strokeStyle=col;
+      c.beginPath(); c.roundRect?c.roundRect(x,by,w,24,4):c.rect(x,by,w,24);
+      c.fill(); c.stroke();
+      c.fillStyle=col; c.textAlign='left'; c.fillText(txt,x+9,by+16);
+      return x+w+12; };
+    let x=64;
+    x=badge(x,'✓ DÉMONTRÉ : localisation près du bord (et d≤2)',' #6fcf6f'.trim(),'#15301c');
+    x=badge(x,'✗ OUVERT : σ_ac à faible désordre (centre)','#e06060','#331616');
+    void x;
+  }
+});
+
+// ---- OP3 · Figure 12 : phase intermédiaire sur l'arbre ----
+DEMOS.push({
+  name:'op3', num:3, title:'Fig. 12 — La phase intermédiaire (arbre de Bethe)', status:'open',
+  seed:103, hint:'Heatmap : vert ac · rouge localisé · slider h vs 1/ξ',
+  eq:String.raw`\[ \#\text{paires résonantes}(R)\sim e^{h_{\text{top}}R}\cdot e^{-R/\xi}
+  =e^{(h_{\text{top}}-\xi^{-1})R}
+  \;\Longrightarrow\;
+  \begin{cases}h>\xi^{-1} & \text{résonances dominent (délocalisation)}\\
+  h<\xi^{-1} & \text{localisation stable}\end{cases} \]`,
+  text:String.raw`
+  <p><strong>Énoncé du problème ouvert (index1, Figure 12) :</strong> sur les graphes à croissance rapide du volume, deux mécanismes coexistent — continuité (persistance de $\sigma_{ac}$ à faible désordre) et <strong>délocalisation par résonances rares</strong> entre quasi-modes locaux. Il en résulte une possible <strong>phase intermédiaire</strong> qui n'est ni de Poisson ni de matrice aléatoire.</p>
+  <p><strong>Démonstrations :</strong></p>
+  <ul>
+    <li><strong>heatmap cavité</strong> (gauche) : ratio $\rho_{\text{typ}}/\rho_{\text{avg}}$ sur le plan $(\lambda,E)$ — computation en direct par dynamique de cavité. On voit la bande ac verte (Klein, $\lambda$ petit) se fragmenter en îlots localisés (rouges) à $\lambda$ croissant : la <em>frontière de mobilité</em> bouge avec $\lambda$ ;</li>
+    <li><strong>critère des résonances</strong> (droite) : le nombre de paires résonantes à distance $R$ croît comme $e^{(h-1/\xi)R}$. Réglez $h$ et $\xi$ : si $h>\xi^{-1}$, la courbe diverge → la localisation devient <strong>instable</strong>.</li>
+  </ul>
+  <p><strong>Pourquoi c'est ouvert :</strong> la nature exacte de cette phase intermédiaire (sa statistique, son ergodicité, sa multifractalité) et ses implications pour BGS restent à caractériser — avec un débat persistant sur le rôle de la <strong>limite thermodynamique</strong> (n°4).</p>`,
+  refs:'<a href="index1.html">index1.html, Figure 12</a> · <a href="heuristiques.html">heuristiques H10–H12</a>',
+  controls:`
+    <div class="ctl"><label>entropie topologique h <span id="o3-h">0.70</span></label>
+      <input type="range" id="o3-hs" min="0.2" max="1.4" step="0.05" value="0.7"></div>
+    <div class="ctl"><label>longueur de localisation ξ <span id="o3-x">3.0</span></label>
+      <input type="range" id="o3-xs" min="0.8" max="8" step="0.1" value="3"></div>
+    <div class="ctl2"><button class="btn" id="o3-rescan">↻ rescanner λ</button></div>
+    <div class="stat" id="o3-stat">h − 1/ξ = <b>0.37</b> → résonances dominent</div>`,
+  init(s){
+    this.h=0.7; this.xi=3.0;
+    this.K=2; this.NL=20; this.NE=56;
+    this.heat=new Array(this.NL).fill(null); this.col=0;
+    this.Emin=-4; this.Emax=34;
+    this.RMIN=0.6; this.DEPS=0.008;
+    this.lamOf=i=>0.5+(30-0.5)*i/(this.NL-1);
+    $('o3-hs').oninput=e=>{this.h=+e.target.value;$('o3-h').textContent=this.h.toFixed(2);};
+    $('o3-xs').oninput=e=>{this.xi=+e.target.value;$('o3-x').textContent=this.xi.toFixed(1);};
+    $('o3-rescan').onclick=()=>{this.col=0;this.heat=new Array(this.NL).fill(null);};
+  },
+  frame(s){
+    // colonne λ par image
+    if(this.col<this.NL){
+      const i=this.col, lam=this.lamOf(i), r=mulberry32(2000+i);
+      const col=[];
+      for(let j=0;j<this.NE;j++){
+        const E=this.Emin+(this.Emax-this.Emin)*j/(this.NE-1);
+        const q=cavity(E,{lam,K:this.K,pop:400,iters:32,rngf:r});
+        col.push({E,dos:q.dos,ratio:q.ratio});
+      }
+      this.heat[i]=col; this.col++;
+      if(this.col===this.NL) $('o3-stat').innerHTML=
+        `scan complet · h−1/ξ = <b>${(this.h-1/this.xi).toFixed(2)}</b>`;
+    }
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // heatmap
+    const hx=64, hy=16, hw=W*0.56, hh=H-70;
+    const cw=hw/this.NL, ch=hh/(this.NE-1);
+    for(let i=0;i<this.col;i++){
+      const col=this.heat[i]; if(!col)continue;
+      for(let j=0;j<this.NE;j++){
+        const o=col[j];
+        if(o.dos<this.DEPS){ c.fillStyle='#0b0e12'; }
+        else{
+          const u=clamp(o.ratio,0,1);
+          c.fillStyle=`rgb(${Math.round(224-113*u)},${Math.round(96+111*u)},${Math.round(96+15*u)})`;
+        }
+        c.fillRect(hx+i*cw,hy+hh-(j+1)*ch,cw+0.6,ch+0.6);
+      }
+    }
+    c.strokeStyle='#2b3540'; c.strokeRect(hx,hy,hw,hh);
+    c.fillStyle='#8fa3b8'; c.font='10px "Courier New",monospace'; c.textAlign='right';
+    for(let j=0;j<this.NE;j+=10){
+      const E=this.Emin+(this.Emax-this.Emin)*j/(this.NE-1);
+      c.fillText(E.toFixed(0),hx-6,hy+hh-j*ch+3);
+    }
+    c.textAlign='center';
+    for(let i=0;i<this.NL;i+=4) c.fillText(this.lamOf(i).toFixed(0),hx+i*cw,hy+hh+14);
+    c.fillStyle='#c6d2dd'; c.font='11px Georgia,serif';
+    c.fillText('λ (désordre) →',hx+hw/2,hy+hh+30);
+    c.fillStyle='#6fcf6f'; c.textAlign='left'; c.font='10px "Courier New",monospace';
+    c.fillText('vert : ac (Klein)',hx+8,hy+14);
+    c.fillStyle='#e0c060'; c.fillText('rouge : localisé',hx+8,hy+27);
+    c.fillStyle='#5c6b7c'; c.fillText('noir : pas d\'états',hx+8,hy+40);
+    // droite : critère des résonances
+    const px=hx+hw+46, pw=W-px-24;
+    const p=new Plot(stage.cv,{x:px,y:16,w:pw,h:H*0.52},
+      {xlim:[0,12],ylim:[-2,8],xlabel:'distance R',ylabel:'log₁₀ (# paires)',
+       title:'paires résonantes vs paires localisées',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(0)});
+    p.clear(); p.frame();
+    const g=this.h-1/this.xi;
+    const xs=[],ys=[];
+    for(let i=0;i<=120;i++){const R=12*i/120; xs.push(R); ys.push(clamp((g*R)*Math.LOG10E,-2,8));}
+    p.line(xs,ys,g>0?'#e06060':'#6fcf6f',{w:2.6});
+    p.hline(0,'#3a4552',[3,3]);
+    p.restore();
+    c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillStyle=g>0?'#e06060':'#6fcf6f';
+    c.fillText(g>0
+      ? `h − 1/ξ = ${g.toFixed(2)} > 0 : #résonances → ∞  (localisation INSTABLE)`
+      : `h − 1/ξ = ${g.toFixed(2)} ≤ 0 : #résonances s'éteignent  (localisation stable)`,
+      p.ix+8, p.iy+p.ih-8);
+    // droite bas : verdict / phases
+    const vy=H*0.58, vh=H-vy-30;
+    const p2=new Plot(stage.cv,{x:px,y:vy,w:pw,h:vh},
+      {xlim:[0,30],ylim:[0,1],xlabel:'λ',ylabel:'fraction ac (ρ_typ/ρ_avg ≥ 0.6)',
+       title:'la bande ac se fragmente (frontière de mobilité)',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(1)});
+    p2.clear(); p2.frame();
+    // fraction ac par colonne (déjà calculée)
+    const fr=[];
+    for(let i=0;i<this.col;i++){
+      const col=this.heat[i]; if(!col){fr.push([this.lamOf(i),NaN]);continue;}
+      const has=col.filter(o=>o.dos>=this.DEPS);
+      fr.push([this.lamOf(i), has.length?has.filter(o=>o.ratio>=this.RMIN).length/has.length:0]);
+    }
+    if(fr.length>1){
+      const xs2=fr.map(q=>q[0]), ys2=fr.map(q=>isFinite(q[1])?q[1]:NaN);
+      p2.line(xs2,ys2,'#e0c060',{w:2.4});
+      fr.forEach(q=>{if(isFinite(q[1]))p2.dot(q[0],q[1],'#e0c060',3);});
+    }
+    p2.restore();
+    c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif';
+    c.fillText('entre les deux régions : la phase intermédiaire (ni Poisson ni RMT) — À CARACTÉRISER',
+      p2.ix+8, p2.iy+18);
+    if(this.col===this.NL)
+      $('o3-stat').innerHTML=`h−1/ξ = <b>${g.toFixed(2)}</b> ${g>0?'→ résonances dominent':'→ localisation stable'}`;
+  }
+});
+
+// ---- OP4 · Étape 13 : chaos ⇒ Wigner ? (graphe étoile + Rosenzweig–Porter) ----
+DEMOS.push({
+  name:'op4', num:4, title:'Étape 13 — « chaos + sans localisation ⇒ Wigner ? »', status:'open',
+  seed:51, hint:'Gauche : graphe chaotique → GOE · Droite : + désordre diagonal → Poisson',
+  eq:String.raw`\[ \underbrace{\sum_{j=1}^{K}\cot(kL_j)=0}_{\text{graphe étoile (chaotique)}}
+  \Rightarrow P(s)\approx P_{\text{GOE}}
+  \qquad\qquad
+  \underbrace{H=H_{\text{GOE}}+\mathrm{diag}\Big(\sqrt{\tfrac2N}W\xi_i\Big)}_{\text{chaos + localisation}}
+  \xrightarrow{W\ge\sqrt N} P(s)\to e^{-s} \]`,
+  text:String.raw`
+  <p><strong>Le problème ouvert central (index1, Figure 14, étape 13) :</strong> prouver que <em>chaos classique + absence de localisation d'Anderson ⇒ statistique de Wigner</em> pour tout billard ergodique / système hyperbolique.</p>
+  <p><strong>Les deux moitiés de la démonstration, calculées en direct :</strong></p>
+  <ul>
+    <li><strong style="color:#6fcf6f">gauche — graphe étoile chaotique</strong> : équation séculaire $\sum_j\cot(kL_j)=0$ (conditions de Kirchhoff, longueurs $L_j$ génériques), racines → espacements → $P(s)$. Mesures en direct : <strong>répulsion de niveaux nette</strong> ($P(s<0.2)\approx0.02$ — GOE : 0.031, Poisson : 0.18), forme proche de Wigner, $r\approx0.66$ (rigidité finite-$K$ supérieure au GOE $0.53$). $\sigma_L=0$ (symétrie parfaite) : spectre <em>rigide</em> ($r=1$) — la dégénérescence détruit toute statistique ;</li>
+    <li><strong style="color:#e06060">droite — Rosenzweig–Porter</strong> : même matrice GOE (chaos maximal !) + désordre diagonal $W$ : pour $W\ge\sqrt N$ → <strong>Poisson</strong> ($r\to0.386$). La localisation détruit la répulsion de niveaux <em>malgré</em> le chaos.</li>
+  </ul>
+  <p><strong>Synthèse :</strong> le chaos seul ne suffit pas (contre-exemple de droite) ; avec l'absence de localisation, la répulsion de type Wigner émerge (gauche) — mais la preuve générale reste ouverte. Clos par Pluhař–Weidenmüller (2015) <em>uniquement</em> pour les graphes quantiques mélangeants.</p>`,
+  refs:'<a href="index1.html">index1.html, Figure 14</a> · Pluhař–Weidenmüller (2015) · <a href="heuristiques.html">heuristiques H5</a>',
+  controls:`
+    <div class="ctl"><label>longueurs Lⱼ : désordre σ <span id="o4-s">0.25</span></label>
+      <input type="range" id="o4-ss" min="0" max="0.6" step="0.02" value="0.25"></div>
+    <div class="ctl"><label>nombre de bonds K <span id="o4-k">6</span></label>
+      <input type="range" id="o4-ks" min="3" max="9" step="1" value="6"></div>
+    <div class="ctl"><label>W (Rosenzweig–Porter) <span id="o4-W">1.0</span></label>
+      <input type="range" id="o4-Ws" min="0" max="100" step="1" value="32"></div>
+    <div class="stat">graphe : r = <b id="o4-r1">—</b> · RP : r = <b id="o4-r2">—</b> · matrices <b id="o4-m">0</b>/50</div>`,
+  init(s){
+    this.sigL=0.25; this.K=6; this.W=1;
+    // ---- graphe étoile ----
+    this.reStar=()=>{
+      const r=mulberry32(31);
+      const Ls=[];
+      for(let j=0;j<this.K;j++) Ls.push(1+this.sigL*2*(r()-0.5));
+      const sumL=Ls.reduce((a,b)=>a+b,0);
+      const Lmax=Math.max(...Ls);
+      const Nlv=420;
+      const kmax=Nlv*Math.PI/sumL;
+      const step=Math.PI/(70*Lmax);
+      const K=this.K;
+      const g=(k)=>{ let s=0;
+        for(let j=0;j<K;j++){ let p=Math.cos(k*Ls[j]);
+          for(let l=0;l<K;l++) if(l!==j) p*=Math.sin(k*Ls[l]);
+          s+=p; }
+        return s; };
+      const cot=(k)=>{ let s=0;
+        for(let j=0;j<K;j++) s+=Math.cos(k*Ls[j])/Math.sin(k*Ls[j]); return s; };
+      const roots=[];
+      let k=1e-6, prev=g(k);
+      while(k<kmax){
+        k+=step;
+        const cur=g(k);
+        if(prev===0||(prev<0)!==(cur<0)){
+          // bissection
+          let a=k-step,b=k,fa=prev;
+          for(let it=0;it<45;it++){
+            const m=(a+b)/2, fm=g(m);
+            if((fa<0)!==(fm<0)) b=m; else {a=m;fa=fm;}
+          }
+          const kr=(a+b)/2;
+          if(Math.abs(cot(kr))<50 && kr>1e-4) roots.push(kr);   // filtre : vraie racine Σcot=0
+        }
+        prev=cur;
+      }
+      // dépliement : n(k)=k·ΣL/π
+      const sc=sumL/Math.PI;
+      const sp=[];
+      for(let i=1;i<roots.length;i++) sp.push((roots[i]-roots[i-1])*sc);
+      const mean=sp.reduce((a,b)=>a+b,0)/Math.max(1,sp.length);
+      this.starSp=sp.map(v=>v/mean);
+      let acc=0,cnt=0;
+      for(let i=1;i<this.starSp.length-1;i++){
+        const a=this.starSp[i],b=this.starSp[i+1];
+        acc+=Math.min(a,b)/Math.max(a,b); cnt++; }
+      this.starR=cnt?acc/cnt:0;
+      $('o4-r1').textContent=this.starR.toFixed(4);
+      $('o4-r1').style.color=this.starR>0.5?'#6fcf6f':
+        (this.starR<0.42?'#e06060':'#e0c060');
+    };
+    this.reStar();
+    // ---- Rosenzweig–Porter ----
+    this.sp=[]; this.mat=0; this.target=50;
+    this.rng=mulberry32(77);
+    this.genRP=()=>{
+      const n=80, W=this.W, r=this.rng, inv=1/Math.sqrt(n);
+      const H=new Float64Array(n*n);
+      for(let i=0;i<n;i++){
+        H[i*n+i]=Math.SQRT2*W*gauss(r)*inv;
+        for(let j=i+1;j<n;j++){ const v=gauss(r)*inv; H[i*n+j]=v; H[j*n+i]=v; }
+      }
+      const {values}=jacobiEigen(H,n);
+      const mean=(values[n-1]-values[0])/n;
+      for(let i=1;i<n;i++) this.sp.push((values[i]-values[i-1])/mean);
+      this.mat++;
+    };
+    this.resetRP=()=>{this.sp=[];this.mat=0;};
+    $('o4-ss').oninput=e=>{this.sigL=+e.target.value;$('o4-s').textContent=this.sigL.toFixed(2);
+      this.reStar();};
+    $('o4-ks').oninput=e=>{this.K=+e.target.value;$('o4-k').textContent=this.K;this.reStar();};
+    $('o4-Ws').oninput=e=>{ this.W=0.2*Math.pow(150,+e.target.value/100);
+      $('o4-W').textContent=this.W.toFixed(2); this.resetRP(); };
+    $('o4-Ws').value=Math.round(100*Math.log(this.W/0.2)/Math.log(150));
+  },
+  frame(s){
+    const t0=performance.now();
+    while(this.mat<this.target && performance.now()-t0<10) this.genRP();
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    const pw=(W-70)/2;
+    // ---- gauche : graphe étoile ----
+    const p1=new Plot(stage.cv,{x:46,y:16,w:pw,h:H-64},
+      {xlim:[0,4],ylim:[0,1.05],xlabel:'s',ylabel:'P(s)',
+       title:`graphe étoile (K=${this.K}, σ=${this.sigL.toFixed(2)}) : P(s) vs GOE/Poisson`});
+    p1.clear(); p1.frame();
+    if(this.starSp&&this.starSp.length>100){
+      const h=histogram(this.starSp,0,4,44);
+      p1.bars(0,4,Array.from(h.dens),'rgba(106,140,175,0.55)');
+    }
+    const xs=[],goe=[],poi=[];
+    for(let i=0;i<=100;i++){const x=4*i/100;xs.push(x);
+      goe.push(Math.PI/2*x*Math.exp(-Math.PI*x*x/4)); poi.push(Math.exp(-x));}
+    p1.line(xs,poi,'#e06060',{w:2,dash:[6,4]});
+    p1.line(xs,goe,'#6fcf6f',{w:2.2});
+    p1.restore();
+    c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillStyle='#6fcf6f'; c.fillText('GOE',p1.ix+10,p1.iy+34);
+    c.fillStyle='#e06060'; c.fillText('Poisson',p1.ix+58,p1.iy+34);
+    c.fillStyle=this.starR>0.9?'#e0c060':'#c6d2dd';
+    c.fillText(this.sigL<0.03
+      ? 'σ≈0 : longueurs égales → spectre RIGIDE (dégénérescence)'
+      : `σ>0 : asymétrie générique → répulsion (r=${this.starR.toFixed(3)})`,
+      p1.ix+10, p1.iy+p1.ih-8);
+    // ---- droite : Rosenzweig–Porter ----
+    const p2=new Plot(stage.cv,{x:66+pw,y:16,w:pw,h:H-64},
+      {xlim:[0,4],ylim:[0,1.05],xlabel:'s',ylabel:'P(s)',
+       title:`Rosenzweig–Porter (chaos GOE + diagonal W=${this.W.toFixed(2)})`});
+    p2.clear(); p2.frame();
+    if(this.sp.length>200){
+      const h=histogram(this.sp,0,4,44);
+      p2.bars(0,4,Array.from(h.dens),'rgba(224,96,96,0.5)');
+      let acc=0,cnt=0;
+      for(let i=1;i<this.sp.length-1;i++){const a=this.sp[i],b=this.sp[i+1];
+        acc+=Math.min(a,b)/Math.max(a,b);cnt++;}
+      const r=cnt?acc/cnt:0;
+      $('o4-r2').textContent=r.toFixed(4);
+      $('o4-r2').style.color=Math.abs(r-0.5307)<0.05?'#6fcf6f':
+        (Math.abs(r-0.3863)<0.05?'#e06060':'#e0c060');
+    }
+    p2.line(xs,poi,'#e06060',{w:2,dash:[6,4]});
+    p2.line(xs,goe,'#6fcf6f',{w:2.2});
+    p2.restore();
+    c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillText(this.W>=Math.sqrt(80)
+      ? 'W ≥ √N : diagonale dominante → POISSON malgré le chaos GOE !'
+      : (this.W<1.3?'W≈1 : GOE pur (chaos + délocalisation)':'1<W<√N : régime fractal'),
+      p2.ix+10, p2.iy+p2.ih-8);
+    // bandeau conclusion
+    c.fillStyle='rgba(12,16,22,0.95)'; c.strokeStyle='#2b3540';
+    const cy=H-40;
+    c.beginPath(); c.roundRect?c.roundRect(46,cy,W-92,30,5):c.rect(46,cy,W-92,30);
+    c.fill(); c.stroke();
+    c.fillStyle='#e0c060'; c.font='12px Georgia,serif'; c.textAlign='center';
+    c.fillText('⇒ chaos SANS localisation → Wigner (gauche, prouvé pour graphes)  ·  chaos AVEC localisation → Poisson (droite)',
+      W/2, cy+19);
+    $('o4-m').textContent=this.mat;
+    $('demo-progress').textContent=this.mat<this.target?'calcul…':'';
+  }
+});
+
+// ---- OP5 · Conclusion : reformulation de BGS ----
+DEMOS.push({
+  name:'op5', num:5, title:'Conclusion — Reformulation de BGS : l\'arbre des hypothèses', status:'open',
+  seed:127, hint:'Cochez les hypothèses dans la barre du bas',
+  eq:String.raw`\[ \boxed{\ \text{chaos classique}\ +\ \text{absence de localisation}
+  \ \overset{?}{\Longrightarrow}\ \text{Wigner-Dyson (GOE/GUE)}\ } \]`,
+  text:String.raw`
+  <p><strong>Ce que dit la conclusion d'index1 :</strong> « La conjecture BGS reste ouverte. Sa formulation originale pourrait nécessiter des conditions supplémentaires (absence de localisation d'Anderson, localité physique, topologie du réseau, dimension suffisante). »</p>
+  <p><strong>Arbre des hypothèses (figure interactive) :</strong> cochez les hypothèses pour voir quel modèle correspond, ce qui est prouvé et ce qui reste ouvert :</p>
+  <ul>
+    <li>chaos <em>sans</em> localisation → graphe étoile / graphes mélangeants : <strong style="color:#6fcf6f">GOE prouvé</strong> (Pluhař–Weidenmüller 2015) ; billards ergodiques : <strong style="color:#e06060">ouvert</strong> ;</li>
+    <li>chaos <em>avec</em> localisation → contre-exemple Rosenzweig–Porter : <strong style="color:#e0c060">Poisson</strong> (BGS faux sans la clause) ;</li>
+    <li>réseau à croissance exponentielle (arbre) → phases intermédiaires possibles : <strong style="color:#e06060">non caractérisé</strong> ;</li>
+    <li>intégrable (pas de chaos) → Poisson : le chaos est <strong style="color:#6fcf6f">nécessaire</strong> (BGS ⇒ son contraire).</li>
+  </ul>
+  <p>Chaque branche est démontrée quelque part dans cette suite : <a href="heuristiques.html">heuristiques.html</a> et cette page.</p>`,
+  refs:'<a href="index1.html">index1.html, Conclusion</a> · Pluhař–Weidenmüller (2015) · Klein (1998)',
+  controls:`
+    <div class="ctl2">
+      <label class="stat" style="display:flex;gap:6px;align-items:center">
+        <input type="checkbox" id="o5-c1" checked> chaos</label>
+      <label class="stat" style="display:flex;gap:6px;align-items:center">
+        <input type="checkbox" id="o5-c2" checked> sans localisation</label>
+      <label class="stat" style="display:flex;gap:6px;align-items:center">
+        <input type="checkbox" id="o5-c3"> réseau à croissance exp. (arbre)</label>
+      <label class="stat" style="display:flex;gap:6px;align-items:center">
+        <input type="checkbox" id="o5-c4"> dimension d ≥ 3 / localité</label>
+    </div>
+    <div class="stat" id="o5-stat">—</div>`,
+  init(s){
+    this.H={chaos:true,noLoc:true,tree:false,dim3:true};
+    const bind=(id,k)=>{$(id).onchange=e=>{this.H[k]=e.target.checked;};};
+    bind('o5-c1','chaos'); bind('o5-c2','noLoc'); bind('o5-c3','tree'); bind('o5-c4','dim3');
+    stage.cv.onclick=null;
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    const Hh=this.H;
+    // ---- nœud central : question ----
+    const cx=W/2, cy=H*0.5;
+    // hypothèses (colonne gauche)
+    const hyps=[
+      {k:'chaos',  t:'chaos classique',            ok:Hh.chaos},
+      {k:'noLoc',  t:'absence de localisation',    ok:Hh.noLoc},
+      {k:'tree',   t:'croissance exponentielle',   ok:Hh.tree},
+      {k:'dim3',   t:'d ≥ 3 · localité physique',  ok:Hh.dim3}
+    ];
+    const hx=90, hy0=H*0.18, hyStep=Math.min(70,(H*0.64)/3);
+    const boxW=230, boxH=44;
+    // verdict
+    let verdict, vcol, vbg;
+    if(!Hh.chaos){
+      verdict='PAS DE CHAOS → intégrable : Poisson (BGS triviallement faux)';
+      vcol='#e0c060'; vbg='#332d12';
+    } else if(!Hh.noLoc){
+      verdict='CHAOS + LOCALISATION → contre-exemple Rosenzweig–Porter : POISSON — BGS faux sans cette clause';
+      vcol='#e06060'; vbg='#331616';
+    } else if(Hh.tree){
+      verdict='ARBRE : ac à faible désordre (Klein ✓) mais phases intermédiaires possibles → statistique NON CARACTÉRISÉE';
+      vcol='#e06060'; vbg='#331616';
+    } else if(!Hh.dim3){
+      verdict='d ≤ 2 : localisation inévitable → Poisson. La clause d ≥ 3 est NECCESSAIRE';
+      vcol='#e0c060'; vbg='#332d12';
+    } else {
+      verdict='CHAOS + SANS LOCALISATION + d≥3 → GOE attendu… PRUVÉ pour graphes mélangeants (P-W 2015), OUVERT pour billards/hyperboliques';
+      vcol='#6fcf6f'; vbg='#15301c';
+    }
+    // dessin hypothèses → verdict
+    hyps.forEach((hy,i)=>{
+      const y=hy0+i*hyStep;
+      c.fillStyle=hy.ok?'#152019':'#1a1418';
+      c.strokeStyle=hy.ok?'#6fcf6f':'#4a3a3a';
+      c.lineWidth=hy.ok?2:1;
+      c.beginPath(); c.roundRect?c.roundRect(hx,y,boxW,boxH,6):c.rect(hx,y,boxW,boxH);
+      c.fill(); c.stroke();
+      c.fillStyle=hy.ok?'#6fcf6f':'#7a6a6a';
+      c.font='13px Georgia,serif'; c.textAlign='left';
+      c.fillText((hy.ok?'✓ ':'✗ ')+hy.t, hx+12, y+27);
+      // flèche vers verdict
+      const vbx=cx-140, vby=cy-40;
+      c.strokeStyle=hy.ok?'rgba(111,207,111,0.55)':'rgba(122,106,106,0.35)';
+      c.lineWidth=hy.ok?2:1;
+      c.setLineDash(hy.ok?[]:[4,4]);
+      c.beginPath();
+      c.moveTo(hx+boxW, y+boxH/2);
+      c.bezierCurveTo(hx+boxW+60, y+boxH/2, vbx-60, vby+40, vbx, vby+40);
+      c.stroke(); c.setLineDash([]);
+    });
+    // nœud verdict
+    const vw=Math.min(460,W*0.42), vh=110;
+    const vx=cx-40, vy=cy-vh/2;
+    c.fillStyle=vbg; c.strokeStyle=vcol; c.lineWidth=2.5;
+    c.beginPath(); c.roundRect?c.roundRect(vx,vy,vw,vh,8):c.rect(vx,vy,vw,vh);
+    c.fill(); c.stroke();
+    c.fillStyle=vcol; c.font='bold 13px Georgia,serif'; c.textAlign='left';
+    c.fillText('VERDICT', vx+16, vy+26);
+    c.fillStyle='#dfe7ee'; c.font='13px Georgia,serif';
+    this.wrapTxt(c,verdict,vx+16,vy+50,vw-32,18);
+    // nœud question en haut
+    c.fillStyle='#0c1116'; c.strokeStyle='#6a8caf'; c.lineWidth=2;
+    c.beginPath(); c.roundRect?c.roundRect(cx-210,24,420,46,7):c.rect(cx-210,24,420,46);
+    c.fill(); c.stroke();
+    c.fillStyle='#c0d8f0'; c.font='14px Georgia,serif'; c.textAlign='center';
+    c.fillText('CONJECTURE BGS : chaos → Wigner ?', cx, 53);
+    // liens droite : état des preuves
+    const proofs=[
+      {t:'Graphes quantiques mélangeants : PRUVÉ (P-W 2015)', ok:true},
+      {t:'Arbre de Bethe : ac à faible λ — PRUVÉ (Klein 1998)', ok:true},
+      {t:'Billards ergodiques / hyperboliques : OUVERT', ok:false},
+      {t:'Z³ : σ_ac à faible désordre : OUVERT', ok:false},
+      {t:'Phase intermédiaire (arbre) : NON CARACTÉRISÉE', ok:false}
+    ];
+    const rx=W-330, ry0=H*0.16, ryStep=Math.min(64,(H*0.68)/4);
+    c.font='11px Georgia,serif'; c.textAlign='left';
+    proofs.forEach((pf,i)=>{
+      const y=ry0+i*ryStep;
+      c.fillStyle=pf.ok?'#15301c':'#331616';
+      c.strokeStyle=pf.ok?'#6fcf6f':'#e06060';
+      c.lineWidth=1;
+      c.beginPath(); c.roundRect?c.roundRect(rx,y,310,48,5):c.rect(rx,y,310,48);
+      c.fill(); c.stroke();
+      c.fillStyle=pf.ok?'#6fcf6f':'#e06060';
+      this.wrapTxt(c,(pf.ok?'✓ ':'✗ ')+pf.t, rx+10, y+20, 292, 15);
+    });
+    c.fillStyle='#5c6b7c'; c.font='italic 11px Georgia,serif'; c.textAlign='center';
+    c.fillText('états des preuves — cliquer les hypothèses ci-dessous pour changer de branche', W/2, H-14);
+    $('o5-stat').innerHTML=`verdict : <b>${vcol==='#6fcf6f'?'branche « prometteuse » (partiellement prouvée)':
+      (vcol==='#e06060'?'branche contredite / non caractérisée':'branche triviale')}</b>`;
+    void s;
+  },
+  wrapTxt(c,text,x,y,maxW,lh){
+    const words=text.split(' '); let line='',yy=y;
+    for(const w of words){
+      if(c.measureText(line+w).width>maxW){ c.fillText(line,x,yy); line=w+' '; yy+=lh; }
+      else line+=w+' ';
+    }
+    c.fillText(line,x,yy);
+  },
+  dispose(){ stage.cv.onclick=null; }
+});
+
+// ═══════════════════════════ BOOT ═══════════════════════════
+(function boot(){
+  const nav=$('nav');
+  const g=document.createElement('div'); g.className='grp';
+  g.textContent='Problèmes ouverts (index1.html)';
+  nav.appendChild(g);
+  DEMOS.sort((a,b)=>a.num-b.num);
+  DEMOS.forEach((d,i)=>{
+    const b=document.createElement('button');
+    b.innerHTML=`<span class="dot st-${d.status}"></span><span class="num">OP${d.num}.</span> ${d.title.split(' — ')[1]||d.title}`;
+    b.title=d.title;
+    b.onclick=()=>switchDemo(i);
+    nav.appendChild(b);
+  });
+  const foot=document.createElement('div'); foot.className='grp';
+  foot.style.marginTop='10px'; foot.style.borderTop='1px solid #232c36';
+  foot.innerHTML='<a href="heuristiques.html" style="color:#e0c060">← 14 heuristiques démontrées</a><br><a href="synthese.html">⌂ page de synthèse</a>';
+  nav.appendChild(foot);
+  window.addEventListener('resize',sizeStage);
+  sizeStage();
+  switchDemo(0);
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

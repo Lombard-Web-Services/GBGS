@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Conjecture BGS : trajectoires, spectres, localisation, arbres</title>
+<style>
+  body { font-family: Georgia, serif; max-width: 940px; margin: 40px auto; padding: 0 20px; line-height: 1.78; color: #1a1a1a; }
+  h1 { font-size: 1.7em; border-bottom: 3px solid #222; padding-bottom: 12px; }
+  h2 { font-size: 1.22em; margin-top: 2.8em; color: #1e3a5f; border-left: 4px solid #1e3a5f; padding-left: 12px; }
+  .figure { background: #fafafa; border: 1px solid #ddd; padding: 20px; margin: 28px 0; border-radius: 6px; }
+  .figure-title { font-weight: bold; font-size: 0.9em; color: #444; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .equation { background: #f0f4f8; padding: 14px 18px; margin: 16px 0; border-left: 3px solid #3b6ea5; font-family: "Courier New", monospace; font-size: 0.92em; overflow-x: auto; }
+  .status { display: inline-block; padding: 2px 9px; border-radius: 3px; font-size: 0.76em; font-weight: bold; margin-left: 6px; }
+  .proved { background: #d4edda; color: #155724; }
+  .heuristic { background: #fff3cd; color: #856404; }
+  .open { background: #f8d7da; color: #721c24; }
+  .caution { background: #fff8e1; border: 1px solid #ffc107; padding: 16px; border-radius: 5px; margin: 22px 0; }
+  .key { background: #e8f4f8; border-left: 4px solid #2c7da0; padding: 16px; margin: 22px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 0.9em; }
+  th, td { border: 1px solid #ccc; padding: 9px 11px; text-align: left; vertical-align: top; }
+  th { background: #1e3a5f; color: white; }
+</style>
+</head>
+<body>
+
+<h1>Conjecture BGS : trajectoires, spectres, localisation, arbres</h1>
+
+<div class="caution">
+<strong>Avertissement.</strong> Ce storytelling est une <em>chaîne d'argumentation heuristique</em>, non une démonstration. La conjecture BGS reste ouverte. Chaque étape est étiquetée : <span class="status proved">démontré</span>, <span class="status heuristic">heuristique</span>, <span class="status open">ouvert</span>.
+</div>
+
+<h2>Figure 1 — Le billard ergodique : trajectoires instables</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 1. Billard de Sinaï et billard en stade. Les orbites périodiques sont isolées et instables.</div>
+
+<p>Un billard ergodique est un domaine plan dont le flot géodésique remplit uniformément la surface d'énergie. Le nombre d'orbites périodiques de période \(T\) croît exponentiellement :</p>
+
+<div class="equation">
+N(T) \sim \frac{e^{h_{\text{top}} T}}{h_{\text{top}} T}
+</div>
+
+<p>Chaque orbite est instable : sa matrice de monodromie \(M_\gamma\) possède un multiplicateur \(|\mu_{1,\gamma}| \sim e^{\lambda_{\max} T}\) avec \(\lambda_{\max} > 0\).</p>
+
+<p><span class="status proved">démontré</span> L'ergodicité des billards de Sinaï et de Bunimovich est un résultat classique de la théorie ergodique.</p>
+</div>
+
+<h2>Figure 2 — La formule de trace de Gutzwiller : le pont semiclassique</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 2. La densité d'états oscille autour de sa moyenne. Les oscillations sont une somme sur les orbites périodiques.</div>
+
+<p>Le spectre du laplacien \(-\Delta\) sur le domaine \(\Omega\) est l'objet quantique. La formule de trace de Gutzwiller exprime la partie oscillante de la densité d'états :</p>
+
+<div class="equation">
+d(E) = \bar{d}(E) + \frac{1}{\pi\hbar} \operatorname{Re} \sum_{\gamma} \frac{T_\gamma}{\sqrt{|\det(M_\gamma - I)|}} \exp\left(\frac{i}{\hbar} S_\gamma(E) - i\frac{\pi}{2}\mu_\gamma\right)
+</div>
+
+<p>où \(\gamma\) parcourt les orbites périodiques primitives, \(S_\gamma\) est l'action classique, \(T_\gamma\) la période, \(M_\gamma\) la matrice de monodromie, \(\mu_\gamma\) l'indice de Maslov.</p>
+
+<p><span class="status heuristic">heuristique</span> La formule est asymptotique en \(\hbar \to 0\). Sa série ne converge pas absolument.</p>
+</div>
+
+<h2>Figure 3 — L'approximation diagonale : phase aléatoire</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 3. Les termes croisés interfèrent destructivement ; seuls les termes diagonaux survivent en moyenne.</div>
+
+<p>La fonction de corrélation à deux points fait intervenir une double somme sur les orbites :</p>
+
+<div class="equation">
+R_2(s) \propto \sum_{\gamma,\gamma'} \sum_{k,l} \frac{T_\gamma T_{\gamma'}}{\sqrt{|\det(M_\gamma^k - I)\det(M_{\gamma'}^l - I)|}} \delta(S_\gamma - S_{\gamma'}) \cos(\cdots)
+</div>
+
+<p>L'argument de Berry : les actions \(S_\gamma\) sont « génériquement » non corrélées. Les termes croisés s'annulent. Il reste :</p>
+
+<div class="equation">
+R_2(s) \approx \frac{1}{2\pi^2\hbar^2} \sum_\gamma \sum_{k=1}^\infty \frac{T_\gamma^2}{|\det(M_\gamma^k - I)|} \delta(S_\gamma - S_\gamma)
+</div>
+
+<p>Le comptage des orbites et l'amplitude donnent :</p>
+
+<div class="equation">
+\text{Amplitude} \times \text{Count} \sim e^{h_{\text{top}}T} \cdot e^{-2\lambda_{\max}T} = e^{(h_{\text{top}} - 2\lambda_{\max})T}
+</div>
+
+<p>Pour un système uniformément hyperbolique, \(h_{\text{top}} = \sum_{\lambda_i > 0} \lambda_i\), donc \(h_{\text{top}} - 2\lambda_{\max} < 0\).</p>
+
+<p><span class="status heuristic">heuristique</span> Les corrélations entre orbites (paires d'auto-rencontres de Sieber-Richter) modifient le résultat.</p>
+</div>
+
+<h2>Figure 4 — Le théorème central limite : la tentation de l'universalité</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 4. Si les contributions des orbites étaient indépendantes, la somme tendrait vers une gaussienne. Mais elles ne le sont pas.</div>
+
+<p>Le théorème central limite exige : des variables indépendantes (ou faiblement corrélées), des moments finis, une variance bien définie.</p>
+
+<p>Les actions \(S_\gamma\) des orbites périodiques <strong>ne sont pas indépendantes</strong>. Elles satisfont des relations de type « sommes de périodes ». Les corrélations entre orbites sont précisément ce qui produit les comportements non-gaussiens (répulsion de niveaux, rigidité spectrale).</p>
+
+<p><span class="status open">ouvert</span> Aucune démonstration n'établit que les corrélations entre orbites produisent exactement la statistique GOE/GUE.</p>
+</div>
+
+<h2>Figure 5 — La statistique de Wigner : ce que l'on observe</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 5. Distribution des espacements \(P(s)\). Poisson : \(P(s)=e^{-s}\). Wigner GOE : \(P(s) = \frac{\pi}{2} s e^{-\pi s^2/4}\).</div>
+
+<p>Pour un billard ergodique (Sinaï, stade), les calculs numériques montrent :</p>
+
+<div class="equation">
+P(s) \approx \frac{\pi}{2} s \exp\left(-\frac{\pi}{4} s^2\right) \quad \text{(GOE)}
+</div>
+
+<p>La répulsion de niveaux se manifeste par \(P(s) \to 0\) quand \(s \to 0\). Pour un billard intégrable, \(P(s) \to e^{-s}\) (Poisson).</p>
+
+<p><span class="status heuristic">heuristique</span> Résultats numériques. Ils soutiennent la conjecture, ils ne la démontrent pas.</p>
+</div>
+
+<h2>Figure 6 — Monte Carlo et Metropolis : outils d'exploration</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 6. Monte Carlo génère des matrices GOE/GUE pour comparer. Metropolis explore l'espace des Hamiltoniens.</div>
+
+<p><strong>Monte Carlo</strong> : générer des matrices GOE/GUE, diagonaliser, calculer \(P(s)\), comparer avec le spectre du billard.</p>
+
+<p><strong>Metropolis-Hastings</strong> : explorer des familles de Hamiltoniens et « récompenser » les directions qui s'écartent de la statistique RMT. Des travaux récents ont construit des Hamiltoniens \(k\)-locaux avec chaos des états propres mais <em>pas</em> de chaos spectral.</p>
+
+<p><span class="status heuristic">heuristique</span> Outils d'exploration numérique, pas machines à preuves.</p>
+</div>
+
+<h2>Figure 7 — L'ergodicité quantique : ce qui est réellement démontré</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 7. L'ergodicité quantique concerne les fonctions propres, pas les valeurs propres.</div>
+
+<p>Le théorème d'ergodicité quantique (Shnirelman 1974, Zelditch, Colin de Verdière 1985) : si le flot hamiltonien classique est ergodique sur \(\Sigma_E\), alors pour toute observable \(a(x,\xi)\) :</p>
+
+<div class="equation">
+\frac{1}{\mathscr{N}_{\hbar}} \sum_{E_j \in [E, E+\hbar^\alpha]} \left| \langle \psi_j | \operatorname{Op}_h(a) \psi_j \rangle - \frac{1}{\operatorname{Vol}(\Sigma_E)} \int_{\Sigma_E} a \, d\mu_E \right|^2 \longrightarrow 0
+</div>
+
+<p><strong>Ce que QE démontre :</strong> les fonctions propres se répartissent uniformément. <strong>Ce que QE ne démontre pas :</strong> la statistique des valeurs propres \(E_j\).</p>
+
+<p><span class="status proved">démontré</span> L'ergodicité quantique est un théorème. Elle ne résout pas la conjecture BGS.</p>
+</div>
+
+<h2>Figure 8 — Séparation spectre continu / spectre discret</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 8. La décomposition spectrale fondamentale : spectre ponctuel (discret) vs spectre absolument continu.</div>
+
+<table>
+<tr><th>Type de spectre</th><th>Fonctions propres</th><th>Statistiques</th><th>Physique</th></tr>
+<tr><td>Ponctuel (discret)</td><td>Localisation exponentielle</td><td>Poisson</td><td>Localisation d'Anderson, isolant</td></tr>
+<tr><td>Absolument continu</td><td>Délocalisation / étendue</td><td>Wigner-Dyson (GOE/GUE)</td><td>Métal, chaos classique</td></tr>
+</table>
+
+<p><span class="status proved">démontré</span> La décomposition spectre ponctuel/continu est un résultat général de la théorie des opérateurs.</p>
+</div>
+
+<h2>Figure 9 — Le modèle d'Anderson sur \(\mathbb{Z}^3\) : la transition de phase</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 9. Modèle d'Anderson sur \(\mathbb{Z}^3\) : diagramme de phase (énergie vs désordre).</div>
+
+<p>Le modèle d'Anderson sur le réseau cubique :</p>
+
+<div class="equation">
+H_\omega = -\Delta + \lambda V_\omega
+</div>
+
+<p>où \(-\Delta\) est l'opérateur de Laplace discret sur \(\mathbb{Z}^3\), \(V_\omega(n)\) est un potentiel aléatoire i.i.d., et \(\lambda\) est l'intensité du désordre.</p>
+
+<p><strong>Comportement selon la dimension :</strong></p>
+<ul>
+<li>\(d=1\) : tout le spectre est localisé pour toute intensité \(\lambda > 0\).</li>
+<li>\(d=2\) : tout le spectre est localisé pour toute intensité.</li>
+<li>\(d=3\) : <strong>transition d'Anderson</strong>. Désordre fort → localisation (Poisson). Désordre faible → région d'états étendus au centre du spectre (WD), séparée des régions localisées par des bords de mobilité.</li>
+</ul>
+
+<p>La théorie d'échelle à un paramètre (Abrahams, Anderson, Licciardello, Ramakrishnan, 1979) décrit cette transition comme une transition de phase de second ordre, avec un paramètre de conductance adimensionné \(g\).</p>
+
+<p><span class="status open">ouvert</span> Sur \(\mathbb{Z}^3\), la localisation près du bord du spectre est démontrée. L'existence d'un spectre absolument continu pour un désordre faible reste un problème ouvert.</p>
+</div>
+
+<h2>Figure 10 — Le modèle d'Anderson sur l'arbre de Bethe (treillis de Cayley)</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 10. Arbre régulier de degré \(K+1\). Chaque site a \(K+1\) voisins, pas de boucles, croissance exponentielle du volume.</div>
+
+<p>L'arbre de Bethe (ou treillis de Cayley) \(\mathbb{B}\) est un graphe infini connexe sans boucles, de degré fixe \(K+1\) en chaque site. La distance \(d(x,y)\) est la longueur du chemin unique connectant \(x\) et \(y\).</p>
+
+<p>Le modèle d'Anderson sur l'arbre est le Hamiltonien aléatoire <sup><a href='notes-citations.html#s-8'>8</a></sup><sup><a href='notes-citations.html#s-14'>14</a></sup> :</p>
+
+<div class="equation">
+H = \Delta + k \, q
+</div>
+
+<p>sur l'espace de Hilbert \(\ell^2(\mathbb{B}) = \{\varphi : \mathbb{B} \to \mathbb{C} \,;\, \sum_{x\in\mathbb{B}} |\varphi(x)|^2 < \infty\}\). Le laplacien centré \(\Delta\) est défini par :</p>
+
+<div class="equation">
+(\Delta \varphi)(x) = \sum_{y:\, d(x,y)=1} \varphi(y)
+</div>
+
+<p>Son spectre est :</p>
+
+<div class="equation">
+\sigma(\Delta) = [-2\sqrt{K}, \, 2\sqrt{K}]
+</div>
+
+<p>Le potentiel \(q(x)\) est une famille de variables aléatoires réelles i.i.d. de loi commune \(\nu\). Le couplage \(k\) mesure le désordre.</p>
+
+<p><strong>Différence fondamentale avec \(\mathbb{Z}^d\) :</strong> le volume d'une boule de rayon \(R\) dans l'arbre croît exponentiellement, \(\operatorname{Vol}(B_R) \sim (K+1)^R\), au lieu de polynomialement. Cette croissance rapide du volume rend la localisation instable à la formation d'états étendus par résonances rares entre quasi-modes locaux <sup><a href='notes-citations.html#s-2'>2</a></sup>.</p>
+
+<p><span class="status proved">démontré</span> La structure d'arbre permet une équation auto-cohérente exacte pour la loi de la fonction de Green, ce qui rend le modèle plus analysable que son analogue sur \(\mathbb{Z}^d\) <sup><a href='notes-citations.html#s-10'>10</a></sup>.</p>
+</div>
+
+<h2>Figure 11 — Le théorème de Klein : spectre absolument continu à faible désordre</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 11. Pour un désordre suffisamment faible, le spectre de l'opérateur d'Anderson sur l'arbre de Bethe est purement absolument continu dans une région intérieure.</div>
+
+<p>Le résultat fondateur d'Abel Klein (1998) <sup><a href='notes-citations.html#s-14'>14</a></sup> : pour tout intervalle fermé \(I\) contenu dans l'intérieur du spectre du laplacien sur l'arbre de Bethe, il existe \(\lambda_0 > 0\) tel que pour \(|\lambda| < \lambda_0\), avec probabilité un :</p>
+
+<div class="equation">
+\sigma_{\text{ac}}(H_\lambda) \cap I = I, \qquad \sigma_{\text{pp}}(H_\lambda) \cap I = \emptyset, \qquad \sigma_{\text{sc}}(H_\lambda) \cap I = \emptyset
+</div>
+
+<p>Autrement dit : le spectre est purement absolument continu dans \(I\), il n'y a ni valeurs propres ponctuelles ni spectre singulier continu.</p>
+
+<p><strong>Preuves ultérieures :</strong> Froese-Hasler-Spitzer (2006) ont donné une preuve géométrique de ce théorème <sup><a href='notes-citations.html#s-7'>7</a></sup><sup><a href='notes-citations.html#s-15'>15</a></sup>. Drogin-Smart (2024) ont étendu la délocalisation à toutes les parties du spectre manquantes, pour un désordre de petit quatrième moment <sup><a href='notes-citations.html#s-10'>10</a></sup>.</p>
+
+<p><strong>Théorème (Klein, 1998) :</strong> Pour tout \(E\) avec \(0 < E < 2\sqrt{K}\), et pour un désordre suffisamment faible, on a presque sûrement <sup><a href='notes-citations.html#s-8'>8</a></sup> :</p>
+
+<div class="equation">
+\sigma_{\text{ac}} \cap [-E, E] = [-E, E], \qquad \sigma_{\text{pp}} \cap [-E, E] = \emptyset, \qquad \sigma_{\text{sc}} \cap [-E, E] = \emptyset
+</div>
+
+<p><span class="status proved">démontré</span> Le théorème de Klein est le seul résultat de délocalisation rigoureusement prouvé pour un modèle de Schrödinger aléatoire homogène <sup><a href='notes-citations.html#s-10'>10</a></sup>.</p>
+</div>
+
+<h2>Figure 12 — Le mécanisme de délocalisation par résonances (resonant delocalization)</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 12. Sur les graphes à croissance rapide du volume, la localisation peut être instable à la formation d'états étendus par résonances rares.</div>
+
+<p>L'analyse du modèle d'Anderson sur l'arbre révèle <strong>deux mécanismes distincts</strong> pour les états étendus en présence de désordre <sup><a href='notes-citations.html#s-2'>2</a></sup> :</p>
+
+<p><strong>1. Continuité :</strong> pour les arbres et graphes proches, des arguments de continuité permettent de prouver la persistance du spectre absolument continu à faible désordre, au moins perturbativement près du spectre de l'opérateur libre.</p>
+
+<p><strong>2. Délocalisation par résonances :</strong> sur les graphes à croissance rapide du volume en fonction de la distance, la localisation peut être instable à la formation d'états étendus par résonances rares entre quasi-modes locaux. Un critère de délocalisation basé sur cette observation a une portée <em>complémentaire</em> à celle du critère de localisation par moments fractionnaires <sup><a href='notes-citations.html#s-2'>2</a></sup>.</p>
+
+<p>Pour le modèle d'Anderson sur l'arbre avec potentiel borné, il a été prouvé qu'un <strong>seuil minimal de désordre</strong> doit être atteint pour qu'il existe un bord de mobilité au-delà duquel la localisation s'installe <sup><a href='notes-citations.html#s-2'>2</a></sup>.</p>
+
+<p><strong>Conséquences :</strong> les états peuvent être délocalisés au sens de l'étalement géométrique mais aussi non ergodiques au sens où ils violent une version heuristique du principe d'équidistribution. Les statistiques spectrales peuvent présenter une <strong>phase intermédiaire</strong> qui n'est ni de Poisson ni de matrice aléatoire <sup><a href='notes-citations.html#s-2'>2</a></sup>.</p>
+
+<p><span class="status open">ouvert</span> La nature exacte de cette phase intermédiaire et ses implications pour la conjecture BGS restent à explorer.</p>
+</div>
+
+<h2>Figure 13 — Hamilton-Jacobi : le cadre classique</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 13. L'équation de Hamilton-Jacobi décrit les trajectoires classiques comme des caractéristiques.</div>
+
+<p>L'équation de Hamilton-Jacobi :</p>
+
+<div class="equation">
+H\left(q, \frac{\partial S}{\partial q}\right) + \frac{\partial S}{\partial t} = 0
+</div>
+
+<p>Pour un billard (particule libre dans \(\Omega\), réflexions sur \(\partial\Omega\)), l'équation se réduit à l'équation eikonale \(|\nabla S|^2 = 2mE\). Les trajectoires classiques sont les courbes caractéristiques : les géodésiques du billard. La fonction \(S\) (action) est la quantité qui apparaît dans la formule de trace de Gutzwiller.</p>
+
+<p><span class="status proved">démontré</span> La correspondance Hamilton-Jacobi ↔ géodésiques ↔ orbites périodiques est classique.</p>
+</div>
+
+<h2>Figure 14 — La chaîne complète : ce qui manque</h2>
+
+<div class="figure">
+<div class="figure-title">Figure 14. La chaîne d'argumentation. Chaque flèche est soit démontrée, soit heuristique, soit ouverte.</div>
+
+<table>
+<tr><th>Étape</th><th>Contenu</th><th>Statut</th></tr>
+<tr><td>1</td><td>Billards ergodiques : orbites périodiques exponentielles, instables</td><td><span class="status proved">démontré</span></td></tr>
+<tr><td>2</td><td>Formule de trace de Gutzwiller : spectre ↔ orbites périodiques</td><td><span class="status heuristic">heuristique</span></td></tr>
+<tr><td>3</td><td>Approximation diagonale : termes croisés s'annulent</td><td><span class="status heuristic">heuristique</span></td></tr>
+<tr><td>4</td><td>Théorème central limite : somme → gaussienne</td><td><span class="status open">non applicable</span></td></tr>
+<tr><td>5</td><td>Statistique de Wigner observée numériquement</td><td><span class="status heuristic">numérique</span></td></tr>
+<tr><td>6</td><td>Monte Carlo / Metropolis : tests, contre-exemples</td><td><span class="status heuristic">outils</span></td></tr>
+<tr><td>7</td><td>Ergodicité quantique : fonctions propres uniformes</td><td><span class="status proved">démontré</span></td></tr>
+<tr><td>8</td><td>Séparation spectre continu/discret</td><td><span class="status proved">démontré</span></td></tr>
+<tr><td>9</td><td>Modèle d'Anderson sur \(\mathbb{Z}^3\) : transition localisation-délocalisation</td><td><span class="status open">partiellement ouvert</span></td></tr>
+<tr><td>10</td><td>Modèle d'Anderson sur l'arbre de Bethe : théorème de Klein (spectre AC à faible désordre)</td><td><span class="status proved">démontré</span></td></tr>
+<tr><td>11</td><td>Délocalisation par résonances sur l'arbre : phase intermédiaire possible</td><td><span class="status open">ouvert</span></td></tr>
+<tr><td>12</td><td>Hamilton-Jacobi : géodésiques = orbites périodiques</td><td><span class="status proved">démontré</span></td></tr>
+<tr><td>13</td><td><strong>Chaos classique + absence de localisation ⇒ statistique de Wigner</strong></td><td><span class="status open">OUVERT</span></td></tr>
+</table>
+
+<p>La flèche manquante est celle qui va de l'étape 3 ou 4 à l'étape 13. Aucune démonstration ne ferme cette chaîne.</p>
+</div>
+
+<h2>Conclusion</h2>
+
+<div class="key">
+<p><strong>Ce que la chaîne heuristique établit :</strong> il existe un pont semiclassique (Gutzwiller) entre les orbites périodiques classiques et le spectre quantique. Les billards ergodiques présentent numériquement des statistiques de Wigner. La séparation spectre continu/discret et le modèle d'Anderson sur \(\mathbb{Z}^3\) montrent que la localisation quantique est un mécanisme indépendant qui peut transformer un système en statistiques de Poisson. Le modèle d'Anderson sur l'arbre de Bethe montre que la topologie du réseau (croissance exponentielle du volume) modifie fondamentalement le mécanisme de localisation : le théorème de Klein établit un spectre absolument continu à faible désordre, et la délocalisation par résonances suggère des phases intermédiaires ni Poisson ni Wigner.</p>
+
+<p><strong>Ce que la chaîne ne peut pas établir :</strong> que <em>tout</em> billard ergodique suit nécessairement la statistique de Wigner. Le théorème central limite ne s'applique pas directement (corrélations entre orbites). L'ergodicité quantique ne concerne pas les valeurs propres. La transition d'Anderson sur \(\mathbb{Z}^3\) n'est pas entièrement démontrée. La phase intermédiaire sur l'arbre n'est pas caractérisée. Aucun théorème ne ferme la chaîne.</p>
+
+<p><strong>La conjecture BGS reste ouverte.</strong> Sa formulation originale pourrait nécessiter des conditions supplémentaires (absence de localisation d'Anderson, localité physique, topologie du réseau, dimension suffisante). Le storytelling montre <em>pourquoi</em> les physiciens croient qu'elle est vraie, et <em>comment</em> les outils numériques et semiclassiques convergent vers elle. Il ne peut pas la démontrer.</p>
+</div>
+
+</body>
+</html>
