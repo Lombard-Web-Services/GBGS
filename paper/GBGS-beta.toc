@@ -1,0 +1,157 @@
+\contentsline {section}{\numberline {1}Introduction}{5}{section.1}%
+\contentsline {subsection}{\numberline {1.1}The conjecture and its shape}{5}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}What this paper does}{5}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Status, stated plainly}{6}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Outline}{6}{subsection.1.4}%
+\contentsline {section}{\numberline {2}Setting and the statement of \mbox {GBGS-}\ensuremath {\beta }{}}{6}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Systems, windows, unfolded levels}{6}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Observables}{7}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}The Wigner classes}{7}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}The four hypotheses of the statement}{8}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}The two proof programmes}{8}{subsection.2.5}%
+\contentsline {section}{\numberline {3}The probabilistic framework}{9}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Configurations and convergence}{9}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}The observables as functionals}{9}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}What ``convergence with a rate'' would mean}{10}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Why the Heisenberg window is the right scale}{10}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Precursors and variants of the statement}{11}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Where the conjecture comes from}{11}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}The integrable side and the Rosenzweig--Porter interpolation}{11}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Equivalent formulations, and which one is stronger}{11}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}The genericity hypothesis and arithmetic graphs}{12}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}What this paper does not claim}{12}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Why the classical perturbative methods cannot reach the statement}{12}{section.5}%
+\contentsline {subsection}{\numberline {5.1}There is no spectral gap}{12}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}There is no small parameter}{12}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}The semiclassical series diverges}{13}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Consequence: a statistical statement, non-perturbative tools}{13}{subsection.5.4}%
+\contentsline {section}{\numberline {6}The ten locks, reduced one by one}{13}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Lock 1 --- BGS for ergodic billards}{13}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Lock 2 --- BGS for general hyperbolic systems}{15}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Lock 3 --- Absolutely continuous spectrum at weak disorder on $\mathbb {Z}^3$}{15}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Lock 4 --- the intermediate phase of the Bethe tree}{16}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Lock 5 --- the central limit theorem for actions}{17}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}Lock 6 --- inverse problems}{17}{subsection.6.6}%
+\contentsline {subsection}{\numberline {6.7}Lock 7 --- control of waves}{18}{subsection.6.7}%
+\contentsline {subsection}{\numberline {6.8}Lock 8 --- random geometry and Weil--Petersson volumes}{18}{subsection.6.8}%
+\contentsline {subsection}{\numberline {6.9}Lock 9 --- scars}{19}{subsection.6.9}%
+\contentsline {subsection}{\numberline {6.10}Lock 10 --- the missing arrow}{19}{subsection.6.10}%
+\contentsline {subsection}{\numberline {6.11}Summary}{20}{subsection.6.11}%
+\contentsline {section}{\numberline {7}The chain of thirteen steps}{20}{section.7}%
+\contentsline {section}{\numberline {8}Programme (P1): Pluhar--Weidenmuller $\Leftarrow $ meshed graph}{22}{section.8}%
+\contentsline {subsection}{\numberline {8.1}The theorem that is available}{22}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}The approximant}{22}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}The exact statement to be proved}{23}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Proposition 1 and its proof}{23}{subsection.8.4}%
+\contentsline {subsection}{\numberline {8.5}Numerical verification of (H5)}{24}{subsection.8.5}%
+\contentsline {paragraph}{Protocol.}{24}{section*.6}%
+\contentsline {paragraph}{Results.}{24}{table.caption.10}%
+\contentsline {paragraph}{The measured obstacle.}{26}{section*.11}%
+\contentsline {paragraph}{Verdict on (H5).}{26}{section*.12}%
+\contentsline {subsection}{\numberline {8.6}Case study: two billards, one protocol}{26}{subsection.8.6}%
+\contentsline {paragraph}{The integrable case.}{26}{section*.13}%
+\contentsline {paragraph}{The chaotic case.}{26}{section*.14}%
+\contentsline {paragraph}{Symmetry resolution.}{26}{section*.15}%
+\contentsline {paragraph}{What the case study shows.}{26}{section*.17}%
+\contentsline {section}{\numberline {9}Programme (P2): trace formula $+$ Sieber--Richter pairs}{27}{section.9}%
+\contentsline {subsection}{\numberline {9.1}What the diagonal approximation gives}{27}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Two lemmas on actions}{27}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}The exact statement to be proved}{28}{subsection.9.3}%
+\contentsline {subsection}{\numberline {9.4}Lemma 2: the structure of the SR correction}{28}{subsection.9.4}%
+\contentsline {subsection}{\numberline {9.5}The correlation target: exact for $\beta =2$, surmise for $\beta =1$}{29}{subsection.9.5}%
+\contentsline {paragraph}{Protocol.}{29}{section*.18}%
+\contentsline {paragraph}{Result.}{30}{section*.20}%
+\contentsline {subsection}{\numberline {9.6}Numerical verification of (H6)}{30}{subsection.9.6}%
+\contentsline {paragraph}{Cohort.}{30}{section*.21}%
+\contentsline {paragraph}{Test 1 --- exponents.}{30}{section*.22}%
+\contentsline {paragraph}{Test 2 --- uniformity.}{30}{section*.24}%
+\contentsline {paragraph}{Test 3 --- the SR signature.}{31}{section*.25}%
+\contentsline {paragraph}{Verdict on (H6).}{31}{section*.26}%
+\contentsline {section}{\numberline {10}Hypothesis (H2): non-localisation}{31}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Why (H2) is not optional}{31}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}The exact statement to be proved}{32}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}The finite-volume certificate and the order of limits}{32}{subsection.10.3}%
+\contentsline {paragraph}{(a) The validity window $\delta _L\ll \eta $.}{32}{section*.27}%
+\contentsline {paragraph}{(b) The barrier on $I_3$.}{32}{section*.28}%
+\contentsline {subsection}{\numberline {10.4}Numerical verification of (H2)}{33}{subsection.10.4}%
+\contentsline {paragraph}{Protocol.}{33}{section*.30}%
+\contentsline {paragraph}{Results.}{34}{table.caption.33}%
+\contentsline {paragraph}{Verdict on (H2).}{35}{section*.34}%
+\contentsline {section}{\numberline {11}Peer review of the two 2026 preprints on absolutely continuous spectrum}{35}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Preprint A: weak disorder, uniform potentials}{35}{subsection.11.1}%
+\contentsline {paragraph}{Proof mechanism.}{36}{section*.35}%
+\contentsline {paragraph}{What it does not prove.}{36}{section*.36}%
+\contentsline {paragraph}{Our check.}{36}{section*.37}%
+\contentsline {subsection}{\numberline {11.2}Preprint B: large disorder, Bernoulli potentials}{36}{subsection.11.2}%
+\contentsline {paragraph}{What it does not prove.}{36}{section*.38}%
+\contentsline {paragraph}{Our check.}{37}{section*.39}%
+\contentsline {subsection}{\numberline {11.3}Comparative verdict}{37}{subsection.11.3}%
+\contentsline {section}{\numberline {12}The missing arrow, and two auxiliary lemmas}{37}{section.12}%
+\contentsline {subsection}{\numberline {12.1}Two lemmas outside the chain}{37}{subsection.12.1}%
+\contentsline {subsection}{\numberline {12.2}Proposition 2: the assembly}{38}{subsection.12.2}%
+\contentsline {section}{\numberline {13}The numerical suite}{39}{section.13}%
+\contentsline {subsection}{\numberline {13.1}Reference data}{39}{subsection.13.1}%
+\contentsline {subsection}{\numberline {13.2}The four secondary hypotheses}{39}{subsection.13.2}%
+\contentsline {paragraph}{(H7) Inverse problems --- open problem number 3.}{39}{section*.42}%
+\contentsline {paragraph}{(H8) Control bound --- open problem number 4.}{39}{section*.43}%
+\contentsline {paragraph}{(H9) Law of the actions --- open problem number 5.}{40}{section*.44}%
+\contentsline {paragraph}{(H10) Scars --- open problem number 6.}{40}{section*.45}%
+\contentsline {section}{\numberline {14}Alternative routes, and why they were not taken}{40}{section.14}%
+\contentsline {subsection}{\numberline {14.1}Berry--Tabor and the integrable side}{40}{subsection.14.1}%
+\contentsline {subsection}{\numberline {14.2}Supersymmetry and the nonlinear $\sigma $-model}{40}{subsection.14.2}%
+\contentsline {subsection}{\numberline {14.3}Central-limit arguments}{41}{subsection.14.3}%
+\contentsline {subsection}{\numberline {14.4}Random matrix models of the Hamiltonian}{41}{subsection.14.4}%
+\contentsline {subsection}{\numberline {14.5}Quantum ergodicity}{41}{subsection.14.5}%
+\contentsline {subsection}{\numberline {14.6}Purely numerical approaches}{41}{subsection.14.6}%
+\contentsline {subsection}{\numberline {14.7}Loop hierarchies and random band matrices}{41}{subsection.14.7}%
+\contentsline {subsection}{\numberline {14.8}What none of these routes provides}{42}{subsection.14.8}%
+\contentsline {section}{\numberline {15}Status of \mbox {GBGS-}\ensuremath {\beta }{}}{42}{section.15}%
+\contentsline {subsection}{\numberline {15.1}What is proved}{42}{subsection.15.1}%
+\contentsline {subsection}{\numberline {15.2}What is verified numerically, and what that means}{42}{subsection.15.2}%
+\contentsline {subsection}{\numberline {15.3}The verdict}{43}{subsection.15.3}%
+\contentsline {subsection}{\numberline {15.4}What would close it}{43}{subsection.15.4}%
+\contentsline {section}{\numberline {16}Outlook: the research programme}{44}{section.16}%
+\contentsline {paragraph}{Task 1 --- (H5), a statement about discretisation.}{44}{section*.48}%
+\contentsline {paragraph}{Task 2 --- (H6), a statement about encounters.}{44}{section*.49}%
+\contentsline {paragraph}{Task 3 --- (H2), a statement about spectral type.}{44}{section*.50}%
+\contentsline {paragraph}{Sequencing.}{44}{section*.51}%
+\contentsline {paragraph}{What would change in this paper.}{44}{section*.52}%
+\contentsline {section}{\numberline {17}Conclusion}{44}{section.17}%
+\contentsline {section}{\numberline {A}Reference constants of the Wigner classes}{47}{appendix.A}%
+\contentsline {section}{\numberline {B}Estimators and their bias}{47}{appendix.B}%
+\contentsline {paragraph}{Ratio $r$.}{47}{section*.56}%
+\contentsline {paragraph}{Kolmogorov--Smirnov distance.}{48}{section*.57}%
+\contentsline {paragraph}{Pair correlation $R_2$.}{48}{section*.58}%
+\contentsline {section}{\numberline {C}Numerical protocols}{48}{appendix.C}%
+\contentsline {section}{\numberline {D}Detailed numerical tables}{49}{appendix.D}%
+\contentsline {section}{\numberline {E}From the correlation function to the spacing law}{49}{appendix.E}%
+\contentsline {subsection}{\numberline {E.1}The determination lemma}{49}{subsection.E.1}%
+\contentsline {subsection}{\numberline {E.2}Consistency of the two targets}{51}{subsection.E.2}%
+\contentsline {subsection}{\numberline {E.3}What the pair order does not determine}{51}{subsection.E.3}%
+\contentsline {section}{\numberline {F}The diagonal approximation and the encounter count}{51}{appendix.F}%
+\contentsline {subsection}{\numberline {F.1}Setup}{52}{subsection.F.1}%
+\contentsline {subsection}{\numberline {F.2}The diagonal term}{52}{subsection.F.2}%
+\contentsline {subsection}{\numberline {F.3}Encounters and the exchanged segment}{52}{subsection.F.3}%
+\contentsline {subsection}{\numberline {F.4}The count}{52}{subsection.F.4}%
+\contentsline {subsection}{\numberline {F.5}What is assumed}{52}{subsection.F.5}%
+\contentsline {subsection}{\numberline {F.6}The diagonal approximation in one line}{53}{subsection.F.6}%
+\contentsline {section}{\numberline {G}Reproducibility}{53}{appendix.G}%
+\contentsline {paragraph}{Data.}{53}{section*.64}%
+\contentsline {paragraph}{Seeds.}{53}{section*.65}%
+\contentsline {paragraph}{Figures.}{53}{section*.66}%
+\contentsline {paragraph}{Correspondence with the interactive suite.}{53}{section*.67}%
+\contentsline {section}{\numberline {H}Implementation of the finite-volume certificate}{54}{appendix.H}%
+\contentsline {paragraph}{The object.}{54}{section*.68}%
+\contentsline {paragraph}{Validity condition.}{54}{section*.69}%
+\contentsline {paragraph}{Cost.}{54}{section*.70}%
+\contentsline {paragraph}{What the test can and cannot decide.}{54}{section*.71}%
+\contentsline {section}{\numberline {I}Anatomy of the 2026 certificate proof}{54}{appendix.I}%
+\contentsline {paragraph}{Digit by digit.}{54}{section*.72}%
+\contentsline {paragraph}{Site states.}{55}{section*.73}%
+\contentsline {paragraph}{The three controls.}{55}{section*.74}%
+\contentsline {paragraph}{Trial by tile.}{55}{section*.75}%
+\contentsline {paragraph}{The two inductions.}{55}{section*.76}%
+\contentsline {paragraph}{From certificate to spectrum.}{55}{section*.77}%
+\contentsline {paragraph}{Where the dimension enters.}{55}{section*.78}%
+\contentsline {paragraph}{Consequence for this paper.}{56}{section*.79}%
+\contentsline {section}{\numberline {J}Notation}{56}{appendix.J}%
