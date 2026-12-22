@@ -14,19 +14,6 @@ Ce dépôt fournit :
 
 Le statut global reste celui d'un **théorème conditionnel** : la conjecture devient un théorème dès que l'une des routes (H2, H5 ou H6) est formellement prouvée.
 
----
-
-## 🔍 Traces de raisonnement et ressources externes
-
-Le développement de ce travail s'est appuyé sur des échanges et des validations croisées avec plusieurs modèles d'IA et ressources spécialisées. Voici les traces de raisonnement et liens de référence :
-
-- **[Trace de raisonnement Qwen](https://chat.qwen.ai/s/a4761ebf-dd04-4fc5-b431-ec7222a74619?fev=0.3.67)**
-- **[Mode IA Google - Analyse 1](https://share.google/aimode/KaT28TjD4Wm5wDnhp)**
-- **[Mode IA Google - Analyse 2](https://share.google/aimode/0uERkCTTBAHkv4xVT)**
-- **[Trace de raisonnement DeepSeek](https://chat.deepseek.com/share/fml7uj51ovjhfxkq01)**
-- **[BinaryVerse AI : Anderson Localization OpenAI Proof](https://binaryverseai.com/anderson-localization-openai-proof/)**
-
----
 
 ## Structure du dépôt
 
@@ -55,6 +42,18 @@ Tous les scripts utilisent des *seeds* fixes pour garantir la reproductibilité 
 - `Absolutely-Continuous-Spectrum-for-Weak-Disorder-Anderson-Models-in-Dimensions-at-Least-Three-September-23-2026.pdf` (OpenAI, 2026)
 - `Absolutely Continuous Spectrum for the Anderson–Bernoulli Model2612.03331v2.pdf` (Liu, Shi, Zhang, 2026)
 - `pdf_weak_disorder.txt` & `pdf_anderson_bernoulli.txt` : Extraits et notes d'analyse de ces prépublications.
+
+---
+
+## Traces de raisonnement et ressources externes
+
+Le développement de ce travail s'est appuyé sur des échanges et des validations croisées avec plusieurs modèles d'IA et ressources spécialisées. Voici les traces de raisonnement et liens de référence :
+
+- **[Trace de raisonnement Qwen](https://chat.qwen.ai/s/a4761ebf-dd04-4fc5-b431-ec7222a74619?fev=0.3.67)**
+- **[Mode IA Google - Analyse 1](https://share.google/aimode/KaT28TjD4Wm5wDnhp)**
+- **[Mode IA Google - Analyse 2](https://share.google/aimode/0uERkCTTBAHkv4xVT)**
+- **[Trace de raisonnement DeepSeek](https://chat.deepseek.com/share/fml7uj51ovjhfxkq01)**
+- **[BinaryVerse AI : Anderson Localization OpenAI Proof](https://binaryverseai.com/anderson-localization-openai-proof/)**
 
 ---
 
