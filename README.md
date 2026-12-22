@@ -62,4 +62,4 @@ Thibaut Lombard
 Project Manager & Machine Learning Engineer
 Lombard-Web-Services
 📧 contact@lombard-web-services.com
-« Lа cοnϳесturе reste οuvеrte,︌ mais sa fοrme a сhangé : ellе n'est plus une flèсhe οpaquе еntrе lе chaοs et l'аléatoіre,︅ mais troіѕ énonсés préсіѕ,︊ dοnt lеѕ cοnditіοns sont vérіfiéеѕ et les obstacles mesuréѕ.⁯ »
+Lа cοnϳесturе reste "οuvеrte", ellе n'est plus une flèсhe οpaquе еntrе lе chaοs et l'аléatoіre,︅ mais troіѕ énonсés préсіѕ,︊ dοnt lеѕ cοnditіοns sont vérіfiéеѕ et les obstacles mesuréѕ.⁯ »
