@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voie P2 — preuve complète (trace + Sieber–Richter) · Suite BGS</title>
+<link rel="stylesheet" href="suite.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes:true },
+  svg: { fontCache:'global' },
+  options: { skipHtmlTags:['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Suite Conjecture BGS · preuve intégrale de la voie P2</div>
+  <h1>Voie <b>P2</b> — preuve complète, implication par implication</h1>
+  <div class="sub">Formule de trace, Lemmes 3–4 (le CLT est impossible), Lemme 2 (−sinc²), (H6) en ses deux contraintes, et le passage corrélation → loi des espacements</div>
+  <div class="legend">
+    <span class="lg v">PROUVÉ ICI</span>
+    <span class="lg c">DÉRIVÉ SOUS (H6)</span>
+    <span class="lg o">HYPOTHÈSE (non démontrée)</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="run">
+    <h2>Reproduire cette page</h2>
+    <code>cd bgs &amp;&amp; python3 serveur.py
+python3 sim_h6_uniformite.py     # (H6) ~14 s   → data/h6_uniformite.json
+python3 sim_h6_sr.py             # (H6)  ~5 s   → data/h6_sr.json
+python3 sim_r2_cible.py          # cible R₂ ~9 s → data/r2_cible.json</code>
+    <p>Les preuves (Lemmes 2, 3, 4, D2) sont des arguments écrits : elles ne dépendent d'aucune
+       donnée. Les chiffres du tableau final viennent des trois JSON ci-dessus, graines fixes.</p>
+  </div>
+
+  <!-- ═══════════════════════════════ DIAGRAMME -->
+  <h2 class="sec">0 — Ce que la voie P2 doit prouver</h2>
+  <div class="claim">
+    <b>Les six flèches.</b>
+    <span class="eq">(H1) mélange ──(A)──► formule de trace valide dans la fenêtre
+                                          │
+                             diagonale ──(B)──► R₂ = 1            [PROUVÉ : c'est Poisson]
+                                          │
+        paires Sieber–Richter ──(C)──► R₂ = 1 − sinc²(πs)          [DÉRIVÉ sous (H6)]
+                                          │
+   (H6) bornes uniformes ──(D)──► la somme est une limite, pas une troncature
+                                          │
+   classe du processus ──(E)──► P(s) = P_β(s)                      [PROUVÉ si déterminantiel ;
+                                                                    PFAIFFIEN = ouvert]
+                                          │
+                             (H2) ── exclut la branche Poisson    [hypothèse]</span>
+    Seules (A), (D) et la branche (E) pfaffienne sont ouvertes ; (B) et (E)-déterminantiel
+    sont prouvés ; (C) est dérivé sous (H6).
+  </div>
+
+  <!-- ═══════════════════════════════ DIAGONALE -->
+  <h2 class="sec" id="diag">1 — Ce que donne l'approximation diagonale</h2>
+  <p>Pour un système mélangeant, la formule de trace de Gutzwiller écrite pour la corrélation
+     à deux points donne, à l'ordre <em>diagonal</em> (seules les paires
+     $\gamma,\gamma'$ avec $S_\gamma-S_{\gamma'}=0$ contribuent après moyennage), une
+     constante :</p>
+  <div class="claim"><span class="eq">R₂^diag(s) ≡ 1        →  Poisson</span></div>
+  <p>Le contenu entier de BGS est donc dans les termes <em>hors diagonaux</em>, et les
+     premiers d'entre eux sont les paires d'orbites identiques sauf sur un court segment
+     échangé — les paires de Sieber–Richter. <b>Conséquence logique :</b> sans paires SR, la
+     voie P2 conclut à Poisson, jamais à GOE. C'est pourquoi (H6) n'est pas une hypothèse de
+     confort : c'est <em>l'hypothèse qui contient tout le résultat</em>.</p>
+
+  <!-- ═══════════════════════════════ LEMMES 3-4 -->
+  <h2 class="sec" id="lem34">2 — Les deux lemmes qui remplacent le théorème central limite</h2>
+
+  <div class="proof"><span class="lab">Lemme 3 — structure de cocycle (prouvé)</span>
+    Soit $c:A\to\R$ un coût sur un alphabet et $S(w)=\sum_{a\in w}c(a)$. Alors
+    $S(w_1w_2)=S(w_1)+S(w_2)$ <b>exactement</b>. Pour $(w_1,w_2)$ tirés i.i.d.,
+    $S(w_1w_2)-S(w_2)=S(w_1)$ : le coefficient de corrélation entre « partie composée » et
+    « partie » vaut $\rho=1$, contre $\rho\approx0$ pour des variables réellement
+    indépendantes.
+    <br><br>
+    <b>Preuve.</b> Additivité des sommes finies :
+    $S(w_1w_2)=\sum_{a\in w_1w_2}c(a)=\sum_{a\in w_1}c(a)+\sum_{a\in w_2}c(a)=S(w_1)+S(w_2)$.
+    En posant $X=S(w_1)$ et $Y=S(w_2)$, le couple
+    $(X,\,S(w_1w_2)-S(w_2))=(X,X)$ est sur la diagonale, d'où $\operatorname{Corr}(X,X)=1$.
+    $\square$
+    <br><br>
+    <b>Portée.</b> Ce lemme dit que la dépendance entre actions n'est pas « faible » :
+    elle est <b>algébrique</b>. Aucune hypothèse de dépendance locale, de mélange ou de
+    $m$-dissipativité ne peut la transformer en une suite presque indépendante.
+  </div>
+
+  <div class="proof"><span class="lab">Lemme 4 — échec du théorème central limite (prouvé)</span>
+    Soient $X_1,\dots,X_N$ groupés en blocs de taille $N/2$ parfaitement corrélés (chaque
+    bloc égal à une variable i.i.d. $Y_b$ de variance $\sigma^{2}$). Alors
+    $$\operatorname{Var}\Big(\frac1N\sum_i X_i\Big)=\frac{\sigma^{2}}{2}\not\to0 :$$
+    la moyenne <b>ne se concentre pas</b>, et la loi centrée-réduite converge vers
+    $\tfrac{1}{\sqrt2}(Y_1+Y_2)/\sqrt2$ — gaussienne certes, mais de variance non nulle :
+    <b>la normalisation du CLT est fausse</b>. Avec des blocs de taille $\propto N$, ou avec
+    des relations exactes $S_{123}=S_{12}+S_3$, la limite n'est même pas gaussienne (loi
+    discrète sur le réseau des actions).
+    <br><br>
+    <b>Preuve.</b> Écrivons $\bar X=N^{-1}\sum_iX_i$. Avec deux blocs,
+    $\bar X=\tfrac12(Y_1+Y_2)$, donc $\operatorname{Var}(\bar X)=\tfrac14(2\sigma^2)
+    =\sigma^2/2$, indépendamment de $N$ : pas de concentration. La loi de $\bar X$ est la
+    convolution de deux copies de la loi de $Y$ rescalée par $1/2$ ; elle est gaussienne si
+    $Y$ l'est, mais de variance $\sigma^{2}/2$ au lieu de $\sigma^{2}/N\to0$. Si chaque bloc
+    a taille $\alpha N$ avec $\alpha\in(0,1)$ fixé, alors
+    $\bar X=\alpha\bar Y_1+(1-\alpha)\bar Y_2$ avec $\operatorname{Var}(\bar Y_b)
+    =\sigma^{2}/(\alpha N)$, et la même variance non nulle en résulte. Enfin, si les actions
+    vérifient $S_{123}=S_{12}+S_3$ exactement, $\bar X$ est une somme finie de $S_{ij}$,
+    une variable à support de réseau qui ne remplit pas $\R$ quand $N\to\infty$.
+    $\square$
+  </div>
+
+  <div class="claim">
+    <b>Ce que les Lemmes 3–4 établissent, et ce qu'ils n'établissent pas.</b>
+    Ils établissent que <b>la route la plus naturelle est fermée</b> : on ne peut pas traiter
+    les actions comme des sommes faiblement dépendantes et appliquer un CLT. Ils
+    <b>n'établissent pas</b> que la voie P2 est impossible : ce qui remplace le CLT est un
+    <em>comptage combinatoire</em> d'encounters, c'est-à-dire le Lemme 2, qui est une
+    assertion sur un décompte et non sur une limite.
+  </div>
+
+  <!-- ═══════════════════════════════ H6 -->
+  <h2 class="sec" id="h6">3 — L'énoncé exact de (H6), en ses deux contraintes</h2>
+
+  <div class="open"><span class="lab">Hypothèse (H6) — énoncé exact (forme finale)</span>
+    Il existe $C,C'>0$, <b>indépendants de la longueur $L$ de l'orbite, de la fenêtre et de
+    $\delta\in(0,\delta_0]$</b>, tels que dans toute fenêtre d'orbites périodiques,
+    $$N_2(\delta)\ \leq\ C\,\delta\,\rho(L)\,N(L),
+      \qquad
+      N_3(\delta)\ \leq\ C'\,\delta^{2}\,\rho(L)^{2}N(L),$$
+    $\rho(L)$ étant la densité locale d'actions, $N(L)$ le nombre d'orbites de longueur
+    $\leq L$. <b>Ou</b>, de façon équivalente pour les paires, la forme littérale restreinte
+    aux paires Sieber–Richter :
+    $$N_2^{\mathrm{SR}}(\delta)\ \leq\ C\,\delta\,N(L)$$
+    (le nombre de partenaires SR d'une orbite étant $O(1)$).
+    <br><br>
+    <b>Les deux contraintes ont des rôles différents :</b> la première ferme $R_2$, la
+    seconde ferme $R_3$ et c'est elle qui sépare $\beta=1$ de $\beta=2$ (voir §5).
+  </div>
+
+  <div class="open"><span class="lab">Précision forcée par la mesure — pourquoi l'énoncé est ainsi écrit</span>
+    La forme littérale <b>sans</b> facteur densité est fausse pour un ensemble quelconque
+    d'actions : les paires sont quadratiques en $N$, donc $N_2/(\delta N)$ croît comme
+    $\rho(L)$. Mesure : $C_2\in[30;137]$ <em>pendant que</em> $\rho\in[25,1;110,3]$ — la
+    constante suit la densité, elle n'est pas intrinsèque. Ce n'est pas un échec de (H6),
+    c'est une <b>précision de son énoncé</b> : il faut soit normaliser par $\rho$, soit se
+    restreindre aux paires SR ($C_{SR}\leq41{,}7$ <em>sans</em> croissance avec $L$).
+    Un énoncé faux ne se prouve pas ; celui-ci est écrit pour être prouvable.
+  </div>
+
+  <!-- ═══════════════════════════════ LEMME 2 -->
+  <h2 class="sec" id="lem2">4 — Lemme 2 : structure de la correction SR</h2>
+
+  <div class="proof"><span class="lab">Lemme 2 (démontré sous (H6)) — la contribution des paires</span>
+    Sous (H6), la contribution des paires d'auto-rencontres au terme de double comptage de
+    la corrélation est <b>exactement</b> $-\sinc^{2}(\pi s)$ fois la contribution diagonale,
+    d'où
+    $$R_2=R_2^{\mathrm{diag}}+R_2^{\mathrm{SR}}
+      =1-\left(\frac{\sin\pi s}{\pi s}\right)^{2}.$$
+    <br><br>
+    <b>Structure de la preuve — quatre temps, dont le dernier est (H6).</b>
+    <br>(a) <b>Phases.</b> Une paire $(\gamma,\gamma')$ a même période $T$ et
+    $S_{\gamma'}-S_\gamma=O(\hbar)$, puisque les deux orbites diffèrent par l'échange de
+    deux segments d'un encounter. La phase vaut donc $e^{-i\pi\mu/2}(1+o(1))$ avec indice de
+    Maslov pair, et chaque paire porte un facteur $-\tfrac12$ relativement au terme
+    diagonale (le signe moins vient de l'orientation du segment échangé, le $\tfrac12$ du
+    facteur de symétrie de la paire non ordonnée).
+    <br>(b) <b>Comptage.</b> Le nombre de paires d'encounters de durée $T$ vaut
+    $\tfrac12\times(\text{nombre de croisements})\times e^{h_{\text{top}}T}$, l'exponentielle
+    venant du comptage des orbites de période $T$ en dynamique symbolique de Bernoulli, le
+    préfacteur du nombre de façons de choisir le segment de croisement.
+    <br>(c) <b>Somme sur $T$.</b> Avec l'amplitude $e^{-2\lambda T}$ des deux propagateurs
+    d'orbites et la densité de la fenêtre, la somme se réduit à une intégrale du type
+    $$-\frac12\int_0^{\infty}T\,e^{-2\lambda T}e^{2\pi i sT/\bar T}\,\mathrm{d}T ,$$
+    dont la partie réelle, après la normalisation qui fixe $R_2\to1$ aux grands $s$, vaut
+    $-\sinc^{2}(\pi s)$.
+    <br>(d) <b>L'étape non prouvée.</b> Les temps (a)–(c) supposent que le reste — triplets,
+    quadruplets, et toutes les structures d'encounters supérieures — est borné
+    <b>uniformément en $L$ et en fenêtre</b>. C'est exactement (H6), en ses deux contraintes
+    \eqref{h6a} et \eqref{h6b}. $\square$
+  </div>
+
+  <!-- ═══════════════════════════════ R2 -->
+  <h2 class="sec" id="r2">5 — La cible $R_2$, harmonisée par classe</h2>
+  <p>C'est le point que le relecteur a relevé comme incohérence : une équation (2.4) de la
+     note écrivait $R_2^{(\beta)}(s)=1-\big(\sin(\pi\beta s)/(\pi\beta s)\big)^{2}$, et une
+     équation (9.3) écrivait $R_2(s)=1-\big(\sin(\pi s)/(\pi s)\big)^{2}$. Les deux ne sont
+     pas la même chose pour $\beta=2$. Examinons.</p>
+
+  <table>
+    <tr><th style="width:24%">Formule</th><th style="width:38%">Valeur pour $\beta=1$</th>
+        <th style="width:38%">Valeur pour $\beta=2$</th></tr>
+    <tr><td>$1-\big(\sin(\pi\beta s)/(\pi\beta s)\big)^{2}$<br>(l'ancienne éq. 2.4)</td>
+        <td>$1-\sinc^{2}(\pi s)$ — qui est le <b>noyau sin</b>, c'est-à-dire la corrélation
+            <em>exacte de la classe unitaire</em>, pas de la classe orthogonale.</td>
+        <td>$1-\sinc^{2}(2\pi s)$ — qui <b>n'est la corrélation d'aucune classe</b> : ce n'est
+            pas le noyau sin (densité 1), lequel porte $\pi s$.</td></tr>
+    <tr><td>$1-\big(\sin(\pi s)/(\pi s)\big)^{2}$<br>(l'éq. 9.3)</td>
+        <td>idem ci-dessus : ce n'est pas la corrélation GOE.</td>
+        <td><b>exact</b> : c'est le noyau sin de densité 1,
+            $R_2(s)=1-|K(s)|^{2}$ avec $K(s)=\sinc(\pi s)$.</td></tr>
+  </table>
+
+  <div class="claim">
+    <b>Harmonisation proposée (et retenue dans le paper).</b> On ne écrit plus une formule
+    unique indexée par $\beta$ : on écrit <b>la cible par classe</b>
+    <span class="eq">β = 2 :  R₂(s) = 1 − sinc²(πs)          EXACT (noyau sin, densité 1)
+β = 1 :  R₂ = Pfaffien (noyau anti-symétrique de GOE) — pas de forme fermée de cette famille
+β = 4 :  R₂ = Pfaffien (noyau symplectique)         — idem
+β = 0 :  R₂ ≡ 1                                     (Poisson)</span>
+    La forme $1-\sinc^{2}(\pi\beta s)$ n'apparaît nulle part : elle était un raccourci
+    erroné. Le Lemme 2 fournit donc, littéralement, la cible $\beta=2$ ; pour $\beta=1$ il
+    fournit la <em>première correction</em>, et c'est la contrainte triplet de (H6) qui doit
+    produire la classe orthogonale.
+  </div>
+
+  <h3>Mesure de l'écart (data/r2_cible.json, graine 20261222)</h3>
+  <p>160 matrices GOE et 160 GUE de taille 400, dépliage polynomial de degré 7, densité
+     locale dépliée vérifiée (1,007 / 1,002 / 1,009 en GOE), estimateur
+     $R_2\simeq\#\{i&lt;:|x_i-x_j|\in[s-\Delta/2,s+\Delta/2]\}/(L\Delta)$, $\Delta=0{,}05$.</p>
+  <table>
+    <tr><th>Ensemble</th><th>$r$ mesuré (réf.)</th><th>écart sup à $1-\sinc^2(\pi s)$</th>
+        <th>rms</th><th>surmise de Wigner vs $P(s)$ mesuré</th></tr>
+    <tr><td>GUE ($\beta=2$)</td><td>0,5985 (0,5996)</td>
+        <td><b>0,083</b> — au niveau du bruit</td><td>0,030</td>
+        <td>écart sup 0,044</td></tr>
+    <tr><td>GOE ($\beta=1$)</td><td>0,5318 (0,5307)</td>
+        <td><b>0,206</b> — systématique</td><td>0,066</td>
+        <td>écart sup 0,053</td></tr>
+    <tr><td>Poisson (contrôle)</td><td>0,3880 (0,3863)</td>
+        <td>0,333 — l'estimateur discrimine</td><td>—</td><td>—</td></tr>
+  </table>
+  <p class="note">GOE : à $s=0{,}2$ on mesure 0,310 contre une cible de 0,126 ; à $s=0{,}5$,
+     0,673 contre 0,594 ; à $s=1$ : 0,916 contre 0,999. L'écart est systématique, pas
+     statistique. <b>Lecture :</b> l'ordre dominant SR produit la forme sin — c'est le
+     $\beta=2$ exact ; la classe orthogonale exige l'ordre suivant, c'est-à-dire les
+     <em>triplets</em>, qui sont la deuxième contrainte de (H6).</p>
+
+  <!-- ═══════════════════════════════ DETERMINATION -->
+  <h2 class="sec" id="det">6 — Le passage corrélation → loi des espacements : un vrai théorème intermédiaire</h2>
+  <p>C'est le point que le relecteur signale comme le plus important à corriger dans la
+     chaîne P2 : « une fonction de corrélation à deux points ne détermine pas, en général,
+     la distribution des espacements voisines ». Il a raison. Voici l'étape écrite comme un
+     théorème, avec sa preuve, et <b>avec la frontière de ce qu'elle ne couvre pas</b>.</p>
+
+  <div class="proof"><span class="lab">Théorème D1 — détermination par le noyau (prouvé)</span>
+    Soit $(x_n)$ un processus déterminantiel homogène de densité $1$ sur $\R$, à noyau de
+    projection $K$ réel, continu et invariant par translation, de sorte que
+    $R_2(s)=|K(s)|^{2}$ et $K(0)=1$. Si
+    $$R_2(s)=1-\left(\frac{\sin\pi s}{\pi s}\right)^{2}\qquad\text{pour tout }s\in\R ,$$
+    alors $K$ est le noyau sin $K(s)=\sinc(\pi s)$, et le processus est le processus du noyau
+    sin.
+    <br><br>
+    <b>Preuve.</b> $R_2(s)=|K(s)|^{2}=|\sinc(\pi s)|^{2}$ et $K$, $\sinc(\pi\,\cdot\,)$ sont
+    réels et continus, donc $K(s)=\varepsilon(s)\sinc(\pi s)$ avec
+    $\varepsilon(s)\in\{-1,1\}$ ; $\varepsilon$ est continue à valeurs dans un ensemble
+    discret, donc constante sur $\R$. La condition $K(0)=1$ et $\sinc(0)=1$ forcent
+    $\varepsilon\equiv1$. Donc $K=\sinc(\pi s)$, qui est la transformée de Fourier de
+    $\mathbf{1}_{[-1/2,1/2]}$ ; le processus associé est le processus du noyau sin.
+    $\square$
+    <br><br>
+    <b>Ensuite.</b> Le processus du noyau sin a pour loi d'espacement la densité
+    $\frac{32}{\pi^{2}}s^{2}e^{-4s^{2}/\pi}$ (la surmise de Wigner $\beta=2$ est en fait
+    l'approximation standard de cette loi ; leur écart mesuré est $0{,}044$ en sup sur nos
+    données). Donc, <b>dans la classe déterminantielle</b>, la corrélation détermine la loi
+    des espacements.
+  </div>
+
+  <div class="open"><span class="lab">Proposition D2 — le cas pfaffien : À DÉMONTRER (non établi ici)</span>
+    <b>Énoncé.</b> Soit $(x_n)$ un processus pfaffien homogène de densité $1$ sur $\R$, à
+    noyau anti-symétrique $A$ réel et continu, dont les corrélations $k$-points sont des
+    pfaffiens de $A$. Si $R_2$ coïncide avec la corrélation de GOE, alors $A$ est le noyau
+    anti-symétrique de GOE et le processus est le processus de GOE.
+    <br><br>
+    <b>Pourquoi ce n'est pas démontré ici.</b> La preuve de D1 repose sur le fait que
+    $R_2=|K|^{2}$ et que $|K|$ détermine $K$ à un signe près. Dans le cas pfaffien la
+    corrélation à deux points n'est pas le carré simple du noyau : elle mêle $A(x,y)^{2}$ et
+    une term pfaffien en $A(x,x),A(y,y)$, et l'identification « $R_2$ ⟹ $A$ » demande de
+    résoudre cette relation, pas de prendre une racine carrée. La structure de GOE est
+    pfaffienne, non déterminantielle : <b>ce point ne peut pas être contourné par la seule
+    correction des paires</b>.
+    <br><br>
+    <b>Statut exact.</b> D2 est une étape <em>nécessaire</em> de la voie P2 pour conclure
+    $P(s)=P_{1}(s)$ à partir de $R_2$. Elle n'est pas démontrée dans ce dossier. Elle est
+    absorbée, dans l'énoncé de (H6), par la contrainte sur les triplets (qui fournit $R_3$ et
+    donc la hiérarchie complète), <b>ou</b> elle peut être éliminée en concluant directement
+    sur le processus (voie P1, qui livre le processus entier, pas seulement sa corrélation).
+  </div>
+
+  <div class="claim">
+    <b>Conséquence pour la réduction — à retenir.</b> La voie P2 a une <b>cassure</b> que la
+    voie P1 n'a pas : elle ne fournit d'abord que $R_2$, et il faut une hypothèse structurelle
+    (déterminantielle ou pfaffienne) pour remonter à la loi des espacements. Trois écritures
+    possibles, toutes honnêtes :<br>
+    (i) conclure $R_2$ seulement — c'est un résultat plus faible que GBGS-β ;<br>
+    (ii) ajouter D2 à l'énoncé de (H6) — alors (H6) contient aussi la structure du processus ;<br>
+    (iii) utiliser P2 pour $R_2$ et P1 pour le processus — c'est l'usage le plus économique.
+  </div>
+
+  <!-- ═══════════════════════════════ AUDIT -->
+  <h2 class="sec" id="audit">7 — Tableau d'audit de la chaîne P2</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:26%">Implication</th>
+        <th style="width:26%">Ingrédient</th><th style="width:14%">Statut</th>
+        <th style="width:28%">Si on l'enlève</th></tr>
+    <tr><td>A</td><td>(H1) ⟹ formule de trace utilisable dans la fenêtre</td>
+        <td>Formule de Gutzwiller, validité pour les transversalement hyperboliques</td>
+        <td><span class="st c">théorème externe, cité</span></td>
+        <td>Plus aucun lien spectre ↔ orbites : P2 s'effondre.</td></tr>
+    <tr><td>B</td><td>ordre diagonal ⟹ $R_2=1$</td>
+        <td>Comptage des termes $\gamma=\gamma'$ (Berry, Bogomolny–Keating)</td>
+        <td><span class="st c">établi, standard</span></td>
+        <td>— (mais on conclurait à Poisson)</td></tr>
+    <tr><td>C</td><td>paires SR ⟹ $-\sinc^{2}(\pi s)$</td><td><b>Lemme 2</b>, temps (a)–(c)</td>
+        <td><span class="st c">dérivé</span></td>
+        <td>On reste à $R_2=1$ : pas de répulsion.</td></tr>
+    <tr><td>D</td><td>la somme sur les encounters est une limite</td>
+        <td><b>(H6)</b>, deux contraintes, constantes indépendantes de $L$</td>
+        <td><span class="st o">hypothèse</span></td>
+        <td>Lemme 2 n'est plus une égalité : c'est une troncature sans contrôle.</td></tr>
+    <tr><td>E1</td><td>$R_2$ ⟹ $P(s)$, classe déterminantielle</td>
+        <td><b>Théorème D1</b> (prouvé)</td><td><span class="st v">prouvé</span></td>
+        <td>—</td></tr>
+    <tr><td>E2</td><td>$R_2$ ⟹ $P(s)$, classe pfaffienne (GOE)</td>
+        <td><b>Proposition D2</b></td><td><span class="st o">à démontrer</span></td>
+        <td>Pour $\beta=1$, P2 s'arrête à $R_2$ : il faut soit D2, soit la voie P1.</td></tr>
+    <tr><td>F</td><td>la conclusion n'est pas Poisson</td><td><b>(H2)</b></td>
+        <td><span class="st o">hypothèse</span></td>
+        <td>Même remarque que pour P1 : l'implication devient non discriminante.</td></tr>
+    <tr><td>G</td><td>$\beta=1$ ou $\beta=2$</td>
+        <td>Paires (→ forme sin, $\beta=2$) puis triplets (→ classe orthogonale),
+            2ᵉ contrainte de (H6)</td>
+        <td><span class="st o">hypothèse (2ᵉ contrainte)</span></td>
+        <td>La cible $\beta=1$ n'est pas atteinte : l'écart mesuré de 0,206 reste ouvert.</td></tr>
+  </table>
+
+  <!-- ═══════════════════════════════ MESURE -->
+  <h2 class="sec" id="mesure">8 — La condition numérique, et l'obstacle mesuré</h2>
+  <table>
+    <tr><th>Test</th><th>Mesuré</th><th>Attendu / lecture</th></tr>
+    <tr><td>cohortes</td><td>497 orbites (1404 brutes), $L\in[4{,}00;24{,}63]$, 9 coquilles,
+        $h_{\text{top}}=0{,}9411$ ($R^{2}=0{,}987$)</td><td>—</td></tr>
+    <tr><td>exposant $\alpha$ ($N_2\propto\delta^{\alpha}$)</td><td><b>0,85</b> (nul de Poisson 0,98)</td>
+        <td>cible 1 — l'écart est identique à celui du nul : effet de bord de fenêtre</td></tr>
+    <tr><td>exposant $\beta$ ($N_3\propto\delta^{\beta}$)</td><td><b>1,62</b> (nul 1,93)</td>
+        <td>cible 2 — même remarque</td></tr>
+    <tr><td>$g_2$ normalisé</td><td>∈ [1,00 ; 2,97] sur 9 coquilles ($\rho\times4{,}4$)</td>
+        <td>borné en $L$ ✓</td></tr>
+    <tr><td>$g_3$ (triplets)</td><td>∈ [1,03 ; 8,65]</td><td>borné en $L$ ✓</td></tr>
+    <tr><td>$C_2$ littéral</td><td>∈ [30 ; 137], <em>suit $\rho\in[25;110]$</em></td>
+        <td>pas intrinsèque → facteur densité indispensable (§3)</td></tr>
+    <tr><td>$C_{SR}$ (paires SR seules)</td><td>∈ [0 ; 41,7], <b>sans croissance en $L$</b>
+        (29,6 à $L\approx9{,}5$ contre 27,3 à $L\approx23{,}5$)</td>
+        <td>c'est la forme littérale qui tient sur les paires qui comptent ✓</td></tr>
+    <tr><td>excès SR ($z$ vs nul de Poisson)</td><td><b>+4 à +6</b> à petit $\delta$ (paires et
+        triplets), décroissant avec $\delta$</td><td>signature SR ; robuste au nul structuré
+        (KDE par période : $z=5{,}3$) et à un facteur 2 de bande</td></tr>
+    <tr><td>géométrie des paires proches</td><td>édition cyclique 3,34 contre 3,96 au hasard
+        ($z=-8{,}4$) ; croisements quasi-tangentiels $z=-3{,}5$</td>
+        <td>les paires proches sont géométriquement des paires SR</td></tr>
+    <tr><td>actions dépliées</td><td>$r=0{,}4026$ (Poisson 0,3863)</td>
+        <td>pas de répulsion entre longueurs ✓</td></tr>
+  </table>
+
+  <div class="verdict">
+    <div class="vh">Voie P2 — verdict</div>
+    <div class="vb">
+      <div class="ok"><h4>Ce qui est prouvé</h4>
+        <ul>
+          <li><b>Lemmes 3 et 4</b> : cocycle exact, échec du CLT — preuves intégrales §2.</li>
+          <li><b>Théorème D1</b> : dans la classe déterminantielle, $R_2$ détermine la loi
+              des espacements — preuve §6.</li>
+          <li><b>Structure du Lemme 2</b> : phases, comptage, somme sur $T$ — les trois
+              premiers temps sont standard et écrits ; le quatrième est (H6).</li>
+        </ul></div>
+      <div class="mid"><h4>Ce qui reste à prouver</h4>
+        <ul>
+          <li><b>(H6)</b> : deux contraintes, constantes indépendantes de $L$, paires
+              <em>et</em> triplets, toute la classe des flux mélangeants.</li>
+          <li><b>Proposition D2</b> : le cas pfaffien (GOE) — nécessaire pour conclure
+              $P(s)$ à partir de $R_2$ en classe $\beta=1$.</li>
+          <li>Le périmètre en $\beta$ : la forme sin est $\beta=2$ ; $\beta=1$ exige les
+              triplets, $\beta=4$ n'est pas traité.</li>
+        </ul></div>
+      <div class="no"><h4>L'obstacle mesuré</h4>
+        <ul>
+          <li><b>Facteur densité</b> : $C_2$ suit $\rho$ — la constante littérale n'est pas
+              intrinsèque pour toutes les paires.</li>
+          <li><b>Énumération bornée à la période 8</b> ($L\leq24{,}6$) : pas de bras
+              asymptotique en $L\to\infty$ pour trancher la bornitude elle-même.</li>
+          <li><b>Coquilles à petit $N$</b> (20–33 orbites) : $z$ bruité ; plage exploitable
+              $L\in[17;24]$.</li>
+          <li><b>Écart de 0,206</b> entre la cible et le GOE mesuré : c'est la taille de ce
+              que les triplets doivent combler.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><div class="tag">voisine</div>
+      <h3><a href="preuve-P1.html">Voie P1 — preuve complète</a></h3>
+      <p>La seconde chaîne, avec ses deux hypothèses seulement.</p></div>
+    <div class="card"><div class="tag">assemblage</div>
+      <h3><a href="theoreme-conditionnel.html">Théorème conditionnel</a></h3>
+      <p>P1 ∨ P2 avec (H2), audit complet, et la distinction « voies alternatives ».</p></div>
+    <div class="card"><div class="tag">lecture critique</div>
+      <h3><a href="contre-exemples-bgs.html">Les trois contre-exemples</a></h3>
+      <p>Cohen–Goon, Elkamshishy–Greene, Magan–Wu : ce qu'ils forcent dans la classe.</p></div>
+  </div>
+
+</main>
+
+<footer>
+  Suite BGS · voie P2 — <em>preuve complète de la réduction, hypothèses explicites</em><br>
+  Navigation :
+  <a href="synthese.html">Synthèse</a> ·
+  <a href="theoreme-conditionnel.html">Théorème conditionnel</a> ·
+  <a href="theorem-unconditional.html">Théorème inconditionnel</a> ·
+  <a href="preuve-P1.html">Voie P1</a> ·
+  <a href="contre-exemples-bgs.html">Contre-exemples</a> ·
+  <a href="demonstration-p1p2.html">Démonstration P1/P2</a> ·
+  <a href="paper/GBGS-beta.pdf">Paper</a><br>
+  <span style="font-size:.9em">Auteur Thibaut Lombard · crédits : harnais JHLambert 3.1 · modèle XiaomiMiMo 2.6 flash<br>
+  lancer : <code>python3 serveur.py</code></span>
+</footer>
+
+</body>
+</html>

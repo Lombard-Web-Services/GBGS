@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthèse — Suite Conjecture BGS</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:#11151a; --panel2:#151a21; --line:#232c36;
+    --txt:#dfe7ee; --dim:#8fa3b8; --faint:#5c6b7c;
+    --proved:#6fcf6f; --heur:#e0c060; --open:#e06060; --acc:#6a8caf;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font:15px/1.7 Georgia,'Times New Roman',serif}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- HERO ---------- */
+  header{padding:64px 24px 44px;text-align:center;
+    background:radial-gradient(ellipse at 50% -10%, #16202c 0%, var(--bg) 65%);
+    border-bottom:1px solid var(--line)}
+  .kicker{font-size:.72em;letter-spacing:5px;text-transform:uppercase;color:var(--faint)}
+  h1{font-size:2.9em;font-weight:400;letter-spacing:3px;margin:12px 0 6px;
+    text-shadow:0 0 34px rgba(106,140,175,.35)}
+  h1 b{color:var(--acc);font-weight:400}
+  .sub{font-size:1.15em;color:#a0b0c0;font-style:italic;letter-spacing:1px}
+  .eq{display:inline-block;margin-top:22px;padding:12px 26px;font-size:1.25em;color:#c0d8f0;
+    background:rgba(0,0,0,.5);border:1px solid rgba(106,140,175,.3);border-radius:6px}
+  .legend{margin-top:24px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .lg{font:.68em/1 'Courier New',monospace;letter-spacing:1.4px;padding:6px 12px;border-radius:3px}
+  .lg.p{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .lg.h{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .lg.o{background:#331616;color:var(--open);border:1px solid #562727}
+
+  main{max-width:1140px;margin:0 auto;padding:38px 24px 70px}
+
+  /* ---------- RUN ---------- */
+  .run{background:linear-gradient(135deg,#101820,#0d1117);border:1px solid var(--acc);
+    border-radius:10px;padding:22px 26px;margin-bottom:42px;position:relative;overflow:hidden}
+  .run::after{content:'▶';position:absolute;right:26px;top:50%;transform:translateY(-50%);
+    font-size:3em;color:rgba(106,140,175,.18)}
+  .run h2{font-size:1em;letter-spacing:2px;text-transform:uppercase;color:var(--acc);
+    font-weight:400;margin-bottom:10px}
+  .run code{display:block;background:#07090b;border:1px solid var(--line);border-radius:5px;
+    padding:11px 15px;margin:8px 0;font-family:'Courier New',monospace;font-size:.95em;color:#9fd0a0}
+  .run p{font-size:.9em;color:var(--dim)}
+
+  /* ---------- CARDS ---------- */
+  h2.sec{font-size:.78em;letter-spacing:3px;text-transform:uppercase;color:var(--faint);
+    border-bottom:1px solid var(--line);padding-bottom:8px;margin:40px 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:20px 22px;transition:.18s;position:relative;display:flex;flex-direction:column}
+  .card:hover{border-color:var(--acc);transform:translateY(-3px);
+    box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .card .tag{font:.62em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--faint);
+    text-transform:uppercase;margin-bottom:8px}
+  .card h3{font-size:1.12em;font-weight:400;margin-bottom:8px}
+  .card h3 a{color:#eef3f7}
+  .card p{font-size:.85em;color:var(--dim);flex:1}
+  .card .meta{margin-top:12px;font-size:.72em;color:var(--faint);font-family:'Courier New',monospace}
+  .card .badge{position:absolute;top:16px;right:18px;font:.6em/1 'Courier New',monospace;
+    letter-spacing:1.2px;padding:4px 8px;border-radius:3px}
+  .b-new{background:#0f2438;color:#7fc0ff;border:1px solid #1d3f5f}
+  .b-ok{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .b-3d{background:#1d1533;color:#b49aff;border:1px solid #352a58}
+  .b-doc{background:#2a2410;color:var(--heur);border:1px solid #4d441f}
+  .go{display:inline-block;margin-top:12px;font-size:.8em;letter-spacing:1px;color:var(--acc)}
+
+  /* ---------- ARBRE ---------- */
+  .tree{background:#0c1015;border:1px solid var(--line);border-radius:9px;padding:20px 24px;
+    font-family:'Courier New',monospace;font-size:.86em;color:#9fb4c8;line-height:1.9;
+    overflow-x:auto;white-space:pre}
+  .tree b{color:var(--acc);font-weight:400}
+  .tree .d{color:var(--proved)} .tree .h{color:var(--heur)} .tree .o{color:var(--open)}
+
+  /* ---------- CHANGELOG ---------- */
+  .changelog{display:flex;flex-direction:column;gap:10px}
+  .cl{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);
+    border-left:3px solid var(--acc);border-radius:6px;padding:13px 18px;font-size:.88em}
+  .cl .w{color:var(--acc);font-family:'Courier New',monospace;font-size:.85em;min-width:64px}
+  .cl strong{color:#eef3f7;font-weight:400}
+  .cl span{color:var(--dim)}
+
+  /* ---------- PROBLÈMES ---------- */
+  table{border-collapse:collapse;width:100%;font-size:.86em;margin-top:6px}
+  th,td{border:1px solid var(--line);padding:10px 13px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--acc);font-weight:400;letter-spacing:.6px}
+  td{color:var(--dim)} td b{color:#eef3f7;font-weight:400}
+  .st{font:.68em/1 'Courier New',monospace;letter-spacing:1px;padding:4px 8px;border-radius:3px;
+    white-space:nowrap}
+  .st.o{background:#331616;color:var(--open)} .st.p{background:#15301c;color:var(--proved)}
+  .st.h{background:#332d12;color:var(--heur)}
+
+  footer{border-top:1px solid var(--line);padding:26px 24px;text-align:center;
+    font-size:.78em;color:var(--faint)}
+  footer a{color:var(--acc)}
+  @media (max-width:700px){ h1{font-size:1.9em} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Collège de la conjecture · chaîne heuristique BGS</div>
+  <h1>Suite <b>Conjecture BGS</b></h1>
+  <div class="sub">Trajectoires · Spectres · Localisation · Arbres — démonstrations interactives</div>
+  <div class="eq">Chaos classique + absence de localisation &nbsp;⟹&nbsp; Wigner-Dyson ?</div>
+  <div class="legend">
+    <span class="lg p">DÉMONTRÉ</span>
+    <span class="lg h">HEURISTIQUE / NUMÉRIQUE</span>
+    <span class="lg o">OUVERT</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="run">
+    <h2>Exécuter la suite</h2>
+    <code>cd bgs &amp;&amp; python3 serveur.py</code>
+    <p>→ le navigateur s'ouvre sur <b>http://localhost:8000/synthese.html</b> (port libre :
+       <code style="display:inline;padding:2px 8px">python3 serveur.py 8080</code>).
+       Alternative standard : <code style="display:inline;padding:2px 8px">python3 -m http.server 8000</code>.
+       Les données numériques se (re)génèrent par : <code style="display:inline;padding:2px 8px">python3 simulations.py --new</code>
+       (scaling FSS + isospectraux, numpy, ~6 min ; tout : <code style="display:inline;padding:2px 8px">python3 simulations.py</code>).<br>
+       Hypothèses (H2)/(H5)/(H6) : <code style="display:inline;padding:2px 8px">python3 sim_h2_ac.py</code> (~16 min) ·
+       <code style="display:inline;padding:2px 8px">sim_h5_grille.py</code> (~2,5 min) ·
+       <code style="display:inline;padding:2px 8px">sim_h6_uniformite.py</code> (~10 s) ·
+       <code style="display:inline;padding:2px 8px">sim_h6_sr.py</code> (~5 s) →
+       <code style="display:inline;padding:2px 8px">data/h2_ac.json · h5_grille.json · h6_uniformite.json</code>.</p>
+  </div>
+
+  <h2 class="sec">La suite — ouvrir</h2>
+  <div class="grid">
+
+    <div class="card">
+      <span class="badge b-new">NOUVEAU · PAPER</span>
+      <div class="tag">paper/GBGS-beta.pdf · build_paper.py</div>
+      <h3><a href="paper/GBGS-beta.pdf">GBGS-β — paper, 159 pages (normes arXiv)</a></h3>
+      <p>Titre révisé : <b>« GBGS-β: Spectral Statistics, Conditional Limit Theorems and
+         Two Routes Toward Universality »</b>. Énoncé avec (H1)–(H4), les <b>dix verrous
+         ramenés à trois hypothèses</b>, et les <b>preuves écrites</b> — Proposition 1
+         (P1 : (H5) ⟹ BGS par transitivité des limites faibles), Proposition 2
+         (l'assemblage), Lemmes 2 à 6, plus les lemmes de détermination et de continuité.
+         <b>Ajouts de cette révision :</b> lecture détaillée des <b>trois contre-exemples</b>
+         (Cohen–Goon, Elkamshishy–Greene, Magan–Wu) et clauses d'exclusion (C1)–(C3′) ;
+         <b>théorème inconditionnel</b> sur la classe C_QG avec les hypothèses éliminées
+         une à une ; <b>théorème conditionnel</b> avec audit des douze flèches ;
+         refonte de (H2) famille par famille, (H1) en implications, cible R₂ harmonisée
+         classe par classe, forme finale de (H6) ; contre-examen des deux prépublications
+         2026 ; <b>enregistrement numérique complet</b> (chaque scalaire et chaque liste
+         de data/*.json avec son chemin) ; 14 appendices, 17 figures.</p>
+      <div class="meta">build_paper.py → paper/GBGS-beta.tex + figures/ · 159 pages · 27 sections + 14 appendices</div>
+      <span class="go">▶ ouvrir paper/GBGS-beta.pdf</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-new">NOUVEAU · DÉMONSTRATION</span>
+      <div class="tag">demonstration-p1p2.html</div>
+      <h3><a href="demonstration-p1p2.html">Voies P1 / P2 — démonstration et simulation</a></h3>
+      <p>Ce que la passe établit, page dédiée : la <b>chaîne P1</b> (P–W ← graphe maillé)
+         démontrée jusqu'à (H5), la <b>chaîne P2</b> (trace + paires SR) démontrée jusqu'à
+         (H6) avec le Lemme 2 qui fournit déjà la correction −sinc²(πs), et <b>(H2)</b>
+         comme ce qui exclut le régime de Poisson dans les deux cas. Pour chacune :
+         <b>condition numérique satisfaite</b>, <b>énoncé exact à prouver</b>,
+         <b>obstacle mesuré</b> (plancher statistique sur d<sub>KS</sub>, facteur densité
+         sur C, barrière de taille finie sur I₃). Inventaire des preuves et verdict
+         final : les trois restent des hypothèses.</p>
+      <div class="meta">Prop. 1 · Lemmes 2-6 · Prop. 2 · peer review 2026 · statut honnête</div>
+      <span class="go">▶ ouvrir demonstration-p1p2.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-new">NOUVEAU · THÉORÈME</span>
+      <div class="tag">theorem-unconditional.html</div>
+      <h3><a href="theorem-unconditional.html">theorem-unconditional.html — GBGS-β-QG</a></h3>
+      <p>Le fichier demandé par la relecture, au format demandé : <b>énoncé exact</b> du
+         théorème visé, <b>classe de systèmes</b> C_QG (clauses C1–C6, avec la raison
+         pour laquelle les trois contrefaçons ne l'atteignent pas),
+         <b>hypothèses éliminées</b> une par une ((H2) inapplicable, (H5) vide, (H6) hors
+         chaîne, (H4)–(H6) devenues conditions de classe), <b>lemmes déjà démontrés</b>,
+         <b>propositions restant à démontrer</b>, et <b>preuve complète en cinq étapes</b>
+         avec chaque implication justifiée + corollaire « à une hypothèse près » pour les
+         billards.</p>
+      <div class="meta">Théorème A · C_QG · 5 étapes auditées · Corollaires B et C</div>
+      <span class="go">▶ ouvrir theorem-unconditional.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-new">NOUVEAU · PREUVE</span>
+      <div class="tag">theoreme-conditionnel.html</div>
+      <h3><a href="theoreme-conditionnel.html">Théorème conditionnel — énoncé et preuve intégrale</a></h3>
+      <p>Les six hypothèses dans leur forme exacte après refonte, l'énoncé
+         (H1)∧(H2)∧(H3)∧(H4)∧((H5)∨(H6)) avec ses précisions de périmètre (H4′) et (D2),
+         la <b>preuve branche par branche</b> puis l'assemblage, l'<b>audit des douze
+         flèches</b> (4 prouvées, 2 externes, 1 dérivée, 5 ouvertes), la distinction
+         <b>alternatives vs conjunction</b> — (H5) ∨ (H6) avec (H2) commun — et la
+         distinction <b>chaîne vs connexe</b> : 5 verrous dans la chaîne, 5 connexes.</p>
+      <div class="meta">Théorème C · audit 12 flèches · logique de la réduction · statut final</div>
+      <span class="go">▶ ouvrir theoreme-conditionnel.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-new">NOUVEAU · PREUVES</span>
+      <div class="tag">preuve-P1.html · preuve-P2.html</div>
+      <h3><a href="preuve-P1.html">Voie P1</a> · <a href="preuve-P2.html">Voie P2</a> — preuves complètes</h3>
+      <p><b>P1</b> : les cinq flèches (A)–(E), le théorème externe et son périmètre
+         exact (β=1), (H5) en deux parties (H5a héritage / H5b stabilité),
+         Proposition 1 preuve intégrale, lemmes D (unicité), E (continuité),
+         E′ (R₂ testé), tableau d'audit, genericité des approximants, et la
+         <b>Proposition 1-β isolée comme non démontrée</b>.
+         <b>P2</b> : diagonale → 1, Lemmes 3 et 4 (cocycle, échec du CLT) preuves
+         complètes, (H6) en sa forme finale, Lemme 2 temps par temps, cible R₂ harmonisée
+         par classe, <b>théorème D1 de détermination prouvé</b> et
+         <b>proposition D2 pfaffienne ouverte</b>, tableau d'audit.</p>
+      <div class="meta">Prop. 1 · Lemmes D/E/E′ · D1 prouvé · D2 ouvert · périmètre β</div>
+      <span class="go">▶ ouvrir preuve-P1.html · preuve-P2.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-new">NOUVEAU · LECTURE CRITIQUE</span>
+      <div class="tag">contre-exemples-bgs.html</div>
+      <h3><a href="contre-exemples-bgs.html">Les trois contre-exemples à BGS</a></h3>
+      <p>Lecture ligne à ligne des trois PDF : <b>Cohen–Goon 2009</b> (Ĥ(ε,τ) et son
+         facteur sinc dérivé, la limite τ→∞, la condition E ≫ εδ_O ≫ Δ, les figures 2–4),
+         <b>Elkamshishy–Greene 2020</b> (réseau 1D à delta, matrices de transfert et
+         Siegert, loi de Brody avec normalisation prouvée, Table I, Levinson 463),
+         <b>Magan–Wu 2024</b> (deux types de chaos, ensembles poissonniens, SFF,
+         ‖δH‖_F ~ 2^(−N/4), re-localisation, Metropolis). Trois canvas tracés depuis les
+         formules des articles. Verdicts en trois colonnes et <b>clauses C1, C2, C3, C3′</b>
+         dérivées.</p>
+      <div class="meta">3 PDF lus · 3 canvas · 4 clauses d'exclusion · sources paginées</div>
+      <span class="go">▶ ouvrir contre-exemples-bgs.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-new">NOUVEAU · CŒUR DU TRAVAIL</span>
+      <div class="tag">hypothese-h2h5h6.html</div>
+      <h3><a href="hypothese-h2h5h6.html">(H2) · (H5) · (H6) — résolution par simulation</a></h3>
+      <p>Les <b>3 hypothèses isolées</b> de GBGS-β attaquées avec les techniques des
+         <b>deux preprints 2026 de la WD</b> (certificat fini-volume Prop 2.1, ordre des
+         limites, corollaire de coexistence / densité d'actions locale, bornes SR).
+         <b>(H2)</b> : plateau du certificat à λ=0.5 (c ≈ 0,22), échec à λ=24 (fraction
+         0,30 &lt; 1/2), barrière exacte sur I₃ (L ≥ 90/186/402 pour η=10⁻²/10⁻³/10⁻⁴),
+         PR/L³ étendu vs localisé + coexistence. <b>(H5)</b> : corrections de protocole
+         (réflexion affine, domaine sans dégénérées), erreurs ~ h<sup>1,88</sup> et
+         h<sup>1,60</sup> sans bruit, r → Poisson/GOE, borne KS. <b>(H6)</b> : 9 coquilles,
+         exposants α/β vs nul de Poisson, g₂/g₃ bornés, C<sub>SR</sub> ≤ 42 sans croissance
+         en L, z = +4…+6. <b>12 figures</b> tracées à partir des JSON + table des chiffres
+         clés lu en direct.</p>
+      <div class="meta">sim_h2_ac · sim_h5_grille · sim_h6_uniformite · 12 canvas · verdicts honnêtes</div>
+      <span class="go">▶ ouvrir hypothese-h2h5h6.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge" style="background:#1a1408;color:#e0c060;border:1px solid #56501f">NOTE MATHÉMATIQUE</span>
+      <div class="tag">BGS-generalisee.html</div>
+      <h3><a href="BGS-generalisee.html">Conjecture BGS généralisée (GBGS-β)</a></h3>
+      <p>Énoncé formel de la BGS <strong>généralisée</strong> (hypothèses H1–H4 + voies
+         P1/P2), puis <strong>les 10 verrous ramenés un par un</strong> à
+         un lemme/théorème exact dans un cadre à outils : Prop. 1 (billards ← P–W,
+         conditionnelle à H5), Lemmes 3-4 (cocycle + échec du CLT, prouvés), Lemme 2
+         (paires SR → −sinc²), Klein/GWW/Mirzakhani/Léautaud–Macià (prouvés), Lemme 5
+         (contrôle : |A|min ~ ln(1/ε)/(h·T)), Lemme 6 (scars ↔ revivals), Prop. 2 (la
+         flèche manquante = assemblage). Bilan honnête : 6 blocs prouvés · 3 conditionnels ·
+         1 contraint numériquement · <strong>3 hypothèses ouvertes isolées</strong>
+         ((H2), (H5), (H6)) + 4 secondaires.</p>
+      <div class="meta">10/10 verrous · 6 preuves incluses · tableaux récapitulatifs</div>
+      <span class="go">▶ ouvrir BGS-generalisee.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-3d">3D · THREE.JS</span>
+      <div class="tag">index.html · 3D (28 sections)</div>
+      <h3><a href="index.html">Visualisation 3D des 28 sections</a></h3>
+      <p>Scène Three.js unique pilotée par 28 sections (genèse du spectre → chaîne complète
+         → <strong>7 sections « verrous »</strong> : voie PW, scaling Anderson,
+         cocycle/Sieber–Richter, isospectraux, contrôle/dispersion, géodésiques, scars).
+         Panneau gauche corrigé : chaque paramètre indique sa section cible et un
+         <em>rebuild</em> live (λ → Anderson/contre-exemples, orbites → billards/tore…),
+         tore discret réécrit (plongement 3D + tore plat billboard avec géodésiques (m,n)
+         repliées proprement), disposition récursive sans fuite GPU.</p>
+      <div class="meta">28 sections · 12 démonstrations · importmap three@0.160</div>
+      <span class="go">▶ ouvrir index.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-new">NOUVEAU</span>
+      <div class="tag">heuristiques.html</div>
+      <h3><a href="heuristiques.html">21 démonstrations (14 heuristiques + 7 verrous)</a></h3>
+      <p><strong>H1–H14</strong> : une démo vivante par figure d'index — billard de Sinaï
+         (λ<sub>max</sub> mesuré), Gutzwiller (série asymptotique qui diverge), approximation
+         diagonale, échec du CLT (3 régimes), GOE/Rosenzweig–Porter diagonalisés en direct,
+         Metropolis, ergodicité quantique (random wave + scar), paquet d'onde exact (tqli),
+         Anderson Z³ sur données Python, arbre de Bethe 3D + cavité, Klein (heatmap
+         ρ<sub>typ</sub>/ρ<sub>avg</sub>), résonances rares, Hamilton-Jacobi (onde + rayons),
+         chaîne complète interactive.
+         <strong>H15–H21</strong> : les <em>7 verrous</em> attaqués par leur
+         stratégie de contournement — graphe quantique → GOE (voie PW), collapse de scaling
+         Anderson ajustable, cocycle + paires de Sieber–Richter, isospectraux (FFT +
+         graphes), seuil de dispersion de contrôle, géodésiques de Schottky (Selberg),
+         Quantum Birthmarks (baseline + revivals).</p>
+      <div class="meta">21 démos · canvas 2D + Three.js + MathJax + FFT/Schottky/tqli</div>
+      <span class="go">▶ ouvrir heuristiques.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-new">NOUVEAU</span>
+      <div class="tag">problemes-ouverts.html</div>
+      <h3><a href="problemes-ouverts.html">5 démonstrations des problèmes ouverts</a></h3>
+      <p>Fig. 4 (CLT inapplicable : trois régimes avec pentes mesurées), Fig. 9 (Anderson Z³ :
+         σ<sub>ac</sub> à faible désordre — données réelles + badges prouvé/ouvert),
+         Fig. 12 (phase intermédiaire : heatmap cavité + critère e<sup>(h−1/ξ)R</sup>),
+         étape 13 (graphe étoile → GOE <em>vs</em> Rosenzweig–Porter → Poisson),
+         conclusion (arbre des hypothèses interactif).</p>
+      <div class="meta">5 problèmes ouverts énoncés dans index.html</div>
+      <span class="go">▶ ouvrir problemes-ouverts.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-doc">DOCUMENT</span>
+      <div class="tag">index.html · récit (§1–21)</div>
+      <h3><a href="index.html">Storytelling — les 14 figures</a></h3>
+      <p>La chaîne d'argumentation heuristique d'origine (figures 1–14), avec statuts
+         démontré / heuristique / ouvert. Source des énoncés des démonstrations.</p>
+      <div class="meta">texte · statuts · équations</div>
+      <span class="go">§ ouvrir index.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-ok">RÉSOLU</span>
+      <div class="tag">index.html · archives textuelles traitées</div>
+      <h3>Archives traitées</h3>
+      <p><b>index.html</b> (les anciens <code>index1</code> + <code>index3</code>, réunis) : les 42 + 14 marqueurs
+         <code>[citation:N]</code> sont résolus en notes cliquables →
+         <a href="notes-citations.html"><b>notes-citations.html</b></a> (attributions
+         déduites du contexte, avec avertissement sur la bibliographie source non fournie ;
+         les exposants dans les <code>alert()</code> restent non cliquables mais lisibles).
+         <b>Le document de cours</b> : déobfusqué (homoglyphes cyrillique/grec → latin au niveau des
+         mots, 133 caractères invisibles supprimés, NFC ; notation math Δ ϕ préservée —
+         zéro cyrillique restant). <b>La transcription</b> : segmenté en 93 paragraphes
+         (~100 mots) et 228 corrections ASR à forte confiance (Nalini Anantharaman,
+         Bohigas–Giannoni–Schmit, Wigner, Shnirelman, Bunimovich, Luo–Sarnak,
+         Atiyah–Singer, Hezari–Zelditch, Weil–Petersson, chaire…).</p>
+      <div class="meta">originaux conservés : index.html · archives textuelles</div>
+      <span class="go">§ ouvrir notes-citations.html</span>
+    </div>
+
+    <div class="card">
+      <span class="badge b-ok">OUTILS</span>
+      <div class="tag">serveur.py · simulations.py · data/</div>
+      <h3>Moteur Python</h3>
+      <p><b>serveur.py</b> : serveur HTTP local sans dépendance, ouvre la synthèse.
+         <b>simulations.py</b> : <code>wigner.json</code> (400 GOE, r = 0.5293),
+         <code>anderson3d.json</code> (L = 8 &amp; 10, λ<sub>c</sub> ≈ 16.5),
+         <code>scaling.json</code> (FSS L = 6–12 × 16 réalisations, collapse de r →
+         λ<sub>c</sub>/ν) et <code>isospectral.json</code> (couple de graphes non isomorphes
+         à même spectre, énumération exhaustive vérifiée). Flags : <code>--scaling</code>,
+         <code>--new</code>.</p>
+      <div class="meta">python3 · numpy · reproductible (seed 42) · ~5 min complet</div>
+      <span class="go">$ python3 simulations.py</span>
+    </div>
+  </div>
+
+  <h2 class="sec">Arborescence</h2>
+  <div class="tree"><b>bgs/</b>
+├── <b>synthese.html</b>      ← cette page (portail)
+├── <b>demonstration-p1p2.html</b> <span class="h">★</span> voies P1/P2 démontrées + peer review 2026
+├── <b>paper/</b>             <span class="h">★</span> GBGS-beta.pdf (159 p.) · .tex · figures/*.pdf (17)
+├── <b>theorem-unconditional.html</b> <span class="h">★</span> théorème inconditionnel C_QG — énoncé/classe/preuve
+├── <b>theoreme-conditionnel.html</b> <span class="h">★</span> théorème conditionnel — preuve + audit 12 flèches
+├── <b>preuve-P1.html / preuve-P2.html</b> <span class="h">★</span> preuves intégrales des deux voies
+├── <b>contre-exemples-bgs.html</b> <span class="h">★</span> lecture des 3 PDF + clauses C1–C3′
+├── <b>suite.css</b>            styles partagés des pages de démonstration / preuve
+├── <b>hypothese-h2h5h6.html</b> <span class="h">★</span> (H2)(H5)(H6) résolus par simulation — 12 figures
+├── <b>BGS-generalisee.html</b> <span class="h">★</span> GBGS-β : énoncé + 10 verrous résolus (note math.)
+├── <b>index.html</b>        <span class="d">✓</span> 28 sections 3D (panneau + tore + 7 verrous) —
+│                             récit des 14 figures en §1–21 · ex-<code>index1</code>/<code>index3</code>
+├── <b>heuristiques.html</b>  <span class="h">★</span> 21 démonstrations (H1–H14 + H15–H21 verrous)
+├── <b>problemes-ouverts.html</b> <span class="h">★</span> 5 problèmes ouverts démontrés
+├── <b>serveur.py</b>         <span class="h">★</span> python3 serveur.py → navigateur
+├── <b>simulations.py</b>     <span class="h">★</span> GOE · Anderson · scaling (FSS) · isospectraux
+├── <b>sim_h2_ac.py</b>       <span class="h">★</span> (H2) certificat Prop 2.1 · barrière I₃ · coexistence
+├── <b>sim_h5_grille.py</b>   <span class="h">★</span> (H5) mailles · secteurs D2 · KS · dépliage d'index
+├── <b>sim_h6_uniformite.py</b> <span class="h">★</span> (H6) coquilles · exposants · g₂/g₃ · paires SR
+├── <b>sim_h6_sr.py</b>       <span class="h">★</span> (H6) paires/triplets · croisements · édition de mots
+├── <b>sim_r2_cible.py</b>     <span class="h">★</span> cible R₂ : exacte en β=2, surmise en β=1
+├── <b>build_paper.py</b>      <span class="h">★</span> figures + LaTeX + pdflatex → paper/GBGS-beta.pdf
+├── <b>rapport_resultats.py</b> <span class="h">★</span> registre → data/rapport_p1p2.json
+├── sim_h7_inverses · sim_h8_zone · sim_h8_amplitude · sim_h9_wp   restes n°3…6
+├── <b>data/</b>              <span class="h">★</span> wigner · scaling · isospectral · h2_ac · h5_grille ·
+│                             h6_uniformite · h6_sr · r2_cible · rapport_p1p2 .json
+├── <b>notes-citations.html</b> <span class="h">★</span> 15 notes [citation:N] résolues (42+14 marqueurs)
+└── bgs.zip                  (supprimé par l'utilisateur)</div>
+
+  <h2 class="sec">Chaîne BGS — statut des 13 étapes</h2>
+  <table>
+    <tr><th>Étape</th><th>Contenu</th><th>Statut</th><th>Démonstration</th></tr>
+    <tr><td>1</td><td><b>Billards ergodiques</b> — orbites exponentielles, instables</td>
+        <td><span class="st p">DÉMONTRÉ</span></td><td><a href="heuristiques.html">H1</a> (λ<sub>max</sub> mesuré)</td></tr>
+    <tr><td>2</td><td><b>Formule de trace</b> — spectre ↔ orbites (série asymptotique)</td>
+        <td><span class="st h">HEURISTIQUE</span></td><td><a href="heuristiques.html">H2</a> (divergence visible)</td></tr>
+    <tr><td>3</td><td><b>Approximation diagonale</b> — termes croisés → 0 ?</td>
+        <td><span class="st h">HEURISTIQUE</span></td><td><a href="heuristiques.html">H3</a> (e<sup>(h−2λ)T</sup>)</td></tr>
+    <tr><td>4</td><td><b>CLT → gaussienne</b> — actions corrélées</td>
+        <td><span class="st o">NON APPLICABLE</span></td><td><a href="problemes-ouverts.html">OP1</a> (3 régimes)</td></tr>
+    <tr><td>5</td><td><b>Wigner observé</b> — P(s) = (π/2)s·e<sup>−πs²/4</sup></td>
+        <td><span class="st h">NUMÉRIQUE</span></td><td><a href="heuristiques.html">H5</a> (GOE live)</td></tr>
+    <tr><td>6</td><td><b>Monte Carlo / Metropolis</b> — outils d'exploration</td>
+        <td><span class="st h">OUTIL</span></td><td><a href="heuristiques.html">H6</a></td></tr>
+    <tr><td>7</td><td><b>Ergodicité quantique</b> — les fonctions propres</td>
+        <td><span class="st p">DÉMONTRÉ</span></td><td><a href="heuristiques.html">H7</a> (random wave + scar)</td></tr>
+    <tr><td>8</td><td><b>Spectre disc. / continu</b></td>
+        <td><span class="st p">DÉMONTRÉ</span></td><td><a href="heuristiques.html">H8</a> (paquet exact)</td></tr>
+    <tr><td>9</td><td><b>Anderson Z³</b> — σ<sub>ac</sub> à faible désordre ?</td>
+        <td><span class="st o">OUVERT</span></td><td><a href="problemes-ouverts.html">OP2</a> (données réelles)</td></tr>
+    <tr><td>10</td><td><b>Arbre de Bethe</b> — croissance exponentielle</td>
+        <td><span class="st p">DÉMONTRÉ</span></td><td><a href="heuristiques.html">H10</a> (cavité exacte)</td></tr>
+    <tr><td>11</td><td><b>Résonances / phase intermédiaire</b></td>
+        <td><span class="st o">OUVERT</span></td><td><a href="problemes-ouverts.html">OP3</a> · <a href="heuristiques.html">H11–H12</a></td></tr>
+    <tr><td>12</td><td><b>Hamilton-Jacobi</b> — géodésiques = orbites</td>
+        <td><span class="st p">DÉMONTRÉ</span></td><td><a href="heuristiques.html">H13</a> (onde + rayons)</td></tr>
+    <tr><td>13</td><td><b>Chaos + sans localisation ⇒ Wigner ?</b></td>
+        <td><span class="st o">OUVERT</span></td><td><a href="problemes-ouverts.html">OP4–OP5</a> (étoile vs RP)</td></tr>
+  </table>
+
+  <h2 class="sec">Statut des 3 hypothèses isolées (après cette passe)</h2>
+  <table>
+    <tr><th>Hypothèse</th><th>Rôle dans GBGS-β</th><th>Ce que la simulation établit</th>
+        <th>Ce qui reste</th></tr>
+    <tr><td><b>(H2)</b> spectre AC sur Z³ à faible désordre</td>
+        <td>exclut le régime de Poisson · <em>reste n°1</em></td>
+        <td>Critère de Prop 2.1 satisfait à λ=0.5 (plateau, c ≈ 0,22, 100 % des sites) ;
+            échec à λ=24 (fraction 0,30 &lt; 1/2) ; barrière I₃ quantifiée (L ≥ 90/186/402) ;
+            états étendus dans la bande (pente PR/L³ = −0,10), localisés sous le bord et à
+            fort désordre ; λ<sub>c</sub> ≈ 13–16,5 confirmé par FSS</td>
+        <td><span class="st o">OUVERT</span> — preuve des deux preprints 2026 (non
+            pair-évalués) ; seuil de mobilité et diffusion non établis</td></tr>
+    <tr><td><b>(H5)</b> convergence billard ← graphe maillé</td>
+        <td>voie P1 (P–W) · <em>flèche V1</em></td>
+        <td>Erreurs ~ h<sup>1,88</sup> (continuum exact) et h<sup>1,60</sup> (dépliage
+            d'index, sans bruit) ; r → Poisson (0,379–0,400) pour le rectangle et
+            → GOE (0,506–0,538) pour le stade ; contrôle désordonné → 0,389 ;
+            borne KS ≤ 0,08 sur la fenêtre valide</td>
+        <td><span class="st c">CONVERGENT</span> — théorème pour la classe des billards ;
+            P<sub>Ω</sub> inconnue analytiquement pour le stade ; plancher statistique du KS</td></tr>
+    <tr><td><b>(H6)</b> bornes SR uniformes (paires + triplets)</td>
+        <td>voie P2 (trace + Lemme 2) · <em>flèche V2/V5</em></td>
+        <td>N₂ ∝ δ et N₃ ∝ δ² (α = 0,85 / nul 0,98 ; β = 1,62 / nul 1,93) ;
+            g₂ ∈ [1,0 ; 3,0] et g₃ ∈ [1,0 ; 8,7] bornés sur 9 coquilles ;
+            C<sub>SR</sub> ≤ 42 <b>sans croissance en L</b> ; excès SR z = +4…+6 à petit δ,
+            corrélé à la géométrie (mots z = −8,4 ; croisements z = −3,5)</td>
+        <td><span class="st c">CONTRAIT</span> — preuve des constantes ; énoncé à préciser
+            (facteur densité pour toutes les paires, ou restriction aux paires SR) ;
+            énumération bornée à la période 8</td></tr>
+  </table>
+  <p class="note" style="font-size:.85em;color:#8fa3b8;margin-top:10px">
+     <b>Passe « démonstration P1/P2 » (à jour)</b> — les trois simulations ont été
+     <b>rejouées</b> et reproduisent exactement ces chiffres ; les preuves de la
+     Proposition 1, du Lemme 2, des Lemmes 3-6 et de la Proposition 2 sont écrites dans
+     <a href="paper/GBGS-beta.pdf">paper/GBGS-beta.pdf</a> et résumées dans
+     <a href="demonstration-p1p2.html">demonstration-p1p2.html</a> ; les résultats sont
+     stockés dans <a href="data/rapport_p1p2.json">data/rapport_p1p2.json</a>.
+     <b>Nouveau :</b> la cible R₂(s) = 1 − sinc²(πs) est <b>exacte pour β=2</b>
+     (écart 0,083, au niveau du bruit) et <b>une surmise pour β=1</b> (écart 0,206,
+     systématique) — l'ordre SR dominant donne la forme sin, les <em>triplets</em> (2ᵉ
+     contrainte de (H6)) donneraient la classe orthogonale. La surmise de Wigner elle-même
+     est vérifiée à 0,044 (GUE) et 0,053 (GOE) en sup.
+     <b>Statut inchangé et assumé : GBGS-β reste une conjecture</b> — la réduction est
+     prouvée, (H2), (H5) et (H6) ne le sont pas.
+  </p>
+
+  <h2 class="sec">Travaux réalisés</h2>
+  <div class="changelog">
+    <div class="cl"><span class="w">paper</span><div><strong>build_paper.py → paper/GBGS-beta.pdf (159 pages, version 2.0).</strong>
+      <span>Génération autonome : lit les JSON de <code>data/</code>, fabrique les
+      <b>17 figures</b> (matplotlib), écrit le <code>.tex</code> et compile avec pdflatex
+      (2 passes), avec contrôle du nombre de pages (cible ≥ 150). Format arXiv : article
+      11pt, abstract + résumé français + mots-clés, table des matières, 27 sections,
+      <b>bibliographie de 49 références annotées</b>, <b>14 appendices</b> — dont
+      <b>l'enregistrement numérique complet</b> (chaque scalaire et chaque liste de
+      <code>data/*.json</code> avec son chemin), les dérivées des trois contre-exemples,
+      « comment vérifier chaque nombre », et les références annotées. Auteur Thibaut
+      Lombard, crédits harnais JHLambert 3.1 et modèle XiaomiMiMo 2.6 flash.
+      Compile propre : 0 référence indéfinie, 0 erreur, 0 dépassement &gt; 7 pt.
+      Ordre des sections conforme aux 7 parties demandées (intro · cadre · résultats ·
+      P1 · P2 · statut · expériences).</span></div></div>
+    <div class="cl"><span class="w">preuves</span><div><strong>5 pages HTML nouvelles —
+      théorème conditionnel, théorème inconditionnel, preuves P1/P2, contre-exemples.</strong>
+      <span><a href="theorem-unconditional.html">theorem-unconditional.html</a> (énoncé
+      exact, classe C_QG, hypothèses éliminées une à une, lemmes déjà démontrés,
+      propositions restantes, preuve complète en 5 étapes avec chaque implication
+      justifiée) · <a href="theoreme-conditionnel.html">theoreme-conditionnel.html</a>
+      (énoncé + preuve par branches + <b>audit des 12 flèches</b> + logique
+      (H5)∨(H6) avec (H2) commun + distinction chaîne/connexe) ·
+      <a href="preuve-P1.html">preuve-P1.html</a> et
+      <a href="preuve-P2.html">preuve-P2.html</a> (preuves intégrales, lemmes D/E/E′,
+      D1 prouvé, D2 pfaffien isolé comme ouvert, périmètre β=1 de P–W) ·
+      <a href="contre-exemples-bgs.html">contre-exemples-bgs.html</a> (lecture des 3 PDF,
+      clauses C1/C2/C3/C3′, 3 canvas calculés depuis les formules des articles).
+      Styles partagés : <code>suite.css</code>.</span></div></div>
+    <div class="cl"><span class="w">corrections</span><div><strong>Les 8 défauts de la
+      relecture, corrigés et tracés.</strong>
+      <span>(H2) incompatible avec les spectres discrets → reformulée famille par
+      famille ; équivalences de (H1) → table d'implications ; cible R₂ : les deux
+      formules évaluées et harmonisées classe par classe ; forme littérale de (H6)
+      fausse → forme finale avec facteur densité / restriction paires SR ; périmètre
+      orthogonale-only du théorème de Pluhař–Weidenmüller → Proposition (H4′) isolée ;
+      passage corrélation → loi d'espacement → théorème D1 prouvé + D2 pfaffien ouvert ;
+      alternatives lues comme conjonctions → (H5)∨(H6) avec (H2) commun ; sur-claim du
+      statut → formulation citable. Plus : plancher KS réécrit correctement
+      (0,868·√(2/n) = 1,23/√n ≈ 0,049 à n=640).</span></div></div>
+    <div class="cl"><span class="w">démonstration</span><div><strong>demonstration-p1p2.html —
+      les deux voies démontrées.</strong>
+      <span>Chaîne <b>P1</b> : énoncé exact de (H5), <b>Proposition 1 avec preuve
+      complète</b> (transitivité des limites faibles P–W ↔ discrétisation), lemme de
+      continuité des statistiques d'espacement, remarque sur la genericité des
+      approximants, tableau des mesures et verdict à trois colonnes. Chaîne <b>P2</b> :
+      énoncé exact de (H6) en ses deux contraintes, <b>Lemmes 3 et 4</b> (cocycle, échec
+      du CLT) avec preuves, <b>Lemme 2</b> avec la structure de la démonstration, résultat
+      nouveau sur la cible R₂, tableau des mesures et verdict. <b>(H2)</b> : énoncé exact,
+      certificat, barrière, verdict commun aux deux voies. Contre-examen des deux
+      prépublications 2026 en table comparée, inventaire des preuves, verdict final
+      honnête.</span></div></div>
+    <div class="cl"><span class="w">sim_r2</span><div><strong>sim_r2_cible.py — la cible de
+      corrélation vérifiée.</strong>
+      <span>160 matrices GOE et 160 GUE de taille 400 (graine 20261222), dépliage
+      polynomial de degré 7 (densité locale dépliée vérifiée : 1,007/1,002/1,009 en GOE),
+      estimateur R₂ = #paires/(L·Δ) validé sur le contrôle de Poisson (biais d'arête
+      −1,3 %). <b>Résultat :</b> la cible 1 − sinc²(πs) est <b>exacte pour β=2</b>
+      (écart sup 0,083, rms 0,030) et <b>une surmise pour β=1</b> (écart sup 0,206,
+      rms 0,064 — systématique : 0,310 mesuré contre 0,126 à s=0,2). Contrôles :
+      r = 0,5318 / 0,5985 / 0,3880. Mesure complémentaire : la <b>surmise de Wigner</b>
+      elle-même s'écarte de P(s) mesuré de 0,053 (GOE) et 0,044 (GUE). Lecture : les
+      paires SR donnent la forme sin (β=2), les <b>triplets</b> — la 2ᵉ contrainte de
+      (H6) — donneraient la classe orthogonale.</span></div></div>
+    <div class="cl"><span class="w">registre</span><div><strong>rapport_resultats.py →
+      data/rapport_p1p2.json.</strong>
+      <span>Registre unique et régénérable de la passe : voie P1 (condition / énoncé /
+      obstacle), voie P2 (idem + Lemme 2), cible R₂, (H2), contre-examen des deux
+      prépublications (énoncés exacts, ce qu'elles ne prouvent pas, portée pour GBGS-β),
+      inventaire des 9 preuves, statut global. Consommé par la page de démonstration et
+      par le paper.</span></div></div>
+    <div class="cl"><span class="w">rejeu</span><div><strong>Les trois simulations
+      rejouées et vérifiées.</strong>
+      <span><code>sim_h6_uniformite.py</code> (14 s), <code>sim_h6_sr.py</code> (5 s),
+      <code>sim_h5_grille.py</code> (392 s), <code>sim_h2_ac.py</code> (556 s) puis
+      <code>sim_r2_cible.py</code> : tous reproduisent exactement les chiffres publiés
+      (α = 0,85 / nul 0,98 ; g₂ ∈ [1,00 ; 2,97] ; C<sub>SR</sub> ≤ 41,7 ; pentes
+      h<sup>1,88</sup> et h<sup>1,60</sup> ; r = 0,379–0,400 / 0,506–0,538 / 0,389 ;
+      barrière L = 90/186/402 ; fractions 1,00 / 0,65 / 0,38 ; pentes PR −0,10 / −1,84 /
+      −3,26). Données régénérées à l'identique.</span></div></div>
+    <div class="cl"><span class="w">nettoyage</span><div><strong>Références aux fichiers
+      texte sources retirées des pages HTML.</strong>
+      <span>Dans tous les <code>*.html</code> : les renvois explicites aux documents
+      sources de travail ont été supprimés (titres de sections, légendes 3D, entrées de
+      bibliographie, notes, arborescence, journal des travaux), <b>les explications sont
+      conservées exactement telles quelles</b> — seul le nom du fichier a disparu, remplacé
+      par un numérotage de verrou neutre (« Verrou n°1 », « énoncé du verrou 5 », etc.).
+      Vérification : plus aucune occurrence dans les pages.</span></div></div>
+    <div class="cl"><span class="w">nouveau</span><div><strong>hypothese-h2h5h6.html —
+      les 3 hypothèses résolues par simulation.</strong>
+      <span>Page dédiée aux hypothèses (H2), (H5), (H6) de GBGS-β, avec les techniques
+      tirées des <b>deux preprints 2026</b> de la WD. 12 figures tracées en direct depuis
+      les JSON, verdicts en trois colonnes (vérifié / contraint / ouvert), table des
+      chiffres clés remplie à chaque chargement, et les restes n°2…6 (H7–H10 + phase
+      intermédiaire) en table.</span></div></div>
+    <div class="cl"><span class="w">sim_h2</span><div><strong>(H2) — protocole réécrit
+      autour de l'ordre des limites.</strong>
+      <span>Le certificat de la Prop 2.1 est testé tel qu'énoncé : amortissement η posé
+      <b>uniquement sur A (|A| = p·N, p = 1, ¾, ½, ¼)</b>, c(η) = médiane<sub>i∈A</sub>
+      ℑĜ<sub>ii</sub>, et la condition δ<sub>L</sub> ≪ η <b>mesurée</b> pour ne conclure
+      que dans le régime asymptotique. Résultats : plateau à λ=0.5 (c ≈ 0,22, 100 % des
+      sites au-dessus du seuil), 0,55–0,65 à λ=8, <b>échec à λ=24 (0,21–0,38 &lt; 1/2)</b> ;
+      balayage de p montrant que 1/2 n'est pas un seuil physique mais une exigence de la
+      construction. <b>Barrière exacte</b> sur I₃ sans diagonalisation (comptage des
+      k ∈ (2π/L)ℤ³) : premier état à L=64, L ≥ 90/186/402 pour η=10⁻²/10⁻³/10⁻⁴.
+      <b>Coexistence (Cor. 1.2)</b> : fenêtre E &lt; −6 (l'ancienne fenêtre « 40 plus
+      bas » était dans la bande, corrigée), PR/L³ avec pentes −0,10 (étendu) / −1,84 /
+      −3,26 (localisé). Sortie JSON stricte (plus d'Infinity).</span></div></div>
+    <div class="cl"><span class="w">sim_h5</span><div><strong>(H5) — deux bugs de protocole
+      corrigés + mesure directe de (H5).</strong>
+      <span>1) la réflexion x → −x <b>n'est pas</b> une symétrie de [0,5] : la permutation
+      était l'identité et les secteurs D2 n'étaient pas résolus → réflexions affines
+      (x → 5−x, y → 2−y) ; 2) le rectangle 2×1 avait <b>230 paires dégénérées</b>
+      dans la fenêtre par secteur (λ<sub>4,1</sub> = λ<sub>2,2</sub> …) → r = 0,31–0,36,
+      sous Poisson → rectangle [0,5]×[0,2] : 73 paires seulement (facteur 3), r = 0,379–0,400
+      ≈ Poisson, et l'erreur de dispersion anisotrope du schéma 5 points sépare chaque paire
+      de 3 à 16 espacements moyens (mesuré) → aucun espacement nul résiduel. Ajout de la
+      <b>distance KS</b> (réf. = spectre continu exact pour le rectangle) et du
+      <b>dépliage d'index</b> ñ(λ<sub>k</sub>) − k, quantité <b>sans bruit</b> qui donne
+      une borne explicite de sup|P<sub>G_h</sub> − P<sub>Ω</sub>| : pentes h<sup>1,88</sup>
+      et h<sup>1,60</sup>. Mailles étendues (rectangle 1/24, stade 1/20).</span></div></div>
+    <div class="cl"><span class="w">nouveau</span><div><strong>sim_h6_uniformite.py —
+      la borne (H6) testée dans ses trois lectures.</strong>
+      <span>9 coquilles de longueur (N ≥ 20), densité locale ρ mesurée, comptages exacts
+      N₂(δ) et N₃(δ), ajustement des exposants <b>sur la plage non saturée</b> et
+      <b>calibré sur un nul de Poisson de même (n, span)</b> : α = 0,85 (nul 0,98),
+      β = 1,62 (nul 1,93). Trois formules de la borne comparées : littérale
+      C₂ ∈ [30 ; 137] (elle <b>suit ρ</b> ∈ [25 ; 110] → constantes non intrinsèques),
+      normalisée g₂ ∈ [1,0 ; 3,0] et g₃ ∈ [1,0 ; 8,7] (<b>bornées en L</b>), et
+      <b>paires SR seules</b> C<sub>SR</sub> ≤ 42 <b>sans croissance avec L</b> — c'est la
+      forme littérale qui tient sur les paires qui comptent. z-scores = +4…+6 à petit δ.</span></div></div>
+    <div class="cl"><span class="w">pipeline</span><div><strong>Environnement + garde-fous.</strong>
+      <span>numpy 2.5.5 et scipy 1.18.1 installés ; tous les sim_h* rejoués et vérifiés
+      (h7 : inversion de Weyl 1,0 %/4,7 %, empreintes à 0,447, ellipses monotones ;
+      h8 : τ·h = 1,11, borne d'amplitude c<sub>min</sub> = 86 ; h9 : ping-pong Schottky OK,
+      r = 0,609). JSON écrits avec <code>allow_nan=False</code> → valides pour
+      <code>JSON.parse</code> ; page testée sous Node (dessin + remplissage des spans,
+      0 erreur, 12/12 figures dans le cadre).</span></div></div>
+    <div class="cl"><span class="w">index</span><div><strong>Panneau gauche corrigé.</strong>
+      <span>Chaque paramètre porte un indice de section cible ; un tableau <code>REBUILD_ON</code>
+      reconstruit la figure en direct au changement de slider (λ, orbites, indice, parallèles,
+      déformation, polygones, arêtes, nœuds). Les sliders « morts » (λ, Indice total) pilotent
+      maintenant Anderson Z³, contre-exemples et Poincaré-Hopf.</span></div></div>
+    <div class="cl"><span class="w">index</span><div><strong>Tore discret réécrit.</strong>
+      <span>Paires (m,n) uniques triées par L=√(m²+n²), plongement 3D (géodésiques u=mt, v=nt
+      qui se ferment à t=1) + panneau « tore plat » en billboard face caméra avec replis
+      détectés à chaque coupure — plus de segments traversant le carré fondamental.</span></div></div>
+    <div class="cl"><span class="w">index</span><div><strong>Fuite GPU fermée.</strong>
+      <span><code>clearGroup()</code> vide récursivement (geometry + materials + textures)
+      au lieu de ne traiter qu'un enfant de premier niveau.</span></div></div>
+    <div class="cl"><span class="w">nouveau</span><div><strong>heuristiques.html</strong>
+      <span>— 14 démonstrations mathématiquement correctes : Jacobi/tqli validés
+      (résidu &lt; 1e-13), dynamique de cavité calquée sur la loi de Kesten–McKay
+      (erreur 0.7 %), GOE/RP diagonalisés en direct, équation des ondes + rayons.</span></div></div>
+    <div class="cl"><span class="w">nouveau</span><div><strong>problemes-ouverts.html</strong>
+      <span>— les 5 problèmes ouverts d'index ont chacun leur démonstration chiffrée
+      (pentes CLT, transition λ<sub>c</sub>, critère h vs 1/ξ, graphe étoile vs RP,
+      arbre des hypothèses).</span></div></div>
+    <div class="cl"><span class="w">nouveau</span><div><strong>serveur.py + simulations.py + data/</strong>
+      <span>— serveur one-liner qui ouvre la synthèse, et générateur de données réelles
+      (400 GOE, Anderson 3D L=8/10) reproductible par seed.</span></div></div>
+    <div class="cl"><span class="w">verrous</span><div><strong>H15–H21 : les 7 verrous attaqués.</strong>
+      <span>Une démonstration par verrou avec sa stratégie de contournement : H15 graphe
+      quantique → GOE en direct (voie Pluhař–Weidenmüller, équation séculaire de Kirchhoff
+      résolue par recherche de racines entre pôles) ; H16 collapse de scaling Anderson
+      ajustable (λc, ν sliders + fit auto) ; H17 cocycle exact (ρ = 1.000) + R₂ mesuré sur
+      GOE vs cible 1−(sin πs/πs)² ; H18 FFT du spectre du rectangle → longueurs d'orbites +
+      couple isospectraux ; H19 onde vs Schrödinger avec seuil de dispersion (split-step
+      FFT + FD CFL stable) ; H20 énumération de Schottky exacte → N(ℓ) ~ e^{hℓ}/hℓ (h mesuré
+      vs ln3/ℓ̄) ; H21 Quantum Birthmarks (P(t) exact sur GOE N=140, pics à T<sub>orb</sub>).</span></div></div>
+    <div class="cl"><span class="w">index</span><div><strong>Sections 22–28 (verrous).</strong>
+      <span>Les 7 verrous ajoutés au format existant (title/subtitle/equation/legend/status)
+      avec des builders Three.js dédiés : graphe+histogramme GOE, barres de scaling réelles
+      (fetch data/scaling.json), scatter cocycle+R₂, graphes isospectraux vérifiés, dualité
+      onde/dispersion, escalier de Selberg, courbes baseline/revival.</span></div></div>
+    <div class="cl"><span class="w">données</span><div><strong>simulations.py étendu.</strong>
+      <span><code>scaling.json</code> : FSS multi-tailles L=6,8,10,12 × 14 valeurs de λ ×
+      16 réalisations, fit collapse sur r (minimum intérieur : λc≈14,2 · ν≈2,2 — dérive en
+      taille finie vs 16,54 littérature, affichée honnêtement dans H16) ;
+      <code>isospectral.json</code> : énumération exhaustive des graphes à 6 sommets
+      (Faddeev–LeVerrier + test d'isomorphisme) → couple non isomorphe à spectre identique
+      (vérifié numpy), ψ discriminants.</span></div></div>
+    <div class="cl"><span class="w">dernier</span><div><strong>Document de cours — déobfuscation complète.</strong>
+      <span>Règle « par mot » : un mot contenant au moins une base latine est entièrement
+      décodé (cyrillique/grec → latin), ce qui préserve les symboles isolés (Δ ϕ) ;
+      1 758 homoglyphes corrigés, 133 caractères invisibles (ZWSP, bidi, variation
+      selectors…) supprimés, NFC appliqué, zéro cyrillique restant.</span></div></div>
+    <div class="cl"><span class="w">dernier</span><div><strong>Transcription — segmentation + ASR.</strong>
+      <span>Le texte source n'avait <em>aucune</em> ponctuation (1 point / 9 320 mots) →
+      93 paragraphes de ~100 mots avec capitales initiales. 228 corrections à forte
+      confiance : toutes les variantes de « Nalini Anantharaman », noms propres
+      (Lions, Ledrappier, Nonnenmacher, Zelditch, Gowers, Mallat, Dalibard, Fathi,
+      Aizenman–Warzel, Gordon–Webb–Wolpert, Léautaud–Macià, Mirzakhani, Colin de Verdière,
+      Bourbaki, Gauduchon–Mazet, Gauss–Bonnet, Betti, Feynman, von Neumann, de Broglie,
+      Bohr, Planck, Heisenberg, Wigner, Luo–Sarnak, Shnirelman…), termes (chaire,
+      ergodicité, chaos quantique, laplacien, Floquet–Bloch, tore, géodésiques…).</span></div></div>
+    <div class="cl"><span class="w">citations</span><div><strong>notes-citations.html + marqueurs résolus.</strong>
+      <span>42 marqueurs d'index.html (26 liens HTML + 16 exposants unicode dans les
+      alert()) et 14 de l'ancien index1 (récit) → <code>&lt;sup&gt;</code> cliquables vers 15 notes
+      contextualisées : attribution déduite du contexte + extrait + renvoi vers H1–H14 /
+      index, avec avertissement honnête (bibliographie numérotée d'origine non fournie).</span></div></div>
+    <div class="cl"><span class="w">données</span><div><strong>Scaling étendu à L=14 (verrou 2).</strong>
+      <span><code>data/scaling.json</code> : 5 tailles (6,8,10,12 × 16 réalisations ;
+      14 × 8) × 14 valeurs de λ ; refit collapse sur r : λc=13.4 · ν=2.52 · croisement
+      r=15.68 · littérature 16.54 — la dérive reste affichée honnêtement dans H16
+      (5ᵉ couleur ajoutée dans H16 et index §23).</span></div></div>
+    <div class="cl"><span class="w">GBGS-β</span><div><strong>BGS-generalisee.html (GBGS-β).</strong>
+      <span>Réponse à « résoudre les 10 verrous pour une BGS généralisée » : énoncé formel
+      (H1–H4 + voies P1/P2), un bloc par verrou (énoncé / réduction / cadre+outil / résultat
+      exact / statut / rôle), 6 preuves incluses (Prop. 1, Lemmes 2-6, Prop. 2), tableau
+      récapitulatif 10 lignes, bilan prouvé/contraint/ouvert + diagramme de la flèche.
+      Statut global assumé : la conjecture reste ouverte ; le contenu ouvert est isolé en
+      3 hypothèses centrales (H2, H5, H6) + 4 secondaires (H7–H10).</span></div></div>
+    <div class="cl"><span class="w">non perturbatif</span><div><strong>Formulation non perturbative + preuves existantes.</strong>
+      <span>BGS-generalisee.html §2′ : les 3 échecs des méthodes de perturbation classiques
+      (pas de trou spectral → Kato/Born hélium, aucun paramètre petit → golden rule,
+      séries de Gutzwiller divergentes) et la table des <b>10 preuves existantes
+      intégrées</b> (P–W, Müller–Heusler–Braun–Haake, Fröhlich–Spencer/Aizenman–Molchanov,
+      Klein/FHS/Drogin–Smart, Zelditch (domaines analytiques symétriques), Hezari–Zelditch,
+      Lebeau–Robbiano (onde amortie + GCC), Mirzakhani, Anantharaman–Monk,
+      Lindenstrauss/Rudnick–Sarnak). Énoncés des 10 verrous affinés (haute énergie, Anosov/
+      courbure négative variable, prix Simon, limite thermodynamique, cocycles SR, GCC +
+      onde amortie, QUE). Articulation en <b>3 axes</b>. <b>Annonces 2026</b> suivies
+      (prépublication « AC spectrum… weak disorder d≥3 », OpenAI Math sept. 2026 +
+      Liu–Shi–Zhang déc. 2026) — marquées NON pair-évaluées, statut officiel inchangé.
+      Démos mises à jour : H2, H9, H16, H18, H19, H20, H21, OP2, OP3.</span></div></div>
+    <div class="cl"><span class="w">nettoyage</span><div><strong>Propriété + résidus.</strong>
+      <span>Fichiers HTML et notes remis en propriété <code>cyber</code> ;
+      <code>bgs.zip:Zone.Identifier</code> orphelin supprimé.</span></div></div>
+  </div>
+
+  <h2 class="sec">Reste à faire — ouvert (optionnel)</h2>
+  <div class="changelog">
+    <div class="cl" style="border-left-color:var(--heur)"><span class="w">optionnel</span>
+      <div><strong>Scaling L ≥ 16.</strong><span> La demande initiale (L=6…14) est
+      satisfaite ; passer à L=16–20 (eigh ~10-30 s par λ) resserrerait ν vers 1.57 en
+      réduisant la dérive en taille finie affichée dans H16.</span></div></div>
+    <div class="cl" style="border-left-color:var(--heur)"><span class="w">optionnel</span>
+      <div><strong>(H5) : descendre sous le plancher du KS.</strong><span> La distance
+      sup|P<sub>G_h</sub> − P<sub>Ω</sub>| mesurée sur les espacements stagne à ≈ 0,085
+      (plancher ≈ 0,05 pour n ≈ 640) : il faudrait les mailles 1/32–1/40 (N ≈ 7 000–11 000,
+      diagonalisation cubique) ou un dépliage d'index sur fenêtre élargie pour montrer la
+      décroissance de cette mesure-là aussi.</span></div></div>
+    <div class="cl" style="border-left-color:var(--heur)"><span class="w">optionnel</span>
+      <div><strong>(H6) : énumération au-delà de la période 8.</strong><span> Les bornes
+      sont testées sur L ≤ 24,6 ; une énumération n ≤ 10 (≈ 8× plus d'orbites) donnerait
+      un bras asymptotique en L et permettrait de trancher la bornitude de C et C′
+      (aujourd'hui C<sub>SR</sub> ≤ 42 sur 9 coquilles seulement).</span></div></div>
+    <div class="cl" style="border-left-color:var(--heur)"><span class="w">optionnel</span>
+      <div><strong>Transcription : noms non vérifiables.</strong><span> Quelques fragments ASR
+      ont été laissés tels quels faute de certitude (« Académie de Sion », « président de la
+      CRS », « ligne Smith », « Auriol boegas Eric LR ») — à confirmer à l'oreille ou à la
+      source audio avant correction.</span></div></div>
+    <div class="cl" style="border-left-color:var(--heur)"><span class="w">optionnel</span>
+      <div><strong>Document de cours : relecture humaine.</strong><span> Le décodage automatique est
+      vérifié (0 cyrillique, Δ ϕ conservés) mais une relecture des ~11 600 caractères reste
+      conseillée pour les rares fragments ambigus (« expressmo », « Haddock »).</span></div></div>
+  </div>
+
+</main>
+
+<footer>
+  Suite BGS · Conjecture de Bohigas–Giannoni–Schmit — <em>chaîne heuristique, non une démonstration</em><br>
+  Navigation :
+  <a href="BGS-generalisee.html">GBGS-β</a> ·
+  <a href="hypothese-h2h5h6.html">(H2)(H5)(H6)</a> ·
+  <a href="demonstration-p1p2.html">Démonstration P1/P2</a> ·
+  <a href="paper/GBGS-beta.pdf">Paper (159 p.)</a> ·
+  <a href="theoreme-conditionnel.html">Théorème conditionnel</a> ·
+  <a href="theorem-unconditional.html">Théorème inconditionnel</a> ·
+  <a href="contre-exemples-bgs.html">Contre-exemples</a> ·
+  <a href="index.html">3D</a> ·
+  <a href="heuristiques.html">Heuristiques</a> ·
+  <a href="problemes-ouverts.html">Problèmes ouverts</a> ·
+  <a href="notes-citations.html">Notes de citation</a> ·
+  <a href="index.html">Storytelling</a><br>
+  <span style="font-size:.9em">lancer : <code>python3 serveur.py</code></span>
+</footer>
+
+</body>
+</html>

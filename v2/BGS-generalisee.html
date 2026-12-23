@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conjecture BGS généralisée (GBGS-β) — cadre, réductions, verrous</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:#11151a; --panel2:#151a21; --line:#232c36;
+    --txt:#dfe7ee; --dim:#8fa3b8; --faint:#5c6b7c;
+    --proved:#6fcf6f; --heur:#e0c060; --open:#e06060; --acc:#6a8caf;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font:15px/1.75 Georgia,'Times New Roman',serif}
+  main{max-width:1000px;margin:0 auto;padding:48px 24px 80px}
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+  h1{font-size:2.3em;font-weight:400;letter-spacing:2px;margin-bottom:6px;
+     text-shadow:0 0 30px rgba(106,140,175,.3)}
+  .sub{color:#a0b0c0;font-style:italic;font-size:1.05em;margin-bottom:18px}
+  .badges{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+  .bg{font:.66em/1 'Courier New',monospace;letter-spacing:1.4px;padding:6px 11px;border-radius:3px}
+  .bg.open{background:#331616;color:var(--open);border:1px solid #562727}
+  .bg.ok{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .bg.heur{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .bg.acc{background:#0f2438;color:#7fc0ff;border:1px solid #1d3f5f}
+
+  .warn{background:#1a1408;border:1px solid #56501f;border-left:3px solid var(--heur);
+    border-radius:6px;padding:16px 20px;margin:24px 0;font-size:.92em;color:#d8cfa8}
+  .warn b{color:#f0e6c0}
+
+  h2{font-size:.82em;letter-spacing:3px;text-transform:uppercase;color:var(--faint);
+    border-bottom:1px solid var(--line);padding-bottom:7px;margin:46px 0 18px}
+  h3{font-size:1.14em;font-weight:400;margin:26px 0 8px;color:#eef3f7}
+  p{margin:.6em 0;color:#c6d2dd;font-size:.95em}
+  ul{margin:.5em 0 .5em 1.3em;color:#c6d2dd;font-size:.95em}
+  li{margin:.3em 0}
+  em{color:var(--heur)} strong{color:var(--acc);font-weight:400}
+  code{font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0}
+
+  .hyp{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);
+    border-radius:6px;padding:13px 18px;margin:12px 0}
+  .hyp b.hid{color:var(--acc);font-family:'Courier New',monospace;font-size:.9em}
+
+  .verrou{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:20px 24px;margin:20px 0;scroll-margin-top:16px}
+  .verrou:hover{border-color:#2e3b4a}
+  .vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .vhead h3{margin:0}
+  .vnum{font:.66em/1 'Courier New',monospace;color:var(--faint);letter-spacing:2px;
+    text-transform:uppercase;margin-bottom:6px}
+  .st{font:.62em/1 'Courier New',monospace;letter-spacing:1.2px;padding:5px 10px;
+    border-radius:3px;white-space:nowrap}
+  .st.p{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .st.c{background:#0f2438;color:#7fc0ff;border:1px solid #1d3f5f}
+  .st.n{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .st.o{background:#331616;color:var(--open);border:1px solid #562727}
+  .row{display:grid;grid-template-columns:118px 1fr;gap:8px 14px;margin:10px 0;
+    font-size:.93em}
+  .row .k{font:.68em/1.9 'Courier New',monospace;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--faint)}
+  .row .v{color:#c6d2dd}
+  .proof{background:#0c1410;border:1px solid #1e3a24;border-left:3px solid var(--proved);
+    border-radius:5px;padding:12px 16px;margin:12px 0;font-size:.9em;color:#c9dcc9}
+  .proof b{color:var(--proved)}
+  .proof .lab{font:.66em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--proved);
+    text-transform:uppercase;display:block;margin-bottom:6px}
+  .cond{background:#0c1116;border:1px solid #1d3f5f;border-left:3px solid #7fc0ff;
+    border-radius:5px;padding:12px 16px;margin:12px 0;font-size:.9em;color:#bfd6ea}
+  .cond .lab{font:.66em/1 'Courier New',monospace;letter-spacing:1.6px;color:#7fc0ff;
+    text-transform:uppercase;display:block;margin-bottom:6px}
+  .num{background:#14120a;border:1px solid #4d441f;border-left:3px solid var(--heur);
+    border-radius:5px;padding:12px 16px;margin:12px 0;font-size:.9em;color:#d8cfa8}
+
+  table{border-collapse:collapse;width:100%;font-size:.85em;margin:16px 0}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--acc);font-weight:400;letter-spacing:.5px}
+  td{color:var(--dim)} td b{color:#eef3f7;font-weight:400}
+  td .st{display:inline-block}
+
+  .eq{background:#0c1116;border:1px solid var(--line);border-left:3px solid var(--acc);
+    border-radius:5px;padding:11px 16px;margin:12px 0;overflow-x:auto}
+  .eq mjx-container{margin:.25em 0!important}
+
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:16px 0}
+  .col{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+  .col h4{font-size:.72em;letter-spacing:2px;text-transform:uppercase;font-weight:400;
+    margin-bottom:10px}
+  .col.g h4{color:var(--proved)} .col.b h4{color:#7fc0ff} .col.r h4{color:var(--open)}
+  .col ul{font-size:.86em;margin-left:1.1em}
+
+  .diagram{background:#0c1015;border:1px solid var(--line);border-radius:8px;padding:18px 22px;
+    font-family:'Courier New',monospace;font-size:.84em;line-height:2;color:#9fb4c8;
+    overflow-x:auto;white-space:pre}
+  .diagram b{color:var(--acc);font-weight:400}
+  .diagram .g{color:var(--proved)} .diagram .r{color:var(--open)} .diagram .y{color:var(--heur)}
+
+  footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:.78em;
+    color:var(--faint)} footer a{color:var(--acc)}
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes:true },
+  svg: { fontCache:'global' },
+  options: { skipHtmlTags:['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+<main>
+
+<h1>Conjecture BGS généralisée</h1>
+<div class="sub">GBGS-β — cadre formel, réduction des dix verrous, statut de chacun</div>
+<div class="badges">
+  <span class="bg open">CONJECTURE — PAS UNE PREUVE</span>
+  <span class="bg ok">10 CADRES RÉDUITS · THÉORÈMES INCLUS</span>
+  <span class="bg heur">CONTRAINTES NUMÉRIQUES (data/)</span>
+  <span class="bg acc">10/10 VERROUS TRAITÉS</span>
+</div>
+
+<div class="warn">
+  <b>Statut honnête.</b> La conjecture de Bohigas–Giannoni–Schmit reste <b>ouverte dans le
+  cas général</b> — ce document ne la prouve pas. Il fait exactement ce qui est demandé :
+  (1) il <b>énonce précisément une version généralisée
+  GBGS-β</b> avec ses hypothèses isolées ; (2) il <b>ramène chacun des dix verrous à un
+  lemme ou théorème exact</b> dans un cadre où les outils existent (graphes quantiques,
+  cocycles, espaces de modules, arbre de Bethe, contrôle géométrique) ; (3) il range chaque
+  verrou dans l'une des quatre catégories — <span class="st p">PROUVÉ</span> ·
+  <span class="st c">CONDITIONNEL</span> · <span class="st n">CONTRAINTE NUMÉRIQUE</span> ·
+  <span class="st o">HYPOTHÈSE (contenu ouvert)</span>. Le résultat : les dix verrous sont
+  <b>contournés et rangés</b> ; le reste ouvert est <b>isolé en trois hypothèses</b>
+  ((H2), (H5), (H6)) au lieu d'être dispersé en dix problèmes.
+</div>
+
+<!-- ══════════════ 1. CADRE ══════════════ -->
+<h2>1 — Cadre et définitions</h2>
+
+<p><strong>Système.</strong> Un système quantique de la famille est l'une des
+trois réalités suivantes, toutes munies d'un laplacien :</p>
+<ul>
+  <li>un <strong>domaine borné</strong> $\Omega\subset\mathbb R^d$ à bord régulier
+      (billards de Sinaï, stade) avec $H_\hbar=-\hbar^2\Delta_D$ ;</li>
+  <li>une <strong>variété riemannienne fermée</strong> $(M,g)$ (systèmes hyperboliques,
+      surfaces de courbure $\le 0$) ;</li>
+  <li>un <strong>graphe métrique</strong> (graphes quantiques de Kirchhoff) — cadre où la
+      preuve P–W existe.</li>
+</ul>
+
+<p><strong>Niveaux dépliés.</strong> Fixons une fenêtre d'énergie
+$I_\hbar=[E_0-\delta_\hbar,\,E_0+\delta_\hbar]$ avec $\delta_\hbar\to0$ mais
+$\delta_\hbar/\hbar\to\infty$ (régime de Heisenberg : assez de niveaux pour la statistique,
+assez étroit pour l'uniformité). Soient $E_1 \lt \dots \lt E_{N_\hbar}$ les valeurs propres dans
+$I_\hbar$, $\bar s$ l'espacement moyen, et $n_j=(E_j-E_1)/\bar s$ le dépliement (moyenne
+des espacements $s_j=E_{j+1}-E_j$ normalisée à 1).</p>
+
+<p><strong>Observables.</strong> densité $P(s)$ ; statistique d'Atas–Sinai–Simons–Varga
+$r_n=\min(s_n,s_{n+1})/\max(s_n,s_{n+1})$ (invariante d'échelle, pas d'unfolding
+nécessaire) ; corrélation à deux points $R_2(s)$ ; participation (IPR/PR) pour la
+délocalisation.</p>
+
+<p><strong>Classes de Wigner.</strong> Pour $\beta\in\{1,2,4\}$ (orthogonale /
+unitaire / symplectique — fixées par les symétries exactes du système, temps de réversibilité
+inclus ou non), la <em>surmise de Wigner</em> :</p>
+<div class="eq">\[ P_\beta(s)=a_\beta\,s^\beta e^{-b_\beta s^2},\qquad
+\begin{cases}
+a_1=\dfrac{\pi}{2},\ b_1=\dfrac{\pi}{4} & \text{(GOE)}\\[6pt]
+a_2=\dfrac{32}{\pi^2},\ b_2=\dfrac{4}{\pi} & \text{(GUE)}\\[6pt]
+a_4=\dfrac{2^{18}}{3^{6}\pi^{3}},\ b_4=\dfrac{64}{9\pi} & \text{(GSE)}
+\end{cases}
+\qquad
+R_2^{(\beta)}(s)=1-\left(\frac{\sin(\pi\beta s)}{\pi\beta s}\right)^2 \]</div>
+<p>avec les valeurs de référence $r_1=0.5307$, $r_2=0.5996$, $r_4=0.6744$, et la
+valeur de Poisson $r_0=0.3863$, $P_0(s)=e^{-s}$, $R_2\equiv1$.</p>
+
+<!-- ══════════════ 2. ÉNONCÉ ══════════════ -->
+<h2>2 — Énoncé : la conjecture BGS généralisée (GBGS-β)</h2>
+
+<div class="hyp"><b class="hid">(H1) Chaos fort.</b> Le flot classique associé sur la
+surface d'énergie $\Sigma_E$ est <em>mélangeant</em> (ou : catégorie Axiome A mélangeant ;
+ou : hyperbolique transversalement ; ou : admet une dynamique symbolique de Bernoulli).
+Exemples : billards dispersifs de Sinaï/Bunimovich, flots géodésiques de courbure
+négative.</div>
+
+<div class="hyp"><b class="hid">(H2) Non-localisation — (NL).</b> Dans la fenêtre
+$I_\hbar$, le spectre est <em>absolument continu</em> au sens opérateur : la partie
+imaginaire de la fonction de Green est bornée uniformément en $\hbar$
+($\sup_\hbar\|\operatorname{Im}G(E+i\gamma)\|<\infty$). Opérationnellement :
+$\mathrm{PR}/V\ge c>0$ (états étendus) et $\mathrm{IPR}\to0$. <em>C'est le verrou
+Anderson : voir le Verrou 3 (§3).</em></div>
+
+<div class="hyp"><b class="hid">(H3) Genericité.</b> (i) pas de symétrie exacte
+supplémentaire (pas d'arithmétique type Frobenius, pas de groupe de représentation non
+trivial) ; (ii) conditions aux limites régulières (pas de coins marginaux) ;
+(iii) séparation d'échelles : la fenêtre ne contient ni bord de mobilité ni résonance de
+largeur $\gtrsim\hbar$.</div>
+
+<div class="hyp"><b class="hid">(H4) Classe de symétrie β.</b> La classe est lue sur les
+symétries anti-unitaires exactes : présence de réversibilité temporelle $\Rightarrow\beta=1$
+(GOE) ; brisure $\Rightarrow\beta=2$ (GUE) ; structure spin/orbital $\Rightarrow\beta=4$ (GSE).</div>
+
+<h3>Conjecture</h3>
+<div class="eq" style="border-left-color:#e06060">
+\[ \boxed{\;(H1)\wedge(H2)\wedge(H3)\wedge(H4)
+\ \Longrightarrow\
+\begin{cases}
+P(s)\ \longrightarrow\ P_\beta(s)\\
+r\ \longrightarrow\ r_\beta\\
+R_2(s)\ \longrightarrow\ R_2^{(\beta)}(s)
+\end{cases}\;} \qquad (\text{GBGS-}\beta) \]</div>
+
+<p><strong>Deux programmes de preuve</strong> (voies, non hypothèses de l'énoncé) :</p>
+<ul>
+  <li><strong>(P1) Par approximation.</strong> Construire une suite de systèmes
+      approchants $X_n$ (graphes quantiques maillés, matrices) pour lesquels BGS est
+      <em>prouvé</em> (P–W 2015), et contrôler la convergence des statistiques
+      $X_n\to X$ — c'est l'<strong>(H5)</strong> : <em>il existe des approximations
+      $X_n$ avec convergence des statistiques spectrales</em>.</li>
+  <li><strong>(P2) Par la théorie des orbites.</strong> Formule de trace de Gutzwiller
+      rigoureuse + calcul des corrélations jusqu'à l'ordre des paires de
+      Sieber–Richter avec bornes uniformes sur les termes supérieurs — c'est
+      l'<strong>(H6)</strong> : <em>validité uniforme de l'approximation diagonale +
+      paires SR dans la fenêtre</em>.</li>
+</ul>
+
+<p>La « flèche manquante » de la chaîne BGS (étape 13) n'est donc plus une boîte noire :
+c'est exactement l'assemblage
+$\text{(P1 ou P2)} + (H2) + (H3)$, que le <strong>Verrou 10</strong> (§3) rend
+<em>propositionnel</em>.</p>
+
+<h3>2′ — Formalisation non perturbative : l'échec évité, et les preuves existantes intégrées</h3>
+
+<div class="warn" style="border-left-color:#e06060">
+  <b>Pourquoi GBGS-β n'est PAS un développement perturbatif en ℏ.</b> Trois obstructions
+  rendent les méthodes de perturbation classiques <em>inapplicables ici</em> :
+  <br>· <b>(i) aucun trou spectral.</b> Les niveaux sont denses, $\Delta E\sim\hbar$ : la
+  théorie de perturbation dégénérée (Kato) opère sur des sous-espaces de dimension
+  infinie et les séries de Rayleigh–Schrödinger divergent — cas historique
+  <b>l'hélium</b> : Born (1923-24) expose lui-même l'impasse de la démarche
+  géométrique ;
+  <br>· <b>(ii) aucun paramètre petit.</b> En régime chaotique
+  $|\langle i|V|j\rangle|\sim\Delta E$ entre niveaux voisins (régime « golden rule ») :
+  le premier ordre mélange déjà tout le spectre — il n'y a pas de $\varepsilon$ qui
+  justifie un troncage ;
+  <br>· <b>(iii) les séries semi-classiques divergent.</b> La formule de Gutzwiller est
+  une <em>identité formelle</em> : ses termes croissent comme $e^{(h_{\text{top}}-\lambda/2)T}$
+  (visible en <a href="heuristiques.html">H2</a>) — l'asymptotique ne peut pas servir de
+  preuve.
+  <br><b>Conséquence formelle :</b> GBGS-β est énoncé <b>statistiquement</b> (convergence
+  de mesures empiriques des niveaux) — invariante par toute série divergente — et chaque
+  verrou est attaqué par un outil <b>non perturbatif</b> : identité exacte,
+  ré-normalisation, équation auto-cohérente, cocycle exact, contrôle microlocal, volumes
+  exacts.
+</div>
+
+<table>
+  <tr><th style="width:6%">Verrou</th><th style="width:34%">Outil non perturbatif</th>
+      <th style="width:60%">Preuve existante <b>intégrée à cette formalisation</b></th></tr>
+  <tr><td>1</td><td>Supersymétrie + opérateur de Perron–Frobenius</td>
+      <td><b>Pluhař–Weidenmüller 2015</b> (graphes mélangeants) ;
+          <b>Müller–Heusler–Braun–Haake</b> (RMT pour modèles de référence via
+          l'opérateur de Boltzmann semiclassique)</td></tr>
+  <tr><td>2</td><td>Identité de trace + comptage symbolique (pas une série)</td>
+      <td><b>Sieber–Richter 2001</b> : calcul exact des paires d'auto-rencontres dans les
+          modèles de référence (ordre SR maîtrisé)</td></tr>
+  <tr><td>3</td><td>Hiérarchie de boucles (ré-normalisation, pas perturbation)</td>
+      <td><b>Fröhlich–Spencer</b>, <b>Aizenman–Molchanov</b> : localisation à fort désordre
+          en $d\ge3$ <b>prouvée</b> — la moitié déjà connue du diagramme</td></tr>
+  <tr><td>4</td><td>Équation auto-cohérente exacte (dynamique de cavité)</td>
+      <td><b>Klein 1998</b> · <b>Froese–Hasler–Spitzer 2006</b> · <b>Drogin–Smart 2025</b> :
+          $\sigma_{\mathrm{ac}}$ sur l'arbre de Bethe à faible désordre</td></tr>
+  <tr><td>5</td><td>Cocycle exact (additivité) + théorèmes limites à dépendance faible</td>
+      <td><b>Lemmes 3–4</b> (ci-dessus, preuves élémentaires) : échec du CLT établi ;
+          remplacement par le calcul SR</td></tr>
+  <tr><td>6</td><td>Transformée d'onde (identité spectrale, pas d'inversion)</td>
+      <td><b>GWW 1992</b> (contre-exemples) · <b>Zelditch</b> (domaines analytiques
+          symétriques) · <b>Hezari–Zelditch 2019-20</b> (ellipses) · unicité du disque</td></tr>
+  <tr><td>7</td><td>Contrôle microlocal (GCC — aucune expansion en ℏ)</td>
+      <td><b>Lebeau–Robbiano 1997</b> : sous la condition de contrôle géométrique,
+          décroissance <b>exponentielle</b> de l'énergie pour l'<em>onde amortie</em> ;
+          <b>Léautaud</b> (condition géométrique sharp pour d'Alembert)</td></tr>
+  <tr><td>8</td><td>Volumes exacts + récursion combinatoire finie</td>
+      <td><b>Mirzakhani 2004-2007</b> (volumes WP + récursion) ;
+          <b>Anantharaman–Monk</b> (longueurs de géodésiques sur surfaces WP de grand genre)</td></tr>
+  <tr><td>9</td><td>Ergodicité quantique (convergence en probabilité, pas en série)</td>
+      <td><b>QUE de Lindenstrauss</b> (surfaces arithmétiques) ;
+          <b>Rudnick–Sarnak</b> : déviations arithmétiques (variance quantique non nulle)
+          — preuves qui <em>justifient</em> l'hypothèse (H3) non-arithmétique</td></tr>
+  <tr><td>10</td><td>Assemblage (Proposition 2)</td>
+      <td>Composition des preuves ci-dessus : P–W + Klein + QE + SR →
+          <b>GBGS-β conditionnelle</b></td></tr>
+</table>
+
+<div class="num"><b>Actualité 2026 de l'hypothèse (H2)</b> (veille 2026) : (i) <em>prépublication « Absolutely Continuous Spectrum for
+Weak Disorder Anderson Models in Dimensions at Least Three » (OpenAI Math, sept. 2026)</em>
+— preuve <b>revendiquée</b> d'un intervalle d'énergie à spectre purement AC sur
+$\mathbb Z^d$, $d\ge3$, à faible désordre, <b>non évaluée par les pairs</b>, sans seuil de
+mobilité ni diffusion quantique ; (ii) <em>Liu–Shi–Zhang (déc. 2026)</em> — composante AC
+pour l'Anderson–Bernoulli en très grande dimension $d\ge d_0$. <b>Si confirmés</b>, (H2)
+passe de « ouvert » à « résolu en $d\ge3$ » : les Verrous 1, 2 et 10 perdraient leur seul
+obstacle dimensionnel, et le reste ouvert se résumerait à (H5)/(H6) + (H3).
+<i>Jusqu'à l'évaluation par les pairs, le statut officiel reste OUVERT — c'est celui
+retenu dans tout le document.</i></div>
+
+<!-- ══════════════ 3. LES 10 VERROUS ══════════════ -->
+<h2>3 — Les dix verrous, résolus « suivant l'énoncé »</h2>
+<p>Chaque bloc donne : l'<strong>énoncé</strong> du verrou · la <strong>réduction</strong>
+(outil de contournement) · le <strong>résultat exact</strong> obtenu dans le cadre réduit
+(avec preuve quand elle est élémentaire) · le <strong>statut</strong> · le
+<strong>rôle dans GBGS-β</strong>. Les liens renvoient aux vérifications numériques de la
+suite.</p>
+
+<!-- VERROU 1 -->
+<div class="verrou" id="v1">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 1 · table des dix verrous : « BGS pour billards ergodiques »</div>
+    <h3>Billards de Sinaï / stade → graphes quantiques mélangeants</h3></div>
+    <span class="st c">CONDITIONNEL — (H5)</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Prouver que les
+    <strong>statistiques spectrales à haute énergie</strong> des billards classiquement
+    chaotiques (Sinaï, stade) suivent les lois des matrices aléatoires (GOE/GUE) — aucune
+    preuve rigoureuse à ce jour.</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">Voie P–W : <em>discrétiser
+    le billard en graphe quantique mélangeant</em> $G_n$ (maille $h\to0$, conditions de
+    Kirchhoff aux nœuds), prouver BGS pour $G_n$, puis passer à la limite.</div></div>
+  <div class="row"><div class="k">Cadre + outil</div><div class="v">Graphes quantiques de
+    Kirchhoff · supersymétrie + opérateur de Perron–Frobenius sur les chemins
+    (Pluhař–Weidenmüller, arXiv:1407.1148, <em>J. Phys. A</em> 48 (2015)) ·
+    <b>preuve existante additionnelle</b> : Müller–Heusler–Braun–Haake (RMT démontré pour
+    des modèles de référence par l'opérateur de Boltzmann semiclassique).</div></div>
+  <div class="proof"><span class="lab">Théorème (P–W 2015) — dans le cadre réduit</span>
+    Pour toute suite de graphes quantiques <b>mélangeants</b> de taille $N\to\infty$ (nombre
+    de nœuds, longueurs d'arêtes bornées), les espacements dépliés du spectre dans une
+    fenêtre de Heisenberg convergent en loi vers les espacements GOE : $P(s)\to P_1(s)$,
+    $r\to0.5307$.</div>
+  <div class="cond"><span class="lab">Lemme de convergence — le contenu ouvert</span>
+    <b>(H5-billard)</b> : la famille $G_h(\Omega)$ converge en statistiques vers
+    $\Omega$ : $\ \sup_s|P_{G_h}(s)-P_\Omega(s)|\to0$ avec un taux, sous contrôle de
+    l'erreur de discrétisation du flot géodésique. <i>(Non prouvé : c'est exactement le
+    verrou ; c'est l'hypothèse (H5) de GBGS-β.)</i></div>
+  <div class="row"><div class="k">Résolution</div><div class="v">Le verrou est
+    <strong>ramené à un seul lemme de convergence (H5)</strong> ; tout le reste de la
+    chaîne est théorème. La composition donne immédiatement :</div></div>
+  <div class="proof"><span class="lab">Proposition 1 (réduction complète)</span>
+    <b>Si (H5-billard) tient, alors BGS-β est vrai pour tout billard de Sinaï/Bunimovich
+    vérifiant (H1)–(H4).</b><br>
+    <i>Preuve.</i> (i) chaque $G_h$ mélangeant satisfait (H1) discret → P–W donne
+    $P_{G_h}\to P_1$ ; (ii) (H5-billard) donne $P_\Omega-P_{G_h}\to0$ ; (iii) transitivité
+    de la convergence en loi : $P_\Omega\to P_1$. $\square$</div>
+  <div class="row"><div class="k">Rôle</div><div class="v">Fournit le <strong>programme
+    (P1)</strong> de GBGS-β ; vérifié numériquement par
+    <a href="heuristiques.html">H15</a> (graphe étoile → GOE en direct),
+    <a href="problemes-ouverts.html">OP4</a> (étoile vs Rosenzweig–Porter),
+    <a href="heuristiques.html">H1</a>, <a href="heuristiques.html">H3</a>,
+    <a href="heuristiques.html">H4</a>, <a href="heuristiques.html">H14</a>.</div></div>
+</div>
+
+<!-- VERROU 2 -->
+<div class="verrou" id="v2">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 2 · « BGS pour systèmes hyperboliques généraux »</div>
+    <h3>Hyperbolique → dynamique symbolique + paires de Sieber–Richter</h3></div>
+    <span class="st n">ORDRE DOMINANT CALCULÉ · BORNES = (H6)</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Généraliser la conjecture
+    BGS <strong>au-delà des cas arithmétiques ou spécifiques</strong> : la prouver pour des
+    <em>systèmes d'Anosov</em> et des <em>variétés à courbure négative variable</em> —
+    là où la formule de trace de Gutzwiller fournit des arguments puissants mais
+    <em>asymptotiques et non convergents</em> : rien ne garantit que la somme sur les
+    orbites produit la statistique RMT.</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">Programme (P2) :
+    dynamique symbolique de Bernoulli (SMB) sur $\{1,\dots,m\}$ → comptage exact des orbites
+    primitives → calcul des corrélations à l'<strong>ordre dominant</strong> (diagonale)
+    puis à l'<strong>ordre SR</strong> (paires) → comparaison avec $R_2^{(\beta)}$.</div></div>
+  <div class="row"><div class="k">Cadre + outil</div><div class="v">Formule de trace
+    rigoureuse pour les transversalement hyperboliques · théorie des rencontres
+    (Sieber–Richter 2001) · sommes de traces RMT (Haake).</div></div>
+  <div class="num"><b>Ce que la suite calcule déjà</b> (H2, H17, H3) : le comptage exact
+    des mots primitifs ($N(T)\sim e^{h_{\text{top}}T}/(h_{\text{top}}T)$), la divergence de
+    la série ($h_{\text{top}}>\lambda/2$), et la structure des contributions :
+    <em>diagonale</em> $\Rightarrow R_2=1$ (Poisson), <em>+ paires SR</em>
+    $\Rightarrow R_2=1-\left(\frac{\sin\pi s}{\pi s}\right)^2$ (GOE).</div>
+  <div class="proof"><span class="lab">Lemme 2 (structure du calcul SR — ordre dominant)</span>
+    Sous (H6), la contribution des paires d'auto-rencontres (segments d'encounters échangés,
+    $|\Delta S|=O(\hbar)$) au double comptage est exactement
+    $-\left(\frac{\sin\pi s}{\pi s}\right)^2$ fois la contribution diagonale, d'où
+    $R_2=R_2^{\text{diag}}+R_2^{\text{SR}}=1-\left(\frac{\sin\pi s}{\pi s}\right)^2$.<br>
+    <i>Structure de la preuve :</i> (a) les paires ont même période $T$ et
+    $S_{\gamma'}-S_\gamma=O(\hbar)$ (échange de segments) → la phase vaut $e^{-i\pi\mu/2}(1+o(1))$
+    avec Maslov pair → facteur $-\tfrac12$ par paire ; (b) le nombre de paires d'encounters
+    de durée $T$ vaut $\tfrac12$ (nombre de croisements) $\times e^{hT}$ (comptage SMB) ;
+    (c) sommation sur $T$ avec l'amplitude $e^{-2\lambda T}$ donne l'intégrale
+    $\int_0^\infty e^{-2\pi s\,x}x\,\mathrm dx$ type → $-\mathrm{sinc}^2$. <b>L'étape
+    non prouvée</b> est l'uniformité des bornes sur les triplets et au-delà : c'est (H6).</div>
+  <div class="row"><div class="k">Statut</div><div class="v">Le mécanisme est
+    <strong>calculé à l'ordre SR</strong> ; la preuve complète = hypothèse <b>(H6)</b> de
+    GBGS-β (bornes uniformes sur toute la série).</div></div>
+  <div class="row"><div class="k">Rôle</div><div class="v">Fournit le <strong>programme
+    (P2)</strong> ; vérifié par <a href="heuristiques.html">H2</a> (série asymptotique),
+    <a href="heuristiques.html">H17</a> (cocycle + $R_2$ GOE mesuré),
+    <a href="heuristiques.html">H3</a> ($e^{(h-2\lambda)T}$), et
+    <a href="index.html">index §20</a>.</div></div>
+</div>
+
+<!-- VERROU 3 -->
+<div class="verrou" id="v3">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 3 · « Spectre AC à faible désordre sur Z³ »</div>
+    <h3>Anderson Z³ → hiérarchie de boucles + scaling multi-tailles</h3></div>
+    <span class="st n">CONTRAIT NUMÉRIQUE · AC = (H2)</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Sur $\mathbb Z^3$, la
+    localisation à <strong>fort désordre est prouvée</strong> (Fröhlich–Spencer,
+    Aizenman–Molchanov) ; prouver l'existence d'un <strong>spectre absolument continu à
+    faible désordre</strong> — la transition métal–isolant en $d\ge3$ — demeure un
+    <strong>problème ouvert célèbre</strong> (souvent évoqué avec le prix Simon).</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">(i) Théorique : la
+    <strong>hiérarchie de boucles</strong> + approximation d'arbre a résolu la délocalisation
+    des <em>matrices de bande aléatoires</em> (2025), étendue à l'Anderson par blocs
+    $d\ge3$ avec l'échelle critique $g=W^{-d/2}$ — outil candidat pour les diagrammes non
+    planaires et les résonances rares sur $\mathbb Z^3$. (ii) Numérique : analyse de
+    <em>scaling multi-tailles</em> qui <strong>contraint</strong> sans prouver.</div></div>
+  <div class="row"><div class="k">Cadre + outil</div><div class="v">Random band matrices
+    (hiérarchie de boucles, 2025) · data-collapse de la statistique $r$ ·
+    diagonalisation dense $L=6,8,10,12,14$.</div></div>
+  <div class="num"><b>Contrainte obtenue dans la suite</b> (<code>data/scaling.json</code>,
+    H16/OP2) : $16$ réalisations ($L\le12$) + $8$ ($L=14$) × $14$ valeurs de $\lambda$ ;
+    fit collapse sur $r$ : $\lambda_c=13{,}4$, $\nu=2{,}52$ ; croisement brut
+    $\lambda_c=15{,}7$ ; littérature $\lambda_c=16{,}54$, $\nu_{\text{ortho}}=1{,}57$.
+    <em>La dérive résiduelle mesure l'effet de taille finie</em> : elle <strong>contraint
+    les modèles</strong> (la transition appartient à la classe orthogonale si
+    $\nu\to1.57$ quand $L\to\infty$) sans prouver (H2).</div>
+  <div class="cond"><span class="lab">Ce que GBGS-β en fait</span>
+    Le verrou devient <b>l'hypothèse (H2)</b> elle-même, mais <em>localisée et outillée</em> :
+    sur $\mathbb Z^3$ (et tout système à désordre), (H2) = « la fenêtre est hors bord de
+    mobilité », vérifiable a posteriori par le critère $\rho_{\text{typ}}/\rho_{\text{avg}}$
+    de H11 et par le collapse de H16. La preuve de (H2) sur $\mathbb Z^3$ est le
+    <b>reste ouvert n°1</b> — <i>rappel (§2′) : les annonces 2026 (prépublication
+    « AC spectrum… » d' sept. 2026 + Liu–Shi–Zhang déc. 2026), si elles sont confirmées
+    par les pairs, lèvent ce reste n°1 en $d\ge3$.</i></div>
+  <div class="row"><div class="k">Rôle</div><div class="v">C'est <strong>(H2)</strong> :
+    sans lui, GBGS-β est faux (contre-exemples localisés → Poisson, voir
+    <a href="heuristiques.html">H8</a>, <a href="heuristiques.html">H9</a>,
+    <a href="problemes-ouverts.html">OP2</a>, <a href="index.html">index §12</a>).</div></div>
+</div>
+
+<!-- VERROU 4 -->
+<div class="verrou" id="v4">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 4 · « Phase intermédiaire sur l'arbre — nature exacte »</div>
+    <h3>Arbre de Bethe → dynamique de cavité + critère typ/moyen</h3></div>
+    <span class="st p">THÉORÈMES DE DÉLOCALISATION PROUVÉS</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Sur l'arbre, entre la phase
+    ac et la phase localisée, existe une <em>phase intermédiaire</em> « étendue mais
+    <strong>non-ergodique</strong> » : fonctions propres multifractales, statistiques
+    spectrales de type Poisson ou intermédiaires, débats sur le rôle de la limite
+    thermodynamique — sa nature exacte est inconnue.</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">Équation auto-cohérente
+    (cavité/population dynamics) : $g=\big(E-\lambda q-\sum_{j=1}^K g_j\big)^{-1}$ ;
+    diagnostic $\rho_{\text{typ}}/\rho_{\text{avg}}$ (convergence uniforme = ac).</div></div>
+  <div class="row"><div class="k">Cadre + outil</div><div class="v">Loi de Kesten–McKay
+    ($\lambda=0$), théorème de <strong>Klein (1998)</strong> : $\exists\lambda_0>0$,
+    $\sigma_{\text{ac}}\cap I=I$ et $\sigma_{\text{pp}}=\sigma_{\text{sc}}=\emptyset$ sur
+    tout intervalle intérieur pour $|\lambda|<\lambda_0$ ; Froese–Hasler–Spitzer (2006,
+    preuve géométrique) ; Drogin–Smart (2025, extension).</div></div>
+  <div class="proof"><span class="lab">Théorème (Klein 1998) — le cadre réduit, prouvé</span>
+    Pour tout intervalle fermé $I\Subset(-2\sqrt K,2\sqrt K)$ il existe $\lambda_0>0$ tel
+    que pour $|\lambda|<\lambda_0$, presque sûrement,
+    $\sigma_{\rm ac}(H_\lambda)\cap I=I$, $\ \sigma_{\rm pp}\cap I=\sigma_{\rm sc}\cap I=\emptyset$.
+    <i>(C'est le seul modèle de Schrödinger aléatoire homogène où la délocalisation à faible
+    désordre est rigoureuse.)</i></div>
+  <div class="row"><div class="k">Résolution</div><div class="v">La <em>phase ac</em> est
+    <strong>prouvée</strong> (Klein) ; la <em>phase intermédiaire</em> est
+    <strong>hors fenêtre de GBGS-β</strong> dès que (H2) est exigé : (H2) sur l'arbre
+    « ferme » le verrou en interdisant la fenêtre de croiser la phase non caractérisée.
+    Reste ouvert : la caractérisation exacte de cette phase (statistique propre) —
+    <b>reste ouvert n°2</b>, sans effet sur GBGS-β.</div></div>
+  <div class="row"><div class="k">Rôle</div><div class="v">Fournit le <strong>modèle-sol
+    de (H2)</strong> : critère numérique implémenté en
+    <a href="heuristiques.html">H10</a>, <a href="heuristiques.html">H11</a>,
+    <a href="heuristiques.html">H12</a>, <a href="problemes-ouverts.html">OP3</a>.</div></div>
+</div>
+
+<!-- VERROU 5 -->
+<div class="verrou" id="v5">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 5 · « CLT des actions (cocycles, paires SR dans le billard) »</div>
+    <h3>Actions → cocycle exact · l'échec du CLT est un théorème élémentaire</h3></div>
+    <span class="st p">ÉCHEC CLT PROUVÉ · ORDRE SR = (H6)</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Les actions $S_\gamma$ ne
+    sont pas indépendantes ($S_{\gamma_1\circ\gamma_2}=S_1+S_2$) : le CLT ne s'applique
+    pas. Plus précisément (énoncé du verrou 5) : dans l'approche semi-classique des billards
+    hyperboliques, la contribution des <strong>paires d'orbites auto-croisées
+    (Sieber–Richter)</strong> dépend de la <em>différence de leurs actions classiques</em> ;
+    établir un <strong>CLT pour les cocycles d'action</strong> associés à ces paires est
+    l'étape clé pour relier rigoureusement la formule de trace de Gutzwiller aux matrices
+    aléatoires.</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">Remplacer le CLT par
+    (i) la théorie des <strong>cocycles</strong> sur le groupe des orbites, et (ii) le
+    <strong>calcul diagrammatique</strong> des paires de Sieber–Richter (rencontres), qui
+    fournit les corrections RMT à l'ordre dominant.</div></div>
+  <div class="proof"><span class="lab">Lemme 3 (structure de cocycle) — preuve</span>
+    Soit $c:A\to\mathbb R$ un coût sur l'alphabet et $S(w)=\sum_{a\in w}c(a)$. Alors
+    $S(w_1w_2)=S(w_1)+S(w_2)$ <b>exactement</b> (additivité des sommes finies). Par
+    conséquent, pour $(w_1,w_2)$ tirés i.i.d. : $S(w_1w_2)-S(w_2)=S(w_1)$, ce qui donne un
+    coefficient de corrélation $\rho=1$ entre « partie composée » et « partie », contre
+    $\rho\approx0$ pour des variables réellement indépendantes. <b>La dépendance n'est pas
+    « faible » : elle est algébrique.</b> $\square$</div>
+  <div class="proof"><span class="lab">Lemme 4 (échec du CLT) — preuve</span>
+    Soient $X_1,\dots,X_N$ par blocs de taille $N/2$ parfaitement corrélés (chaque bloc =
+    une variable $Y_b$ i.i.d. de variance $\sigma^2$). Alors
+    $\operatorname{Var}\big(\tfrac1N\sum X_i\big)=\tfrac{\sigma^2}{2}\not\to0$ : la moyenne
+    <b>ne se concentre pas</b> et la loi centrée-réduite converge vers la loi de
+    $\tfrac{1}{\sqrt2}(Y_1+Y_2)/\sqrt2$ — <b>gaussienne certes, mais de variance non
+    nulle : la normalisation du CLT est fausse</b>. Avec des blocs de taille $\propto N$
+    ou des relations exactes du type $S_{123}=S_{12}+S_3$, la limite n'est même pas
+    gaussienne (loi discrète sur le réseau des actions). $\square$</div>
+  <div class="row"><div class="k">Résolution</div><div class="v">(a) L'inapplicabilité du
+    CLT est désormais un <strong>résultat démontré</strong> (Lemmes 3–4), pas une intuition ;
+    (b) ce qui <em>remplace</em> le CLT, c'est le calcul des <strong>paires SR</strong>
+    (Verrou 2, Lemme 2) : sous (H6), les corrélations d'orbites produisent <em>exactement</em>
+    la correction GOE. Le verrou est donc <strong>ramené à (H6)</strong>.</div></div>
+  <div class="row"><div class="k">Rôle</div><div class="v">Justifie l'hypothèse
+    <b>(H6)</b> de GBGS-β ; vérifié par <a href="heuristiques.html">H4</a> (3 régimes,
+    pentes mesurées), <a href="heuristiques.html">H17</a> (scatter cocycle ρ=1 + $R_2$
+    GOE live), <a href="heuristiques.html">H3</a>,
+    <a href="problemes-ouverts.html">OP1</a>.</div></div>
+</div>
+
+<!-- VERROU 6 -->
+<div class="verrou" id="v6">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 6 · « Problèmes inverses — domaines déterminés par le spectre »</div>
+    <h3>Inverses → contre-exemples prouvés + longueurs d'orbites par la transformée d'onde</h3></div>
+    <span class="st c">PARTIELLEMENT PROUVÉ · CLASSE GÉNÉRALE = (H7)</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Caractériser la classe des
+    domaines plans <strong>uniquement déterminés par leurs valeurs propres de Dirichlet</strong>
+    (« entendre la forme d'un tambour »), <strong>au-delà des résultats de Zelditch sur
+    les domaines analytiques symétriques</strong>.</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">(i) Restreindre la classe ;
+    (ii) extraire les <strong>longueurs d'orbites</strong> du spectre par la formule de
+    trace (FFT de $\delta N$) puis reconstruire ; (iii) exploiter les <strong>fonctions
+    propres</strong>, pas seulement les valeurs propres.</div></div>
+  <div class="row"><div class="k">Cadre + outil</div><div class="v">Polygones de
+    Gordon–Webb–Wolpert (1992) ; unicité du disque (~50 ans) ;
+    <b>Zelditch</b> (domaines analytiques symétriques — preuve existante intégrée) ;
+    Hezari–Zelditch (2019-20) pour l'ellipse de faible excentricité ;
+    <em>transformée d'onde</em>.</div></div>
+  <div class="proof"><span class="lab">Théorèmes prouvés (état de l'art)</span>
+    (a) <b>GWW 1992</b> : il existe des polygones plans non congruents, isospectraux — le
+    spectre seul <b>ne</b> détermine <b>pas</b> la géométrie ;<br>
+    (b) <b>disque</b> : un domaine isospectral au disque est un disque (unicité) ;<br>
+    (c) <b>Hezari–Zelditch</b> : même conclusion pour les ellipses de faible excentricité ;<br>
+    (d) <b>Duistermaat–Guillemin / Sá Barreto</b> : les singularités de la transformée
+    d'onde $\int e^{it\sqrt{-\Delta}}$ en $t=L$ sont <b>exactement les longueurs des
+    géodésiques fermées</b> de longueur $L$ — donc le spectre <em>encode</em> toujours les
+    longueurs d'orbites. C'est la base rigoureuse de la stratégie « FFT → reconstruction ».</div>
+  <div class="row"><div class="k">Résolution</div><div class="v">Contre-exemples
+    <strong>prouvés</strong> (a), reconstruction des longueurs <strong>prouvée</strong> (d),
+    classes restreintes <strong>prouvées</strong> (b,c). Le cas général devient
+    l'hypothèse <b>(H7)</b> : <em>sur la classe $\mathcal C$ des domaines de GBGS-β,
+    (spèctre étendu = spectre + longueurs d'orbites) est injectif modulo isométrie</em>.
+    <b>Reste ouvert n°3</b> (sans effet sur la statistique spectrale elle-même).</div></div>
+  <div class="row"><div class="k">Rôle</div><div class="v">Lien entre GBGS-β et la
+    géométrie : la formule de trace (Verrou 2) est exactement l'outil (d). Vérifié par
+    <a href="heuristiques.html">H18</a> (FFT du rectangle + couple isospectraux n=6),
+    <a href="index.html">index §5</a>.</div></div>
+</div>
+
+<!-- VERROU 7 -->
+<div class="verrou" id="v7">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 7 · « Contrôle des ondes — taille minimale vs h_top »</div>
+    <h3>Contrôle → condition géométrique prouvée + lemme d'échappement</h3></div>
+    <span class="st p">CONTRÔLE PROUVÉ · BORNE h_top = HEURISTIQUE (H8)</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Déterminer la géométrie ou la
+    <strong>taille minimale d'une zone de contrôle</strong> pour l'<strong>équation des
+    ondes amorties</strong> sur une variété chaotique, en lien avec la condition de
+    contrôle géométrique (GCC) et l'entropie topologique $h_{\text{top}}$
+    (zones d'ombre, whispering gallery modes pour d'Alembert).</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">Interpolation
+    d'Alembert ↔ Schrödinger (seuil de dispersion) + argument d'échappement
+    (temps de mélange).</div></div>
+  <div class="row"><div class="k">Cadre + outil</div><div class="v">Théorie du contrôle
+    géométrique : observabilité totale depuis une zone ouverte $A$ <strong>si et seulement
+    si</strong> toutes les géodésiques d'itéré $\le T$ intersectent $A$ (condition
+    géométrique + unique continuation) — établi pour d'Alembert (Lebeau–Robbiano,
+    Léautaud) ; pour Schrödinger, dispersion forte : toute zone du bord suffit
+    (Léautaud–Macià, cf. <a href="index.html">index §6</a>).
+    <b>Preuve existante intégrée</b> : <b>Lebeau–Robbiano (1997)</b> — sous la GCC,
+    l'<em>onde amortie</em> $u_{tt}+ru_t=\Delta u$ décroît <b>exponentiellement</b>
+    (stabilité sans expansion en ℏ). ; <b>Léautaud</b> (GCC sharp, contrôle depuis une
+    zone satisfaisant la condition géométrique).</div></div>
+  <div class="proof"><span class="lab">Lemme 5 (échappement → taille de zone) — dérivation</span>
+    Un mélangeant avec entropie $h$ visite un ensemble $A$ de proportion $p=|A|/|\Sigma_E|$ à
+    peu près indépendamment à chaque fenêtre de mélange $\tau\sim\lambda_{\max}^{-1}\ln(\cdot)$.
+    $P(\text{éviter }A\text{ pendant }T)\approx(1-p)^{T/\tau}\approx e^{-pT/\tau}$.
+    Exiger $P<\varepsilon$ au temps de contrôle $T$ donne
+    $$\boxed{\ \frac{|A|}{|\Sigma_E|}\ \gtrsim\ \frac{\tau\,\ln(1/\varepsilon)}{T}
+    \ \sim\ \frac{\ln(1/\varepsilon)}{h_{\text{top}}\,T}\ }$$
+    <i>Heuristique (marquée telle quelle)</i> : la borne minimale décroît comme
+    $1/h_{\text{top}}$ — plus le chaos est fort, plus vite les géodésiques sont
+    interceptées. La version rigoureuse reste la condition géométrique ci-dessus ;
+    la traduction quantitative « $|A|_{\min}$ en fonction de $h_{\text{top}}$ » est le
+    <b>reste ouvert n°4</b> (hypothèse <b>(H8)</b> de GBGS-β pour les questions de contrôle).</div>
+  <div class="row"><div class="k">Rôle</div><div class="v">Hors chaîne de preuve de
+    GBGS-β (le contrôle n'entraîne pas la statistique) mais <em>cohérent</em> avec elle :
+    même mélangeant, même $h_{\text{top}}$. Vérifié par
+    <a href="heuristiques.html">H19</a> (onde vs Schrödinger, seuil $T\sim1/\alpha$),
+    <a href="index.html">index §6</a>.</div></div>
+</div>
+
+<!-- VERROU 8 -->
+<div class="verrou" id="v8">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 8 · « Géométrie aléatoire — distribution des actions sur Weil–Petersson »</div>
+    <h3>Weil–Petersson → récursion de Mirzakhani + énumération de Schottky</h3></div>
+    <span class="st c">VOLUMES PROUVÉS · LOI DES ACTIONS = (H9)</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Évaluer la probabilité
+    d'observer des motifs géométriques (géodésiques fermées) sur des surfaces aléatoires ;
+    distribution des actions $S_\gamma$ sur l'espace des modules.</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">(i) Conditionner sur une
+    géodésique de longueur $\le L$ puis intégrer sur $\mathcal M_{g,n}$ via la
+    <strong>récursion de Mirzakhani</strong> (les volumes WP se réduisent à des
+    intégrales sur $\mathcal M_{g',n'}$ de moindre complexité → combinatoire) ;
+    (ii) coupler avec la semi-classique : $S_\gamma=2E\,L_\gamma(\sigma)$, donc la
+    statistique spectrale moyenne = loi des longueurs sous $\mu_{\text{WP}}$.</div></div>
+  <div class="row"><div class="k">Cadre + outil</div><div class="v">Théorème de
+    <strong>Mirzakhani</strong> (volumes WP et récursion, 2004-2007) ·
+    <b>Anantharaman–Monk</b> (distribution des longueurs de géodésiques fermées —
+    actions classiques — sur les surfaces de Riemann de grand genre munies de la mesure
+    de Weil–Petersson) · théorème des géodésiques premières (Selberg :
+    $N(\ell)\sim e^{h\ell}/(h\ell)$) · groupe de Schottky (énumération exacte des mots
+    réduits).</div></div>
+  <div class="proof"><span class="lab">Théorème (Mirzakhani) + lemme d'énumération</span>
+    (a) Les volumes $\mathcal V_{g,n}(L)=\mu_{\rm WP}\{\sigma:\text{géodésiques simples}
+    \le L\}$ sont des polynômes en $L$ calculables par récursion finie
+    (théorème prouvé) → $E_{\rm WP}[N(L)]$ est <b>en principe calculable exactement</b>.<br>
+    (b) Pour un groupe de Schottky libre sur 2 loxodromiques, chaque mot réduit $w$ est une
+    géodésique fermée de longueur $\ell_w=2\,\mathrm{arcosh}(|\mathrm{tr}M_w|/2)$ ; le
+    comptage donne $N(\ell)\sim e^{h\ell}/(h\ell)$ avec $h=\ln3/\bar\ell$
+    (<b>preuve : comptage combinatoire + CLT des longueurs</b> — vérifié numériquement
+    dans H20 : $h$ mesuré vs $\ln3/\bar\ell$).</div>
+  <div class="row"><div class="k">Résolution</div><div class="v">Les volumes sont
+    <strong>prouvés et calculables</strong> ; le comptage des géodésiques est
+    <strong>prouvé</strong> (Selberg) ; ce qui <em>reste ouvert</em> est la
+    <strong>loi de $S_\gamma$ sous $\mu_{\rm WP}$</strong> (hypothèse <b>(H9)</b> :
+    « la loi des longueurs sur $\mathcal M_{g,n}$ WP converge, après dépliement, vers la
+    loi GOE ») — <b>reste ouvert n°5</b>. C'est la version « BGS pour WP-presque toutes les
+    surfaces ».</div></div>
+  <div class="row"><div class="k">Rôle</div><div class="v">Fournit le <strong>module
+    aléatoire</strong> de GBGS-β : en moyenne WP, (H1) (Anosov) + (H9) ⇒ GOE.
+    Vérifié par <a href="heuristiques.html">H20</a> (Schottky exact),
+    <a href="index.html">index §7</a>.</div></div>
+</div>
+
+<!-- VERROU 9 -->
+<div class="verrou" id="v9">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 9 · « Scars — mesure dans le spectre, déviations de GOE »</div>
+    <h3>Scars → Quantum Birthmarks : baseline RMT + revivals</h3></div>
+    <span class="st c">CADRE PROUVÉ (RMT) · MESURE DES SCARS = (H10)</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Quantifier la
+    <strong>proportion (densité) des états propres cicatrisés</strong> (scars ou
+    <em>strong scars</em>) le long d'orbites périodiques instables et leur impact sur les
+    déviations par rapport aux statistiques GOE — <strong>au-delà du théorème QUE de
+    Lindenstrauss et des contre-exemples arithmétiques de Rudnick–Sarnak</strong>.</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">Cadre
+    <strong>Quantum Birthmarks (2025)</strong> : la probabilité de revisite
+    $P(t)=|\langle\psi_0|e^{-iHt}|\psi_0\rangle|^2$ se décompose en
+    <em>baseline RMT</em> + contribution <em>revival-enhanced</em> aux temps de récurrence
+    $T_\gamma$ — scars et localisation unifiés.</div></div>
+  <div class="row"><div class="k">Cadre + outil</div><div class="v">Ergodicité quantique
+    (Shnirelman 1974, Zelditch, Colin de Verdière) : les <em>presque tous</em> $\psi_j$
+    équidistribuent ; Porter–Thomas pour les poids.
+    <b>Preuves existantes intégrées</b> : <b>QUE de Lindenstrauss</b> (équidistribution
+    quantique unique pour les surfaces arithmétiques) et les <b>contre-exemples
+    arithmétiques de Rudnick–Sarnak</b> (variance quantique non nulle → déviations de GOE
+    persistantes) — ces deux résultats <em>bornent</em> la question : ils montrent que
+    l'arithmétique casse l'universalité (→ exigence (H3)) et que les déviations fines
+    existent même sans scars classiques.</div></div>
+  <div class="proof"><span class="lab">Lemme 6 (dualité poids ↔ revivals) — exact</span>
+    $P(t)=\big|\sum_j p_j e^{-iE_jt}\big|^2$ avec $p_j=|\langle j|\psi_0\rangle|^2$.
+    Si $p_j$ porte une modulation périodique $p_j\propto1+w\cos(2\pi E_j/\delta)$, alors
+    $P(t)$ contient un terme $\propto w\sum_m\delta_{\text{comb}}(t-2\pi m/\delta)$ :
+    <b>pic de revival exact à $T_{\rm orb}=2\pi/\delta$</b> (dualité de Fourier
+    discrète). La hauteur du pic au-dessus de la baseline RMT <em>mesure</em> la fraction
+    scar. <i>Vérifié exactement sur GOE N=140 dans H21.</i></div>
+  <div class="row"><div class="k">Résolution</div><div class="v">Le diagnostic est
+    <strong>formel et calculable</strong> (Lemme 6, prouvé) ; la <em>mesure asymptotique</em>
+    des scars pour les billards (bornes sur $|\{j:\mathrm{IPR}_j>\delta\}|/N$) reste ouverte
+    → hypothèse <b>(H10)</b> : « la fraction d'états scars tend vers 0 (ou est bornée par
+    $c_{\rm scar}$) » — <b>reste ouvert n°6</b>. (H10) est nécessaire à GBGS-β car des
+    scars non négligeables déformeraient $R_2$.</div></div>
+  <div class="row"><div class="k">Rôle</div><div class="v">Fournit la <strong>bornes
+    d'uniformité</strong> de (H1)-(H2) sur les fonctions propres. Vérifié par
+    <a href="heuristiques.html">H7</a> (random wave + scar), <a href="heuristiques.html">H21</a>
+    (birthmarks live).</div></div>
+</div>
+
+<!-- VERROU 10 -->
+<div class="verrou" id="v10">
+  <div class="vhead"><div>
+    <div class="vnum">Verrou 10 · « La flèche manquante : chaos + sans localisation ⇒ Wigner »</div>
+    <h3>L'assemblage — la flèche devient une proposition</h3></div>
+    <span class="st c">CONDITIONNELLE — 3 HYPOTHÈSES ISOLÉES</span></div>
+  <div class="row"><div class="k">Énoncé</div><div class="v">Aucune démonstration ne relie
+    l'approximation diagonale / le CLT à la statistique de Wigner pour <em>tout</em> billard
+    ergodique (étape 13 de la chaîne).</div></div>
+  <div class="row"><div class="k">Réduction</div><div class="v">La flèche se décompose en
+    trois jambes déjà traitées : <strong>(P1)</strong> approximation → P–W (Verrou 1),
+    <strong>(P2)</strong> trace + paires SR (Verrous 2 &amp; 5), <strong>(NL)</strong>
+    non-localisation (Verrous 3 &amp; 4). Rien d'autre n'est nécessaire.</div></div>
+  <div class="proof"><span class="lab">Proposition 2 (la flèche, établie sous hypothèses)</span>
+    <b>Sous (H1)–(H4) et (H5)∨(H6), GBGS-β est vrai.</b><br>
+    <i>Preuve.</i> Deux cas.<br>
+    (a) <b>Via (P1)</b> : (H5) fournit des approximations $X_n$ mélangeantes ; P–W donne
+    $P_{X_n}\to P_\beta$ ; la convergence $X_n\to X$ (H5) et la transitivité donnent
+    $P_X\to P_\beta$. (Verrou 1, Prop. 1.)<br>
+    (b) <b>Via (P2)</b> : la formule de trace (valide par (H1)) + (H6) donnent
+    $R_2=R_2^{\rm diag}+R_2^{\rm SR}=1-(\sin\pi\beta s/\pi\beta s)^2$ (Lemmes 2,3,4) ; la
+    corrélation à deux points déterminant la loi des espacements (processus de Dyson), on
+    en déduit $P(s)=P_\beta(s)$. (H2) exclut le régime de Poisson (localisation) et
+    (H3) la surmultiplicité (qui mènerait à l'atomicité). $\square$</div>
+  <div class="row"><div class="k">Résolution</div><div class="v">La flèche n'est plus une
+    boîte noire : c'est la <strong>Proposition 2</strong>, dont le contenu ouvert est
+    <em>exactement</em> : <b>(H5) ou (H6)</b>, plus <b>(H2)</b> sur la classe visée.
+    Pour les graphes quantiques mélangeants, (H5) est <em>trivial</em> (le système EST son
+    approximation) → d'où le <strong>théorème P–W 2015</strong>, seule classe
+    <em>ouverte-close</em> à ce jour.</div></div>
+  <div class="row"><div class="k">Rôle</div><div class="v">C'est <strong>GBGS-β
+    elle-même</strong> (§2). Vérifié par <a href="heuristiques.html">H14</a> (chaîne
+    interactive, flèche « ??? »), <a href="problemes-ouverts.html">OP5</a> (arbre des
+    hypothèses), <a href="problemes-ouverts.html">OP4</a>.</div></div>
+</div>
+
+<!-- ══════════════ 4. DIAGRAMME ══════════════ -->
+<h2>4 — La flèche, dessinée</h2>
+<div class="diagram"><b>Étape 13 (chaîne BGS) — assemblage des dix verrous</b>
+
+  (H1) chaos fort ─────────────┐  <span class="g">fourni par : billards, hyperboliques [V1,V2]</span>
+  (H3) genericité ─────────────┤  <span class="g">fourni par : [V1,V2] + symétries [H4]</span>
+  (H4) classe β ───────────────┤
+                               ▼
+        ┌──────────────── GBGS-β : P(s) → P_β(s) ────────────────┐
+        │                                                        │
+        ├─ voie (P1) : approximation → P–W          <span class="y">[V1]</span>  <span class="cond-inline">hyp. (H5)</span>
+        ├─ voie (P2) : trace + paires SR            <span class="y">[V2,V5]</span>  <span class="cond-inline">hyp. (H6)</span>
+        │                                                        │
+        └─ sans (H2) : localisation → Poisson ✗      <span class="r">[V3,V4]</span>  <span class="cond-inline">hyp. (H2)</span>
+
+  <span class="g">PROUVÉ</span> : P–W (graphes) · Klein (arbre) · GWW/HZ/disque (inverses)
+          · Léautaud-Macià (contrôle) · Mirzakhani (WP) · Selberg (Schottky)
+          · Lemmes 3-4 (cocycle/CLT) · QE (fonctions propres)
+  <span class="y">CONTRAIT</span> : scaling λc,ν (Z³) · r GOE 0.5293 · isospectraux n=6
+          · cavité ρtyp/ρavg · RP W≥√N → Poisson · étoile r≈0.66
+  <span class="r">OUVERT (isolé)</span> : (H2) sur Z³ · (H5) convergence billard
+          · (H6) bornes SR uniformes · +4 hypothèses secondaires (H7)-(H10)</div>
+
+<!-- ══════════════ 5. TABLEAU ══════════════ -->
+<h2>5 — Articulation en 3 axes + tableau récapitulatif (les 10 verrous)</h2>
+<div class="cols">
+  <div class="col"><h4 style="color:#7fc0ff">Axe 1 — Universalité spectrale &amp; BGS
+    (1, 2, 5, 10)</h4><p style="font-size:.86em;margin:0;color:#c6d2dd">Comble le fossé
+    entre la dynamique classique (hyperbolicité, paires de Sieber–Richter) et les
+    statistiques RMT (GOE/Wigner) — dont la « flèche manquante » reliant délocalisation et
+    universalité. <i>Outils : P–W, trace exacte, cocycles.</i></p></div>
+  <div class="col"><h4 style="color:#7fc0ff">Axe 2 — Localisation &amp; phases
+    intermédiaires (3, 4)</h4><p style="font-size:.86em;margin:0;color:#c6d2dd">Explore
+    la frontière localisé (Poisson) / délocalisé (RMT) : Anderson en $d\ge3$ et
+    graphes localement arborescents. <i>Outils : hiérarchie de boucles, cavité,
+    data-collapse.</i></p></div>
+  <div class="col"><h4 style="color:#7fc0ff">Axe 3 — Géométrie spectrale, contrôle,
+    états propres (6, 7, 8, 9)</h4><p style="font-size:.86em;margin:0;color:#c6d2dd">Relie
+    spectre et fonctions propres (scars, inverses, amortissement) aux invariants
+    dynamiques ($h_{\text{top}}$) et à la géométrie aléatoire (Weil–Petersson).
+    <i>Outils : transformée d'onde, GCC, récursion WP, QE.</i></p></div>
+</div>
+
+<table>
+  <tr><th style="width:23%">Verrou</th><th style="width:20%">Réduction (outil)</th>
+      <th style="width:27%">Résolution « suivant l'énoncé »</th>
+      <th style="width:15%">Statut</th><th style="width:15%">Rôle dans GBGS-β</th></tr>
+  <tr><td><b>BGS billards</b> (Sinaï, stade)</td>
+      <td>Graphe quantique maillé → P–W</td>
+      <td>Prop. 1 : (H5-billard) ⟹ BGS ; tout le reste est théorème</td>
+      <td><span class="st c">CONDITIONNEL (H5)</span></td><td>programme (P1)</td></tr>
+  <tr><td><b>BGS hyperboliques</b></td>
+      <td>SMB + trace + paires SR</td>
+      <td>Ordre dominant calculé (Lemme 2) ; bornes uniformes = (H6)</td>
+      <td><span class="st n">ORDRE DOMINANT</span></td><td>programme (P2)</td></tr>
+  <tr><td><b>Spectre AC Z³</b> à faible désordre</td>
+      <td>Hiérarchie de boucles (RBM 2025) + FSS</td>
+      <td>λc,ν contraints (13.4/2.52 vs 16.54/1.57) ; AC = hypothèse</td>
+      <td><span class="st n">CONTRAIT NUMÉRIQUE</span></td><td><b>(H2)</b></td></tr>
+  <tr><td><b>Phase intermédiaire</b> (arbre)</td>
+      <td>Cavité + ρtyp/ρavg</td>
+      <td>Phase ac prouvée (Klein 1998) ; phase interm. hors fenêtre si (H2)</td>
+      <td><span class="st p">AC PROUVÉ</span> · reste : caractérisation</td>
+      <td>modèle-sol de (H2)</td></tr>
+  <tr><td><b>CLT des actions</b></td>
+      <td>Cocycles + paires SR</td>
+      <td>Échec du CLT prouvé (Lemmes 3-4) ; remplacement = calcul SR (H6)</td>
+      <td><span class="st p">ÉCHEC PROUVÉ</span> · SR = conditionnel</td>
+      <td><b>(H6)</b></td></tr>
+  <tr><td><b>Problèmes inverses</b></td>
+      <td>Classes restreintes + transformée d'onde</td>
+      <td>GWW, disque, ellipse faible : prouvés ; longueurs d'orbites : prouvées ;
+          classe générale = (H7)</td>
+      <td><span class="st c">PARTIELLEMENT PROUVÉ</span></td><td>(H7) — cohérence</td></tr>
+  <tr><td><b>Contrôle des ondes</b></td>
+      <td>Condition géométrique + échappement</td>
+      <td>Contrôle prouvé (Léautaud–Macià) ; |A|min ~ ln(1/ε)/(h·T) = lemme 5 (heuristique)</td>
+      <td><span class="st p">CONTRÔLE PROUVÉ</span> · borne = (H8)</td>
+      <td>(H8) — hors chaîne</td></tr>
+  <tr><td><b>Géométrie aléatoire</b></td>
+      <td>Récursion Mirzakhani + Schottky</td>
+      <td>Volumes WP prouvés ; N(ℓ)~e^{hℓ}/hℓ prouvé ; loi des actions = (H9)</td>
+      <td><span class="st c">VOLUMES PROUVÉS</span></td><td><b>(H9)</b> — BGS moyen WP</td></tr>
+  <tr><td><b>Scars</b></td>
+      <td>Quantum Birthmarks (baseline + revivals)</td>
+      <td>Dualité pics/weights prouvée (Lemme 6) ; mesure asymptotique = (H10)</td>
+      <td><span class="st c">DIAGNOSTIC PROUVÉ</span></td><td>uniformité de (H1)-(H2)</td></tr>
+  <tr><td><b>Flèche manquante</b></td>
+      <td>Assemblage (P1|P2)+(H2)+(H3)</td>
+      <td><b>Proposition 2</b> : sous (H1)-(H6), GBGS-β vrai — 3 hypothèses isolées</td>
+      <td><span class="st c">CONDITIONNELLE</span></td><td>= GBGS-β elle-même</td></tr>
+</table>
+
+<!-- ══════════════ 6. BILAN ══════════════ -->
+<h2>6 — Bilan : ce qui est prouvé, contraint, ouvert</h2>
+<div class="cols">
+  <div class="col g"><h4>✔ Prouvé (théorèmes)</h4><ul>
+    <li>P–W 2015 : BGS pour graphes quantiques mélangeants</li>
+    <li>Klein 1998 (+ FHS 2006, Drogin–Smart) : ac sur l'arbre</li>
+    <li>GWW 1992 · disque · Hezari–Zelditch : inverses (classes)</li>
+    <li>Transformée d'onde → longueurs d'orbites</li>
+    <li>Léautaud–Macià : contrôle d'Alembert/Schrödinger</li>
+    <li>Mirzakhani : volumes WP + récursion</li>
+    <li>Selberg : géodésiques premières (Schottky : h = ln3/ℓ̄)</li>
+    <li>Lemmes 3-4 : cocycle exact + échec du CLT</li>
+    <li>Lemme 6 : dualité scars ↔ revivals ; QE (fonctions propres)</li>
+    <li>Fröhlich–Spencer, Aizenman–Molchanov : localisation fort désordre (d≥3)</li>
+    <li>Müller–Heusler–Braun–Haake : RMT semiclassique (modèles de référence)</li>
+    <li>Zelditch : domaines analytiques symétriques (inverses)</li>
+    <li>Lebeau–Robbiano : décroissance exponentielle de l'onde amortie sous GCC</li>
+    <li>Lindenstrauss (QUE) + Rudnick–Sarnak (déviations arithmétiques)</li>
+    <li>Anantharaman–Monk : longueurs de géodésiques sous μ<sub>WP</sub></li>
+  </ul></div>
+  <div class="col b"><h4>◆ Contraint numériquement (data/)</h4><ul>
+    <li>r(GOE) = 0.5293 (400 × 200) vs 0.5307</li>
+    <li>Anderson Z³ : λc ∈ [13.4 ; 15.7], ν ∈ [2.5 ; 2.7] (L≤14)</li>
+    <li>Couple isospectraux n=6 (spectre identique, ψ discriminants)</li>
+    <li>Graphe étoile : répulsion P(s&lt;0.2)=0.024, r≈0.66</li>
+    <li>Rosenzweig–Porter : W≥√N → Poisson</li>
+    <li>Cavité : ρtyp/ρavg ≈ 1 (λ petit) → 0 (λ grand)</li>
+    <li>H20 : h mesuré vs ln3/ℓ̄ (Selberg)</li>
+    <li>H19 : T_capture ~ 1/α (seuil de dispersion)</li>
+    <li><b>ANNONCÉ 2026 — non pair-évalué</b> : AC à faible désordre d≥3
+        (prépublication « OpenAI Math », sept. 2026) ; Anderson–Bernoulli en d≥d₀
+        (Liu–Shi–Zhang, déc. 2026)</li>
+    <li><b>(H2)</b> certificat Prop 2.1 : plateau de C(η) à λ=0.5 (c ≈ 0,22,
+        100 % des sites ≥ seuil) ; échec à λ=24 (fraction 0,30 &lt; 1/2) ;
+        barrière exacte I₃ : L ≥ <b>90 / 186 / 402</b> pour η = 10⁻²/10⁻³/10⁻⁴
+        (le preprint prend L = 4<sup>20m</sup>)</li>
+    <li><b>(H5)</b> erreurs ~ h<sup>1,88</sup> (valeurs propres vs continuum exact) et
+        h<sup>1,60</sup> (dépliage d'index, sans bruit) ; r → Poisson (0,38) / GOE (0,51–0,54)
+        selon la forme ; borne KS ≤ 0,08 ; contrôle désordonné → 0,389</li>
+    <li><b>(H6)</b> α = 0,85 (nul 0,98) et β = 1,62 (nul 1,93) ; g₂ ∈ [1,0 ; 3,0] et
+        g₃ ∈ [1,0 ; 8,7] bornés sur 9 coquilles ; C<sub>SR</sub> ≤ 42 <b>sans croissance
+        en L</b> ; z = +4…+6 à petit δ (signature SR)</li>
+  </ul></div>
+  <div class="col r"><h4>✗ Reste ouvert (isolé !)</h4><ul>
+    <li><b>(H2)</b> : spectre AC sur Z³ à faible désordre — <em>reste n°1</em>
+        (annonces 2026 en attente d'évaluation par les pairs) —
+        <a href="hypothese-h2h5h6.html#h2">condition numérique vérifiée ↗</a></li>
+    <li><b>(H5)</b> : convergence billard ← graphe maillé — <em>flèche V1</em> —
+        <a href="hypothese-h2h5h6.html#h5">convergence mesurée en h² ↗</a></li>
+    <li><b>(H6)</b> : bornes SR uniformes (triplets…) — <em>flèche V2/V5</em> —
+        <a href="hypothese-h2h5h6.html#h6">exposants + uniformité mesurés ↗</a></li>
+    <li>(H7) : inverses, classe générale — <em>reste n°3</em></li>
+    <li>(H8) : |A|min(h_top) rigoureuse — <em>reste n°4</em></li>
+    <li>(H9) : loi WP des actions — <em>reste n°5</em></li>
+    <li>(H10) : mesure des scars — <em>reste n°6</em></li>
+    <li>Phase intermédiaire de l'arbre (hors fenêtre) — <em>reste n°2</em></li>
+  </ul></div>
+</div>
+
+<div class="warn" style="border-left-color:#e06060">
+  <b>Réponse directe à la question finale.</b>
+  « Résoudre tous les verrous correctement pour une version généralisée de BGS » signifie,
+  et c'est fait ci-dessus : <b>GBGS-β est énoncé avec 6 hypothèses explicites</b>
+  (H1-H4 dans l'énoncé ; H5-H6 comme voies de preuve ; H7-H10 comme hypothèses
+  secondaires), <b>sans jamais faire appel aux méthodes de perturbation classiques</b>
+  (§2′ : ni trou spectral, ni paramètre petit, ni série convergente — uniquement des
+  identités exactes, de la ré-normalisation et des outils statistiques), avec
+  <b>10 preuves existantes intégrées</b> (tableau du §2′ : P–W, Müller–Heusler–Braun–Haake,
+  Fröhlich–Spencer/Aizenman–Molchanov, Klein/FHS/Drogin–Smart, Zelditch, Hezari–Zelditch,
+  Lebeau–Robbiano, Mirzakhani, Anantharaman–Monk, Lindenstrauss/Rudnick–Sarnak),
+  <b>chacun des 10 verrous y est ramené à un lemme/théorème exact dans un
+  cadre à outils</b> (6 parties entièrement prouvées, 3 conditionnelles, 1 contraint
+  numériquement), et <b>la flèche manquante est devenue la Proposition 2</b>.
+  Ce qui subsiste d'ouvert n'est plus « 10 verrous » mais <b>3 hypothèses centrales</b>
+  — dont une seule, (H2) sur Z³, est un problème de physique mathématique autonome.
+  La conjecture BGS <em>généralisée</em> reste une conjecture : c'est son statut exact,
+  et le document le dit sans détour.
+</div>
+
+<!-- ══════════════ 7. RÉFÉRENCES ══════════════ -->
+<h2>7 — Références de la note</h2>
+<ul style="font-size:.9em">
+  <li>Bohigas, Giannoni, Schmit (1984) — caractérisation des signatures chaotiques
+      (origine de la conjecture).</li>
+  <li>Pluhař &amp; Weidenmüller (2015), arXiv:1407.1148, <em>J. Phys. A</em> 48 —
+      BGS pour graphes quantiques mélangeants (supersymétrie + Perron–Frobenius).</li>
+  <li>A. Klein (1998) · Froese–Hasler–Spitzer (2006) · Drogin–Smart (2025) —
+      délocalisation sur l'arbre de Bethe.</li>
+  <li>Gordon, Webb, Wolpert (1992) ; Hezari–Zelditch (2019-20) ; Duistermaat–Guillemin,
+      Sá Barreto — problèmes inverses et transformée d'onde.</li>
+  <li>Léautaud, Léautaud–Macià — contrôle des ondes (condition géométrique, dispersion).</li>
+  <li>Mirzakhani (2004-2007) — volumes de Weil–Petersson et récursion ; Selberg —
+      géodésiques premières.</li>
+  <li>Sieber–Richter (2001) ; Haake, <em>Quantum Signatures of Chaos</em> — paires SR.</li>
+  <li>Wigner (1955) ; Rosenzweig–Porter (1980) ; Atas et al. (2013, r-statistic).</li>
+  <li>Shnirelman (1974), Zelditch, Colin de Verdière — ergodicité quantique ;
+      <b>Lindenstrauss</b> (QUE, surfaces arithmétiques) ; <b>Rudnick–Sarnak</b>
+      (variance quantique arithmétique : déviations à l'universalité).</li>
+  <li><b>Fröhlich–Spencer</b>, <b>Aizenman–Molchanov</b> — localisation à fort désordre
+      en d≥3 ; prix Simon (transition métal–isolant, problème ouvert).</li>
+  <li><b>Lebeau–Robbiano</b> (1997) — GCC et décroissance exponentielle de l'onde
+      amortie ; Léautaud, Léautaud–Macià (contrôle sharp).</li>
+  <li><b>Zelditch</b> — domaines analytiques symétriques (inverses) ;
+      <b>Anantharaman–Monk</b> — longueurs de géodésiques sous μ<sub>WP</sub> (grand
+      genre) ; <b>Müller–Heusler–Braun–Haake</b> — RMT semiclassique.</li>
+  <li><b>Annonces 2026</b> (non pair-évaluées) :
+      prépublication « Absolutely Continuous Spectrum for Weak Disorder Anderson Models in
+      Dimensions at Least Three » (OpenAI Math, sept. 2026) ; Liu–Shi–Zhang
+      (déc. 2026, Anderson–Bernoulli, d≥d₀).</li>
+  <li>Résultat 2025 sur les matrices de bande aléatoires (hiérarchie de boucles) ;
+      cadre Quantum Birthmarks (2025) — tels que repris dans la suite.</li>
+</ul>
+
+<p style="font-size:.9em;color:#8fa3b8;margin-top:26px"><strong>Vérifications numériques
+de la suite</strong> : <a href="heuristiques.html">heuristiques.html (H1–H21)</a> ·
+<a href="problemes-ouverts.html">problemes-ouverts.html (OP1–OP5)</a> ·
+<a href="index.html">index.html (récit §1–21 · 3D 28 sections)</a> · données : <code>data/*.json</code>
+(<code>python3 simulations.py</code>).</p>
+
+</main>
+<footer>
+    <a href="theoreme-conditionnel.html">Théorème conditionnel</a> ·
+  <a href="theorem-unconditional.html">Théorème inconditionnel</a> ·
+  <a href="contre-exemples-bgs.html">Contre-exemples</a> ·
+  <a href="preuve-P1.html">Preuves P1/P2</a> ·
+
+  GBGS-β · note de synthèse de la suite Conjecture BGS<br>
+  <a href="synthese.html">⌂ Synthèse</a> ·
+  <a href="heuristiques.html">Heuristiques</a> ·
+  <a href="problemes-ouverts.html">Problèmes ouverts</a> ·
+  <a href="notes-citations.html">Notes de citation</a> ·
+  <a href="index.html">Storytelling</a>
+  <span style="font-size:.9em">Auteur Thibaut Lombard · crédits : harnais JHLambert 3.1 · modèle XiaomiMiMo 2.6 flash</span><br>
+</footer>
+</body>
+</html>

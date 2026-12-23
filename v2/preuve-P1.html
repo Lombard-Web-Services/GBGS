@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voie P1 — preuve complète (transitivité des limites) · Suite BGS</title>
+<link rel="stylesheet" href="suite.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes:true },
+  svg: { fontCache:'global' },
+  options: { skipHtmlTags:['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Suite Conjecture BGS · preuve intégrale de la voie P1</div>
+  <h1>Voie <b>P1</b> — preuve complète, implication par implication</h1>
+  <div class="sub">Pluhař–Weidenmüller ← graphe maillé ← billard : ce qui est prouvé, ce qui est hypothèse, et où passe exactement la frontière</div>
+  <div class="legend">
+    <span class="lg v">PROUVÉ ICI</span>
+    <span class="lg c">THÉORÈME EXTERNE CITÉ</span>
+    <span class="lg o">HYPOTHÈSE (non démontrée)</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="run">
+    <h2>Reproduire cette page</h2>
+    <code>cd bgs &amp;&amp; python3 serveur.py          # → http://localhost:8000/preuve-P1.html
+python3 sim_h5_grille.py         # (H5) ~6,5 min  → data/h5_grille.json
+python3 rapport_resultats.py     # registre       → data/rapport_p1p2.json</code>
+    <p>Les chiffres du tableau « condition numérique » viennent de
+       <code style="display:inline;padding:2px 8px">data/h5_grille.json</code> et de
+       <code style="display:inline;padding:2px 8px">data/rapport_p1p2.json</code>
+       (graines fixes). Les preuves de cette page sont indépendantes des données : ce sont
+       des arguments sur des mesures faibles, vérifiables ligne à ligne.</p>
+  </div>
+
+  <!-- ═══════════════════════════════ CADRE -->
+  <h2 class="sec">0 — Ce que la voie P1 doit prouver</h2>
+  <p>La voie P1 est la suivante : discrétiser le billard $\Omega$ en un graphe quantique
+     maillé $G_h(\Omega)$, appliquer aux approximants le théorème qui <em>existe déjà</em>
+     (Pluhař–Weidenmüller 2015), puis remonter la limite. Le théorème existant fait tout le
+     travail aléatoire ; ce qui manque est le passage « graphe $\to$ billard ». L'objectif
+     de cette page est de montrer que ce passage est <b>exactement</b> une hypothèse, nommée
+     (H5), et qu'une fois (H5) posée, <b>chaque flèche de l'argument est justifiée</b>.</p>
+
+  <div class="claim">
+    <b>Les cinq flèches.</b>
+    <span class="eq">(H1)∧(H3)  ──(A)──►  {G_h(Ω)} est une suite de graphes quantiques mélangeants
+         │                                    │
+         │                                    ▼
+         │                          (B) Thm Pluhař–Weidenmüller
+         │                                    │
+         │                                    ▼
+         │                              P_{G_h} → P₁        (β = 1)
+         │                                    │
+(H5b)  ─┴────────────────────────(C)────────►│
+                                            ▼
+                                   P_{G_h} → P_Ω
+                                            │
+                              (D) unicité de la limite faible   [PROUVÉ]
+                                            ▼
+                                      P_Ω = P₁
+                                            │
+                              (E) continuité de P, r, R₂       [PROUVÉ]
+                                            ▼
+                                   GBGS-β pour Ω (β = 1)</span>
+     Les flèches (A), (C) sont des hypothèses ; (B) est un théorème externe ; (D), (E) sont
+     prouvées ci-dessous.
+  </div>
+
+  <figure>
+    <canvas id="cvTrans" width="1080" height="360"></canvas>
+    <figcaption>Le diagramme de transitivité, tracé en direct. Deux suites de mesures
+      $P_{G_h}$ convergeant vers deux limites différentes est impossible : une suite de mesures
+      de probabilité n'a qu'une seule limite faible. C'est le lemme D, prouvé plus bas, qui
+      autorise la conclusion.</figcaption>
+  </figure>
+
+  <!-- ═══════════════════════════════ THEOREME EXTERNE -->
+  <h2 class="sec" id="pw">1 — Le théorème disponible, et son périmètre exact</h2>
+
+  <div class="proof"><span class="lab">Théorème (Pluhař–Weidenmüller 2015) — théorème externe, cité</span>
+    Pour toute suite de graphes quantiques de Kirchhoff avec $N\to\infty$ sommets, des
+    longueurs d'arêtes bornées et une dynamique classique <b>mélangeante</b>, les espacements
+    dépliés du spectre dans une fenêtre de Heisenberg convergent en loi vers les espacements
+    GOE :
+    $$P_{G_N}(s)\longrightarrow P_1(s),\qquad r\longrightarrow 0{,}5307 .$$
+    <br><br>
+    <b>Périmètre — à respecter.</b> Ce théorème est établi pour la <b>classe orthogonale</b>
+    ($\beta=1$), c'est-à-dire pour les graphes <em>invariants par renversement du temps</em>.
+    Il ne fournit ni la classe unitaire ni la classe symplectique. La lecture du texte sur
+    laquelle s'appuie cette page est donc : <b>$\beta=1$.</b> L'extension aux autres classes
+    est isolée en Proposition 1-β plus loin, et elle n'est <em>pas</em> démontrée ici.
+  </div>
+
+  <h3>Pourquoi c'est un théorème et pas une heuristique</h3>
+  <p>La preuve de Pluhař–Weidenmüller n'est pas un argument de Monte-Carlo : elle représente
+     le résolvant moyenné comme une intégrale sur un modèle $\sigma$ supersymétrique non
+     linéaire et identifie la selle dominante par l'analyse d'un opérateur de
+     Perron–Frobenius agissant sur l'espace des chemins. C'est, à ce jour, la forme la plus
+     générale de la conjecture BGS <em>prouvée</em> pour une classe non triviale de systèmes.
+     Dans la chaîne de cette page, il tient le rôle de « tout le contenu en matrices
+     aléatoires ».</p>
+
+  <div class="open"><span class="lab">Ce que le théorème ne dit pas — trois précisions</span>
+    <b>(i)</b> Il ne dit rien des billards : sa classe, ce sont les graphes métriques à
+    conditions de Kirchhoff.<br>
+    <b>(ii)</b> Il ne dit rien sur $\beta=2$ ni $\beta=4$ (voir Proposition 1-β).<br>
+    <b>(iii)</b> L'hypothèse « mélangeant » n'est pas une hypothèse sur le billard mais sur
+    la <em>suite de graphes</em> : c'est elle qui, dans la famille des approximants, porte
+    à la fois le mélange et la genericité des longueurs d'arêtes. Voir §5.
+  </div>
+
+  <!-- ═══════════════════════════════ APPROXIMANT -->
+  <h2 class="sec" id="approx">2 — L'approximant : $G_h(\Omega)$</h2>
+  <p>Soit $\Omega$ un domaine de billard et $G_h(\Omega)$ le graphe obtenu à partir du schéma
+     à cinq points de Dirichlet de maille $h$ : les sommets sont les points de grille de
+     $\bar\Omega$, les arêtes relient les voisins à distance $h$, et les valeurs hors de
+     $\bar\Omega$ sont nulles. L'opérateur discret est</p>
+  <div class="claim"><span class="eq">(Δ_h u)(x) = h⁻² · Σ_{|e|₁=1} [ u(x+e) − 4u(x) ]      (forme de Kirchhoff)</span></div>
+  <p>Deux faits légitiment l'approximant.</p>
+  <ol>
+    <li><b>C'est un graphe quantique.</b> Le schéma à cinq points est exactement le laplacien
+        de Kirchhoff du graphe de grille dont toutes les longueurs d'arêtes valent $h$, à la
+        factorisation $h$ près : continuité au sommet + somme nulle des dérivées sortantes
+        = théorème de la divergence discret. Les valeurs propres de $-\hbar^{2}\Delta_h$ sont
+        donc les valeurs propres d'un graphe métrique, et le théorème du §1 s'applique à la
+        suite $\{G_h(\Omega)\}_{h\to0}$ <em>si</em> ses hypothèses sont satisfaites.</li>
+    <li><b>Sa dynamique classique est la carte du billard discrétisée.</b> Les réflexions sur
+        $\partial\Omega$ sont reproduites par le stencil de Dirichlet à $O(h)$ par collision :
+        c'est l'argument d'usure (shadowing) élémentaire. <span class="st o">CE N'EST PAS
+        UNE PREUVE DE MÉLANGE</span> — voir (A) et §5.</li>
+  </ol>
+
+  <h3>Les deux corrections de protocole, et pourquoi elles changent les chiffres</h3>
+  <table>
+    <tr><th style="width:22%">Correction</th><th style="width:39%">Défaut mesuré</th>
+        <th style="width:39%">Ce que cela aurait fait croire</th></tr>
+    <tr><td><b>Réflexion affine.</b> Dans $[0,5]\times[0,2]$ la réflexion est
+            $x\mapsto5-x$, pas $x\mapsto-x$.</td>
+        <td>$x\mapsto-x$ n'est pas une symétrie de l'intervalle : la permutation obtenue est
+            l'identité, les quatre secteurs $D_2$ $(\pm,\pm)$ n'étaient pas résolus.</td>
+        <td>Mélanger quatre processus indépendants donne un processus de superposition,
+            apparemment de Poisson : <b>$r=0{,}42$ au lieu de $0{,}53$ sur le stade</b> —
+            on aurait « mesuré » l'échec de (H5) là où il y avait un artefact de protocole.</td></tr>
+    <tr><td><b>Dégénérées accidentelles.</b> rectangle $2\times1$ → rectangle $[0,5]\times[0,2]$.</td>
+        <td>$230$ paires $\lambda_{mn}=\lambda_{m'n'}$ <em>à l'intérieur d'un secteur</em>
+            dans $[80,240]$ (ex. $(4,1)$ et $(2,2)$) → espacements nuls,
+            $r=0{,}31$–$0{,}36$, <b>sous Poisson</b>.</td>
+        <td>On aurait conclu que la discrétisation <em>détruit</em> la statistique, alors que
+            le défaut est le spectre du continuum lui-même. Avec $5/2$ : $73$ paires seulement,
+            et l'erreur de dispersion anisotrope du stencil sépare chaque paire de $3$ à $16$
+            espacements moyens (mesuré).</td></tr>
+  </table>
+
+  <!-- ═══════════════════════════════ H5 -->
+  <h2 class="sec" id="h5">3 — L'énoncé exact de (H5)</h2>
+
+  <div class="open"><span class="lab">Hypothèse (H5) — énoncé exact, en deux parties</span>
+    Soit $P_{G_h}$ la densité d'espacements du graphe maillé et $P_\Omega$ celle du billard,
+    tous deux calculés <em>après résolution des secteurs de symétrie de $\Omega$</em> et
+    dépliement dans la même fenêtre.<br><br>
+    <b>(H5a) héritage.</b> $\{G_h(\Omega)\}_{h\to0}$ est, pour $h$ petit, une suite de graphes
+    quantiques <b>mélangeants</b> sans symétrie exacte supplémentaire, c'est-à-dire une suite
+    à laquelle le théorème du §1 s'applique.<br><br>
+    <b>(H5b) stabilité.</b>
+    $$\sup_{s\geq0}\big|P_{G_h}(s)-P_\Omega(s)\big|\ \xrightarrow[h\to0]{}\ 0
+      \qquad\text{avec un taux explicite en }h .$$
+    Formulé sur les processus de points : le processus empirique des niveaux dépliés de
+    $G_h(\Omega)$ converge faiblement vers celui de $\Omega$.
+    <br><br><em>Relation avec la formulation antérieure.</em> (H5a) était <b>implicite</b>
+    dans l'énoncé précédent (on écrivait « sous (H1) la dynamique de $G_h$ est mélangeante »).
+    La rendre explicite ne change rien à la difficulté : c'est la même hypothèse, mais elle
+    est maintenant <em>localisée</em>, et l'on voit qu'elle est de nature différente de (H5b)
+    — (H5a) porte sur la dynamique des approximants, (H5b) sur leurs statistiques.
+  </div>
+
+  <div class="open"><span class="lab">Ce que (H5) ne dit pas</span>
+    (H5b) ne dit <b>pas</b> que la maille a des statistiques GOE : pour un $\Omega$
+    intégrable, la limite est de Poisson, et c'est exactement ce que la mesure donne
+    (rectangle $r=0{,}379$–$0{,}400$). <b>(H5) est une stabilité, pas une universalité.</b>
+    Une preuve de (H5) ne prouverait donc pas la conjecture seule : elle la rendrait
+    applicable <em>via</em> le théorème du §1 aux systèmes dont (H1), (H3) tiennent.
+  </div>
+
+  <!-- ═══════════════════════════════ PROPOSITION 1 -->
+  <h2 class="sec" id="prop1">4 — Proposition 1 et preuve complète</h2>
+
+  <div class="proof"><span class="lab">Proposition 1 (démontrée) — réduction de la voie P1, classe β = 1</span>
+    Soit $\Omega$ un billard de la famille (domaine borné à bord régulier) tel que
+    <b>(H1)</b> (mélange), <b>(H2)</b> (non-localisation dans la fenêtre), <b>(H3)</b>
+    (genericité) et <b>(H4)</b> ($\beta=1$, c'est-à-dire renversement du temps présent)
+    soient satisfaits, et tels que <b>(H5a)</b> et <b>(H5b)</b> soient satisfaites.
+    Alors, dans la fenêtre de Heisenberg $I_\hbar$,
+    $$P_\Omega\longrightarrow P_1,\qquad r_\Omega\longrightarrow 0{,}5307,
+      \qquad R_{2,\Omega}\longrightarrow R_2^{(1)}\ \text{(au sens des mesures)} .$$
+  </div>
+
+  <div class="proof"><span class="lab">Preuve — cinq étapes, chacune avec sa justification</span>
+    <b>Étape A — les approximants sont dans la classe du théorème.</b>
+    On utilise (H1) et (H3) pour $\Omega$, <b>plus (H5a)</b> : c'est (H5a) qui affirme que
+    la propriété « mélangeant, sans symétrie supplémentaire » se transmet à la famille
+    $\{G_h(\Omega)\}$. Sans (H5a), l'étape est fausse — la maille brute a des longueurs
+    commensurables, et c'est précisément le type d'arithmétique qui fait dévier les
+    statistiques (§5). <b>Justification de l'étape :</b> elle est une traduction d'une
+    hypothèse, pas un calcul ; c'est pourquoi (H5a) figure dans l'énoncé.
+    <br><br>
+    <b>Étape B — le théorème externe s'applique.</b>
+    La suite $\{G_h(\Omega)\}_{h\to0}$ est une suite de graphes de Kirchhoff de
+    $N(h)\to\infty$ sommets, de longueurs d'arêtes bornées ($=h$), mélangeante (étape A),
+    dans la classe $\beta=1$ (H4). Le théorème du §1 donne donc
+    $$P_{G_h}\ \xrightarrow[h\to0]{}\ P_1 .
+      \tag{B}$$
+    <b>Justification :</b> appel direct au théorème cité ; aucune hypothèse supplémentaire
+    n'est consommée. <span class="st c">externe</span>
+    <br><br>
+    <b>Étape C — les approximants convergent vers le billard.</b>
+    C'est (H5b), littéralement :
+    $$P_{G_h}\ \xrightarrow[h\to0]{}\ P_\Omega .
+      \tag{C}$$
+    <b>Justification :</b> hypothèse. <span class="st o">ouverte</span>
+    <br><br>
+    <b>Étape D — la limite est unique.</b>
+    (B) et (C) disent que la <em>même</em> suite de mesures de probabilité sur $\R_+$ a deux
+    limites faibles $P_1$ et $P_\Omega$. Le lemme D ci-dessous donne $P_1=P_\Omega$.
+    <b>Justification :</b> lemme prouvé. <span class="st v">prouvé</span>
+    <br><br>
+    <b>Étape E — de $P$ à $r$ et à $R_2$.</b>
+    $r$ est une fonctionnelle continue et bornée du processus de points (elle dépend de trois
+    points consécutifs), donc elle est continue pour la convergence faible dès que la limite
+    est simple : lemme E ci-dessous. $R_2$ se teste contre des fonctions continues à support
+    compact de la séparation des paires, où la même unicité s'applique.
+    <b>Justification :</b> lemme prouvé + unicité. <span class="st v">prouvé</span>
+    <br><br>
+    <b>Où (H2) est consommée.</b> Nulle part dans (A)–(E) : la chaîne ne mentionne que le
+    mélange et la convergence des statistiques. (H2) intervient <em>en amont</em>, pour que
+    la conclusion soit non triviale : sans elle, $P_\Omega$ peut être de Poisson (localisation
+    d'Anderson, ou $Z$ grand chez Elkamshishy–Greene) et l'implication « (H1)∧(H3)∧(H5)
+    ⟹ $P_1$ » serait fausse. C'est le contenu de la §
+    <a href="theoreme-conditionnel.html#audit">audit de la chaîne</a>.
+    $\square$
+  </div>
+
+  <h3>Les deux lemmes sur lesquels repose la preuve</h3>
+
+  <div class="proof"><span class="lab">Lemme D — unicité de la limite faible (prouvé)</span>
+    Une suite de mesures de probabilité sur un espace métrique séparable n'a qu'une seule
+    limite faible.
+    <br><br>
+    <b>Preuve.</b> Si $\mu_n\Rightarrow\mu$ et $\mu_n\Rightarrow\nu$, alors pour toute
+    fonction continue bornée $f$, $\int f\,d\mu_n\to\int f\,d\mu$ et
+    $\int f\,d\mu_n\to\int f\,d\nu$, donc $\int f\,d\mu=\int f\,d\nu$ pour tout tel $f$.
+    Les fonctions continues bornées séparent les mesures sur un espace métrique
+    séparable (théorème de Riesz–Markov–Kakutani), d'où $\mu=\nu$. $\square$
+    <br><br>
+    <b>Remarque de portée.</b> Ce lemme est <em>la</em> raison pour laquelle la voie P1
+    fonctionne : elle ne calcule pas la limite du billard, elle montre que la limite
+    calculée sur les approximants <em>est</em> celle du billard, dès que celle-ci existe.
+  </div>
+
+  <div class="proof"><span class="lab">Lemme E — continuité des statistiques d'espacement (prouvé)</span>
+    Soit $\xi_n\Rightarrow\xi$ dans l'espace des configurations (topologie vague) et supposons
+    $\xi$ simple presque sûrement. Alors le premier espacement et le ratio $r$ de $\xi_n$
+    convergent en loi vers ceux de $\xi$.
+    <br><br>
+    <b>Preuve.</b> La convergence vague avec simplicité de la limite donne la convergence
+    locale des points ordonnés : si $x_1&lt;_2<\dots$ sont les points de $\xi$, alors pour tout
+    $k$, le $k$-ème point de $\xi_n$ converge en probabilité vers $x_k$ (une collision
+    créerait une violation de la simplicité dans la limite, événement de probabilité nulle).
+    L'espacement $x_{k+1}-x_k$ est une fonction continue de $(x_k,x_{k+1})$ ; le ratio $r$
+    de deux espacements consécutifs est une fonction continue de $(x_k,x_{k+1},x_{k+2})$
+    hors de la diagonale $\{x_{k+1}=x_k\ \text{ou}\ x_{k+2}=x_{k+1}\}$, ensemble de
+    probabilité nulle pour un processus simple. Le théorème de la fonction continue conclut.
+    $\square$
+    <br><br>
+    <b>Pourquoi ce lemme n'est pas décoratif.</b> Sans lui, l'étape E ne porterait que sur
+    $P(s)$ : la Proposition 1 ne dirait rien ni de $r$ ni de $R_2$, et la comparaison avec
+    les mesures de la suite (qui portent toutes sur $r$) serait illégitime.
+  </div>
+
+  <div class="proof"><span class="lab">Lemme E′ — $R_2$ comme fonctionnelle testée (prouvé)</span>
+    Si $\Xi_n\Rightarrow\Xi$ comme processus de points et que les corrélations $R_{2,n}$,
+    $R_2$ existent comme mesures localement finies, alors pour tout $f\in C_c(\R^2)$,
+    $\int f\,dR_{2,n}\to\int f\,dR_2$.
+    <br><br>
+    <b>Preuve.</b> Par définition, $\int f\,dR_{2,n}=
+    \E\big[\sum_{i\neq j}f(x_i,x_j)\big]$. La fonction
+    $\xi\mapsto\sum_{i\neq j}f(x_i,x_j)$ est continue et à support fini dans la topologie
+    vague (le support de $f$ est compact, la configuration est localement finie), donc le
+    théorème de la fonction continue s'applique à la loi de $\Xi_n$. $\square$
+    <br><br>
+    <b>Portée exacte.</b> Ceci donne $R_{2,\Omega}=R_2^{(1)}$ <em>comme mesures</em>, c'est-à-dire
+    après intégration contre un test. La convergence ponctuelle presque partout demande de plus
+    (une régularité du noyau) : c'est la forme usuelle, et elle est celle que les mesures de la
+    suite testent (fenêtre finie, lissage de bande $0{,}05$).
+  </div>
+
+  <!-- ═══════════════════════════════ AUDIT -->
+  <h2 class="sec" id="audit">5 — Tableau d'audit : chaque flèche, son ingrédient, son statut</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:26%">Implication</th>
+        <th style="width:26%">Ingrédient utilisé</th><th style="width:14%">Statut</th>
+        <th style="width:28%">Si on l'enlève</th></tr>
+    <tr><td>A</td><td>(H1)∧(H3) pour $\Omega$ + (H5a) ⟹ les approximants sont dans la
+        classe du théorème</td><td><b>(H5a)</b> héritage du mélange et de la genericité sous
+        discrétisation</td><td><span class="st o">hypothèse</span></td>
+        <td>Le théorème du §1 ne s'applique pas aux $G_h$ : la chaîne ne démarre pas.</td></tr>
+    <tr><td>B</td><td>suite de graphes mélangeants ⟹ $P_{G_h}\to P_1$</td>
+        <td>Théorème Pluhař–Weidenmüller 2015 (supersymétrie + Perron–Frobenius)</td>
+        <td><span class="st c">externe, cité</span></td>
+        <td>On perd tout le contenu « matrices aléatoires » : c'est le seul endroit où il
+            entre.</td></tr>
+    <tr><td>C</td><td>$\sup_s|P_{G_h}-P_\Omega|\to0$</td><td><b>(H5b)</b></td>
+        <td><span class="st o">hypothèse</span></td>
+        <td>Rien n'identifie la statistique du graphe à celle du billard : le théorème
+            ne parle que du graphe.</td></tr>
+    <tr><td>D</td><td>$P_{G_h}\to P_1$ et $P_{G_h}\to P_\Omega$ ⟹ $P_\Omega=P_1$</td>
+        <td>Lemme D (unicité de la limite faible)</td><td><span class="st v">prouvé</span></td>
+        <td>— (c'est un théorème général, sans hypothèse propre au problème)</td></tr>
+    <tr><td>E</td><td>$P_\Omega=P_1$ ⟹ $r_\Omega=0{,}5307$ et $R_{2,\Omega}=R_2^{(1)}$</td>
+        <td>Lemmes E et E′ (continuité, simplicité de la limite)</td>
+        <td><span class="st v">prouvé</span></td>
+        <td>La conclusion ne porterait que sur $P(s)$, pas sur les observables mesurées.</td></tr>
+    <tr><td>F</td><td>la conclusion est <em>non triviale</em></td><td><b>(H2)</b>
+        non-localisation</td><td><span class="st o">hypothèse</span></td>
+        <td>L'implication reste formellement vraie mais conclut vers Poisson autant que vers
+            GOE : elle ne dit plus rien.</td></tr>
+    <tr><td>G</td><td>la classe est bien $\beta=1$</td><td><b>(H4)</b> + périmètre du théorème
+        du §1</td><td><span class="st c">périmètre externe</span></td>
+        <td>Pour $\beta=2,4$ il faut la Proposition 1-β, qui n'est pas démontrée.</td></tr>
+  </table>
+
+  <div class="claim">
+    <b>Lecture du tableau.</b> La voie P1 est <b>entièrement prouvée sauf deux hypothèses</b>,
+    (H5a) et (H5b) — qui sont les deux moitiés d'une seule et même idée (« la discrétisation
+    ne change pas le système ») — plus (H2), qui rend la conclusion non triviale, et le
+    périmètre $\beta=1$ du théorème externe. Aucune étape n'est une boîte noire : les flèches
+    D et E sont des théorèmes élémentaires dont les preuves sont ci-dessus.
+  </div>
+
+  <!-- ═══════════════════════════════ GENERICITE -->
+  <h2 class="sec" id="genericite">6 — La genericité des approximants (le point délicat de (H5a))</h2>
+  <p>Le théorème du §1 est énoncé pour des graphes <em>mélangeants</em>, et dans ce cadre le
+     mélange va de pair avec la genericité des longueurs d'arêtes. Or la maille brute a des
+     longueurs <b>commensurables</b> (toutes égales à $h$). Ce n'est pas un détail : les
+     graphes quantiques arithmétiques sont l'exemple standard d'une classe pour laquelle les
+     statistiques dérivent des matrices aléatoires. Trois issues sont possibles, et aucune
+     n'est démontrée ici :</p>
+  <table>
+    <tr><th style="width:12%">Issue</th><th style="width:44%">Contenu</th>
+        <th style="width:44%">Ce qu'elle coûte</th></tr>
+    <tr><td><b>(a)</b></td><td>Prouver le théorème du §1 pour cette sous-famille
+        arithmétique (toutes arêtes $=h$).</td>
+        <td>Reprendre la preuve supersymétrique en contrôlant la dégénérescence des longueurs ;
+            aucune étape n'est réputée cassée, mais rien n'est écrit.</td></tr>
+    <tr><td><b>(b)</b></td><td>Genericiser la maille : longueurs $h(1+\varepsilon_e)$,
+        $\varepsilon_e$ de densité bornée, puis prouver la stabilité des statistiques sous
+        une telle perturbation.</td>
+        <td>C'est <b>encore (H5b)</b>, avec un second paramètre : la stabilité sous
+            perturbation des arêtes et la stabilité sous raffinement de la maille sont le
+            même type d'énoncé.</td></tr>
+    <tr><td><b>(c)</b></td><td>Montrer que, dans la fenêtre considérée, la commensurabilité
+        n'a pas d'effet visible.</td>
+        <td>C'est la situation <em>mesurée</em> : GOE pour la maille chaotique, Poisson pour
+            la maille intégrable, à toutes les tailles accessibles. C'est une contrainte
+            numérique, pas une preuve.</td></tr>
+  </table>
+  <div class="open"><span class="lab">Statut</span>
+    La lacune logique fait partie de ce qu'il faut prouver : elle est <b>absorbée par (H5a)</b>
+    dans la formulation de §3, ce qui a l'avantage de la rendre visible. Elle n'est pas
+    dissimulée dans « sous (H1), la dynamique de $G_h$ est mélangeante ».
+  </div>
+
+  <!-- ═══════════════════════════════ BETA -->
+  <h2 class="sec" id="beta">7 — Proposition 1-β : l'extension aux classes $\beta=2$ et $\beta=4$</h2>
+  <div class="open"><span class="lab">Proposition 1-β — à démontrer (NON ÉTABLIE ICI)</span>
+    <b>Énoncé.</b> Le théorème du §1 se prolonge aux graphes quantiques <em>sans</em>
+    renversement du temps (classe unitaire, $\beta=2$) et aux graphes avec structure
+    spin/orbitale (classe symplectique, $\beta=4$), avec les mêmes hypothèses de mélange et de
+    genericité, et les mêmes bornes $r_2=0{,}5996$, $r_4=0{,}6744$. <b>Alors</b> la
+    Proposition 1 reste vraie pour $\beta=2,4$ en remplaçant $P_1$ par $P_\beta$.<br><br>
+    <b>Pourquoi c'est une proposition séparée.</b> La preuve de Pluhař–Weidenmüller que nous
+    mobilisons est explicitement une preuve pour la classe orthogonale : la selle du modèle
+    $\sigma$ supersymétrique et l'opérateur de Perron–Frobenius sur les chemins sont écrits
+    pour le groupe orthogonal. Transposer la chaîne aux classes unitaire et symplectique
+    demande de refaire cette analyse pour les autres branches de la super-algèbre — ce qui est
+    un travail indépendant, non réalisé dans ce dossier.<br><br>
+    <b>Conséquence pour l'énoncé général.</b> Sans cette proposition, la voie P1 ne prouve
+    GBGS-β que pour $\beta=1$. L'énoncé général de la conjecture affirme $P\to P_\beta$ pour
+    la classe fixée par (H4) : <b>pour $\beta\neq1$, la voie P1 est conditionnelle en plus de
+    (H2) et (H5) à (H4′) = Proposition 1-β.</b> C'est une hypothèse supplémentaire, et elle
+    est telle quelles dans le tableau d'audit de la
+    <a href="theoreme-conditionnel.html">page du théorème conditionnel</a>.
+  </div>
+
+  <!-- ═══════════════════════════════ MESURE -->
+  <h2 class="sec" id="mesure">8 — La condition numérique, et l'obstacle mesuré</h2>
+  <p>Ces chiffres ne font pas partie de la preuve : ils vérifient que la <em>condition</em>
+     attachée à (H5) est satisfaite aux tailles accessibles, et ils mesurent l'obstacle.
+     Ils viennent de <code>data/h5_grille.json</code>.</p>
+  <table>
+    <tr><th>Observable</th><th>Rectangle $5\times2$ (intégrable)</th>
+        <th>Stade (chaotique)</th><th>Lecture</th></tr>
+    <tr><td>erreur sur les valeurs propres</td><td><b>$\propto h^{1,88}$</b> (réf. = spectre
+        continu exact)</td><td>$\propto h^{1,88}$</td><td>ordre 2 attendu ✓</td></tr>
+    <tr><td>dépliage d'index, sans bruit</td><td><b>$\propto h^{1,60}$</b> —
+        6,02 → 3,10 → 2,19 → 2,04 indices</td><td>—</td><td>borne explicite de (H5b)</td></tr>
+    <tr><td>$r$ par maille (secteurs $D_2$ résolus)</td>
+        <td>0,3996 / 0,3849 / 0,3896 / 0,3791</td><td>0,5384 / 0,5194 / 0,5058</td>
+        <td>Poisson 0,3863 / GOE 0,5307 — la bonne cible pour chaque dynamique ✓</td></tr>
+    <tr><td>$r$ non résolu (artefact)</td><td>0,4004 …</td><td>0,4196 / 0,4125 / 0,4127</td>
+        <td>mélange des secteurs → Poisson artéfact (cf. correction 1)</td></tr>
+    <tr><td>contrôle stade + désordre $\lambda=40$</td><td>—</td><td><b>0,3890</b></td>
+        <td>→ Poisson : le protocole discrimine ✓</td></tr>
+    <tr><td>$d_{KS}$ mesuré</td><td>0,086 – 0,109</td><td>0,000 – 0,087</td>
+        <td>plancher $\approx0{,}05$ pour $n\approx640$</td></tr>
+    <tr><td>borne par dépliage d'index</td><td>≤ <b>0,092 → 0,078 → 0,074 → 0,074</b></td>
+        <td>≤ 0,078 → 0,043</td><td>monotone : c'est elle qui descend</td></tr>
+  </table>
+
+  <div class="verdict">
+    <div class="vh">Voie P1 — verdict</div>
+    <div class="vb">
+      <div class="ok"><h4>Ce qui est prouvé</h4>
+        <ul>
+          <li><b>La Proposition 1</b>, avec ses cinq étapes et ses deux lemmes (unicité,
+              continuité) : preuves intégrales ci-dessus.</li>
+          <li>Le caractère <em>non arbitraire</em> de la réduction : il ne reste, dans la
+              voie P1, que (H5a)+(H5b), (H2), et le périmètre $\beta=1$.</li>
+          <li>Que (H5) est une <b>stabilité</b> et non une universalité : la maille garde la
+              statistique de <em>sa propre</em> dynamique (mesure).</li>
+        </ul></div>
+      <div class="mid"><h4>Ce qui reste à prouver</h4>
+        <ul>
+          <li><b>(H5a)</b> : héritage du mélange et de la genericité sous discrétisation
+              (issues (a), (b), (c) de §6).</li>
+          <li><b>(H5b)</b> : $\sup_s|P_{G_h}-P_\Omega|\to0$ avec un taux, pour toute la classe
+              des billards de Bunimovich/Sinaï.</li>
+          <li><b>Proposition 1-β</b> pour $\beta=2,4$ (§7) — hypothèse supplémentaire de
+              l'énoncé général.</li>
+        </ul></div>
+      <div class="no"><h4>L'obstacle mesuré</h4>
+        <ul>
+          <li><b>Plancher statistique</b> sur $d_{KS}\approx0{,}05$ à $n\approx640$ : pour
+              descendre sous 0,02 il faudrait $\approx3600$ espacements (mailles 1/32+,
+              coût cubique).</li>
+          <li><b>$P_\Omega$ inconnue analytiquement pour le stade</b> : on mesure la
+              convergence <em>entre mailles</em>, pas vers le continuum.</li>
+          <li>Le schéma cinq points n'est asymptotique que pour $kh\leq1$ : la fenêtre
+              valide croît comme $h^{-2}$.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><div class="tag">voisine</div>
+      <h3><a href="preuve-P2.html">Voie P2 — preuve complète</a></h3>
+      <p>La seconde chaîne : diagonale, Lemmes 3–4, structure SR, (H6) en ses deux
+         contraintes.</p></div>
+    <div class="card"><div class="tag">assemblage</div>
+      <h3><a href="theoreme-conditionnel.html">Théorème conditionnel</a></h3>
+      <p>L'assemblage P1 ∨ P2 avec (H2), audit flèche par flèche.</p></div>
+    <div class="card"><div class="tag">mesures</div>
+      <h3><a href="hypothese-h2h5h6.html">(H2)(H5)(H6) — mesures</a></h3>
+      <p>Les 12 figures et les verdicts à trois colonnes.</p></div>
+  </div>
+
+</main>
+
+<footer>
+  Suite BGS · voie P1 — <em>preuve complète de la réduction, hypothèses explicites</em><br>
+  Navigation :
+  <a href="synthese.html">Synthèse</a> ·
+  <a href="theoreme-conditionnel.html">Théorème conditionnel</a> ·
+  <a href="theorem-unconditional.html">Théorème inconditionnel</a> ·
+  <a href="preuve-P2.html">Voie P2</a> ·
+  <a href="contre-exemples-bgs.html">Contre-exemples</a> ·
+  <a href="demonstration-p1p2.html">Démonstration P1/P2</a> ·
+  <a href="paper/GBGS-beta.pdf">Paper</a><br>
+  <span style="font-size:.9em">Auteur Thibaut Lombard · crédits : harnais JHLambert 3.1 · modèle XiaomiMiMo 2.6 flash<br>
+  lancer : <code>python3 serveur.py</code></span>
+</footer>
+
+<script>
+(function(){
+  var c=document.getElementById('cvTrans'); if(!c) return;
+  var g=c.getContext('2d'), W=c.width, H=c.height;
+  g.fillStyle='#07090b'; g.fillRect(0,0,W,H);
+  function node(x,y,w,h,txt,col,fill){
+    g.fillStyle=fill||'#11151a'; g.strokeStyle=col; g.lineWidth=1.6;
+    g.beginPath(); g.rect(x-w/2,y-h/2,w,h); g.fill(); g.stroke();
+    g.fillStyle=col; g.font='14px Courier New'; g.textAlign='center';
+    g.fillText(txt, x, y+5); g.textAlign='left';
+  }
+  function arrow(x1,y1,x2,y2,label,col,dash){
+    g.strokeStyle=col; g.lineWidth=1.8; g.setLineDash(dash||[]);
+    g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); g.setLineDash([]);
+    var a=Math.atan2(y2-y1,x2-x1);
+    g.beginPath(); g.moveTo(x2,y2);
+    g.lineTo(x2-10*Math.cos(a-0.4), y2-10*Math.sin(a-0.4));
+    g.lineTo(x2-10*Math.cos(a+0.4), y2-10*Math.sin(a+0.4));
+    g.closePath(); g.fillStyle=col; g.fill();
+    g.fillStyle=col; g.font='12px Courier New';
+    g.fillText(label,(x1+x2)/2-30,(y1+y2)/2-8);
+  }
+  node(200,80,150,44,'{ G_h(Ω) }','#6a8caf');
+  node(560,60,160,44,'P → P₁ (β=1)','#6fcf6f');
+  node(560,240,160,44,'P → P_Ω','#e0c060');
+  node(890,150,170,44,'P_Ω = P_1','#b49aff');
+  node(200,260,150,44,'(H5b)','#e06060');
+  arrow(275,80,478,64,'(B) P–W','#6fcf6f');
+  arrow(275,100,478,222,'(C)','#e06060',[5,4]);
+  arrow(640,80,812,140,'(D) unicité','#b49aff');
+  arrow(640,230,812,166,'(D)','#b49aff');
+  arrow(200,238,200,110,'','#e06060',[4,4]);
+  g.fillStyle='#5c6b7c'; g.font='11px Georgia';
+  g.fillText('(A) : (H1)∧(H3)∧(H5a) — la suite est dans la classe du théorème', 40, H-14);
+  g.fillStyle='#e06060';
+  g.fillText('flèches rouges = hypothèses · vertes = théorème externe · violet = prouvé ici', 40, H-32);
+})();
+</script>
+
+</body>
+</html>

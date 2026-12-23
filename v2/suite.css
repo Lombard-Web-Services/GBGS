@@ -1,0 +1,93 @@
+/* suite.css — styles partagés des pages de démonstration / preuve
+   Suite Conjecture BGS · Auteur Thibaut Lombard
+   crédits : harnais JHLambert 3.1 · modèle XiaomiMiMo 2.6 flash          */
+  :root{
+    --bg:#0a0c0f; --panel:#11151a; --panel2:#151a21; --line:#232c36;
+    --txt:#dfe7ee; --dim:#8fa3b8; --faint:#5c6b7c;
+    --proved:#6fcf6f; --heur:#e0c060; --open:#e06060; --acc:#6a8caf;
+    --c2:#7fc0ff; --c3:#b49aff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font:15px/1.72 Georgia,'Times New Roman',serif}
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+  header{padding:56px 24px 40px;text-align:center;
+    background:radial-gradient(ellipse at 50% -10%, #16202c 0%, var(--bg) 65%);
+    border-bottom:1px solid var(--line)}
+  .kicker{font-size:.7em;letter-spacing:5px;text-transform:uppercase;color:var(--faint)}
+  h1{font-size:2.4em;font-weight:400;letter-spacing:3px;margin:12px 0 6px;
+    text-shadow:0 0 34px rgba(106,140,175,.35)}
+  h1 b{color:var(--acc);font-weight:400}
+  .sub{font-size:1.05em;color:#a0b0c0;font-style:italic}
+  .legend{margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .lg{font:.66em/1 'Courier New',monospace;letter-spacing:1.4px;padding:6px 12px;border-radius:3px}
+  .lg.v{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .lg.c{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .lg.o{background:#331616;color:var(--open);border:1px solid #562727}
+  main{max-width:1120px;margin:0 auto;padding:36px 24px 70px}
+  .run{background:linear-gradient(135deg,#101820,#0d1117);border:1px solid var(--acc);
+    border-radius:10px;padding:20px 24px;margin-bottom:34px}
+  .run h2{font-size:.95em;letter-spacing:2px;text-transform:uppercase;color:var(--acc);
+    font-weight:400;margin-bottom:8px}
+  .run code{display:block;background:#07090b;border:1px solid var(--line);border-radius:5px;
+    padding:10px 14px;margin:7px 0;font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0;
+    overflow-x:auto;white-space:pre}
+  .run p{font-size:.87em;color:var(--dim)}
+  h2.sec{font-size:.78em;letter-spacing:3px;text-transform:uppercase;color:var(--faint);
+    border-bottom:1px solid var(--line);padding-bottom:8px;margin:44px 0 18px}
+  h3{font-size:1.15em;font-weight:400;margin:22px 0 8px;color:#eef3f7}
+  h4{font-size:.95em;font-weight:400;margin:16px 0 6px;color:var(--acc)}
+  p{margin:.6em 0;color:#c6d2dd;font-size:.94em}
+  ul,ol{margin:.5em 0 .5em 1.4em;color:#c6d2dd;font-size:.94em}
+  li{margin:.3em 0}
+  em{color:var(--heur)} strong{color:var(--acc);font-weight:400}
+  code{font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0}
+  .claim{background:var(--panel2);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;
+    padding:16px 20px;margin:14px 0;font-size:.92em}
+  .claim b{color:#eef3f7;font-weight:400}
+  .claim .eq{display:block;margin-top:8px;font-family:'Courier New',monospace;font-size:.92em;
+    color:#c0d8f0;background:#07090b;border:1px solid var(--line);border-radius:5px;padding:9px 13px;
+    overflow-x:auto;white-space:pre}
+  .proof{background:#0c1410;border:1px solid #1e3a24;border-left:3px solid var(--proved);
+    border-radius:5px;padding:14px 18px;margin:14px 0;font-size:.9em;color:#c9dcc9}
+  .proof b{color:var(--proved)}
+  .proof .lab{font:.66em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--proved);
+    text-transform:uppercase;display:block;margin-bottom:6px}
+  .open{background:#14120a;border:1px solid #4d441f;border-left:3px solid var(--heur);
+    border-radius:5px;padding:14px 18px;margin:14px 0;font-size:.9em;color:#d8cfa8}
+  .open .lab{font:.66em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--heur);
+    text-transform:uppercase;display:block;margin-bottom:6px}
+  .quote{background:#0d1117;border:1px solid var(--line);border-left:3px solid var(--c3);
+    border-radius:0 8px 8px 0;padding:13px 18px;margin:14px 0;font-size:.9em;color:#c3bcdd;font-style:italic}
+  .quote .src{display:block;font-style:normal;font-size:.78em;color:var(--faint);margin-top:7px;
+    letter-spacing:.6px}
+  .verdict{border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:18px}
+  .verdict .vh{background:var(--panel2);padding:10px 18px;font-size:.72em;letter-spacing:2px;
+    text-transform:uppercase;color:var(--acc)}
+  .verdict .vb{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .verdict .vb>div{padding:14px 18px;font-size:.85em;color:var(--dim);border-top:1px solid var(--line)}
+  .verdict .vb>div+div{border-left:1px solid var(--line)}
+  .verdict h4{font-size:.72em;letter-spacing:1.6px;text-transform:uppercase;font-weight:400;
+    margin-bottom:7px}
+  .ok h4{color:var(--proved)} .no h4{color:var(--open)} .mid h4{color:var(--heur)}
+  .verdict ul{margin-left:17px} .verdict li{margin:4px 0}
+  table{border-collapse:collapse;width:100%;font-size:.85em;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--acc);font-weight:400;letter-spacing:.6px}
+  td{color:var(--dim)} td b{color:#eef3f7;font-weight:400}
+  .st{font:.66em/1 'Courier New',monospace;letter-spacing:1px;padding:4px 8px;border-radius:3px;
+    white-space:nowrap}
+  .st.v{background:#15301c;color:var(--proved)} .st.c{background:#332d12;color:var(--heur)}
+  .st.o{background:#331616;color:var(--open)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:18px 20px}
+  .card .tag{font:.62em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--faint);
+    text-transform:uppercase;margin-bottom:7px}
+  .card p{font-size:.85em;color:var(--dim)}
+  .note{font-size:.8em;color:var(--faint);font-style:italic;margin-top:6px}
+  figure{margin:16px 0;background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:14px 16px}
+  figure canvas{width:100%;height:auto;display:block;background:#07090b;border-radius:5px}
+  figcaption{font-size:.8em;color:var(--dim);margin-top:9px;font-style:italic}
+  footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:.78em;color:var(--faint)}
+  footer a{color:var(--acc)}
+  @media (max-width:760px){ h1{font-size:1.7em} }

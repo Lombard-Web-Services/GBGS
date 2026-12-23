@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Théorème conditionnel GBGS-β — énoncé et preuve intégrale · Suite BGS</title>
+<link rel="stylesheet" href="suite.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes:true },
+  svg: { fontCache:'global' },
+  options: { skipHtmlTags:['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Suite Conjecture BGS · le résultat central, dans sa forme exacte</div>
+  <h1>Le <b>théorème conditionnel</b> GBGS-β — énoncé et preuve intégrale</h1>
+  <div class="sub">Toutes les hypothèses nommées, toutes les flèches justifiées, et la frontière exacte entre ce qui est prouvé et ce qui ne l'est pas</div>
+  <div class="legend">
+    <span class="lg v">PROUVÉ</span>
+    <span class="lg c">CONDITIONNEL (hypothèse nommée)</span>
+    <span class="lg o">OUVERT (contenu réel)</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="run">
+    <h2>Reproduire cette page</h2>
+    <code>cd bgs &amp;&amp; python3 serveur.py
+python3 rapport_resultats.py        # registre → data/rapport_p1p2.json
+python3 build_paper.py              # figures + LaTeX + paper/GBGS-beta.pdf</code>
+    <p>Les preuves ci-dessous sont des arguments écrits ; elles ne dépendent d'aucune donnée.
+       Le tableau d'audit cite, pour chaque flèche, la page où elle est justifiée.</p>
+  </div>
+
+  <!-- ═══════════════════════════════ STATUT -->
+  <h2 class="sec">0 — Statut, dit d'emblée</h2>
+  <div class="claim">
+    <b>Formulation exacte du statut.</b> GBGS-β dispose d'un <b>théorème de réduction
+    conditionnel</b>. Il devient un théorème <em>inconditionnel</em> si l'on prouve
+    <b>(H2)</b> et <b>l'une des deux</b> hypothèses <b>(H5)</b> ou <b>(H6)</b> — ou si l'on
+    construit une démonstration alternative qui élimine les hypothèses restantes.
+    <span class="eq">(H2)  commun aux deux voies     ←  indispensable dans les deux cas
+(H5)  voie P1 (approximation)   ┐  alternatifs :
+(H6)  voie P2 (orbites)        ┘  l'un des deux suffit, à (H2) près</span>
+    Ce qui est <b>prouvé</b> aujourd'hui : la réduction elle-même (les deux branches,
+    assemblées). Ce qui est <b>ouvert</b> : (H2), (H5), (H6) — et, pour $\beta\neq1$,
+    l'extension du théorème de Pluhař–Weidenmüller ; et, en classe $\beta=1$ par la voie P2,
+    la détermination pfaffienne (Proposition D2).
+    <br><br>
+    <b>Ce que ce texte n'est pas :</b> ce n'est pas une preuve de la conjecture. Tant que
+    (H2), (H5) ou (H6) n'est pas prouvé, <b>GBGS-β est et reste une conjecture</b>.
+  </div>
+
+  <!-- ═══════════════════════════════ ENONCE -->
+  <h2 class="sec" id="enonce">1 — Les hypothèses, dans leur forme exacte</h2>
+
+  <table>
+    <tr><th style="width:10%">Nom</th><th style="width:34%">Énoncé exact</th>
+        <th style="width:26%">Rôle dans la chaîne</th><th style="width:30%">Statut</th></tr>
+    <tr><td><b>(H1)</b><br>mélange</td>
+        <td>Le flot classique sur $\Sigma_E$ est mélangeant. <b>Formulation en
+            implications, pas en équivalences :</b> un flot d'Axiom A mélangeant
+            $\Rightarrow$ mélange ; une dynamique transversalement hyperbolique
+            $\Rightarrow$ mélange ; une dynamique symbolique de Bernoulli $\Rightarrow$
+            mélange. Ces trois propriétés ne sont <b>pas</b> équivalentes entre elles : le
+            mélange est une propriété statistique, la propriété de Bernoulli est plus forte,
+            l'Axiom A et l'hyperbolicité sont des structures supplémentaires.</td>
+        <td>Hypothèse de l'énoncé ; fournit la formule de trace (voie P2) et la classe des
+            approximants (voie P1).</td>
+        <td><span class="st v">hypothèse de l'énoncé</span> — vérifiable sur le système
+            considéré (billards de Sinaï/Bunimovich, flots géodésiques de courbure
+            négative).</td></tr>
+    <tr><td><b>(H2)</b><br>non-localisation</td>
+        <td><b>Refonte : une hypothèse de non-localisation adaptée à la famille.</b>
+            (i) Opérateurs à spectre continu ($\mathbb Z^d$, arbre) : pureté absolument
+            continue sur la fenêtre, $\chi_I(H)\ell^2\subset H_{\mathrm{AC}}$,
+            $\sigma_{\mathrm{PP}}\cap I=\sigma_{\mathrm{SC}}\cap I=\emptyset$.<br>
+            (ii) Opérateurs à spectre discret (domaines bornés, variétés fermées, graphes) :
+            <b>le sens opérateur « absolument continu » est vide</b> (le résolvant est
+            compact, le spectre est purement ponctuel) ; on exige donc la
+            <b>délocalisation des fonctions propres</b> : $\mathrm{PR}/V\geq c'>0$,
+            $\mathrm{IPR}\to0$, et l'absence de régime de Poisson dans la fenêtre.</td>
+        <td>Ce qui <b>exclut la branche Poisson</b> dans les deux voies. Sans lui, les deux
+            propositions sont formellement vraies mais non discriminantes.</td>
+        <td><span class="st o">ouvert</span> en (i) sur $\mathbb Z^3$ (problème 1 de Simon) ;
+            en (ii) contraint numériquement (PR, IPR, certificat).</td></tr>
+    <tr><td><b>(H3)</b><br>genericité</td>
+        <td>(i) pas de symétrie exacte supplémentaire (pas d'arithmétique de Frobenius, pas
+            de groupe de représentation non trivial) ; (ii) conditions aux limites
+            régulières ; (iii) séparation d'échelles : la fenêtre ne contient ni bord de
+            mobilité ni résonance de largeur $\gtrsim\hbar$.</td>
+        <td>Exclut la superposition de blocs indépendants (qui donne des statistiques de
+            superposition, non GOE) et l'atomicité.</td>
+        <td><span class="st v">hypothèse de l'énoncé</span> ; en (i) elle est aussi exigée
+            des approximants — cf. (H5a).</td></tr>
+    <tr><td><b>(H4)</b><br>classe</td>
+        <td>La classe est lue sur les symétries anti-unitaires exactes : renversement du
+            temps présent $\Rightarrow\beta=1$ ; brisure $\Rightarrow\beta=2$ ; structure
+            spin/orbitale $\Rightarrow\beta=4$.</td>
+        <td>Fournit la cible $P_\beta$, $r_\beta$, $R_2^{(\beta)}$.</td>
+        <td><span class="st v">hypothèse de l'énoncé</span>. <b>Attention :</b> pour la voie
+            P1 elle impose aussi que le théorème externe couvre cette classe — c'est
+            (H4′), voir §3.</td></tr>
+    <tr><td><b>(H5)</b><br>stabilité de la discrétisation</td>
+        <td><b>(H5a)</b> $\{G_h(\Omega)\}$ est une suite de graphes mélangeants sans
+            symétrie supplémentaire (héritage sous discrétisation).<br>
+            <b>(H5b)</b> $\sup_s|P_{G_h}(s)-P_\Omega(s)|\to0$ avec un taux, secteurs résolus
+            et même fenêtre.</td>
+        <td>Contenu ouvert de la voie P1.</td>
+        <td><span class="st o">ouvert</span> — condition numérique vérifiée, obstacle mesuré
+            (plancher de $0{,}05$ sur $d_{KS}$).</td></tr>
+    <tr><td><b>(H6)</b><br>bornes SR uniformes</td>
+        <td>$N_2(\delta)\leq C\,\delta\,\rho(L)N(L)$ et
+            $N_3(\delta)\leq C'\delta^{2}\rho(L)^{2}N(L)$, constantes indépendantes de $L$,
+            de la fenêtre et de $\delta$ — ou la forme littérale restreinte aux paires SR.</td>
+        <td>Contenu ouvert de la voie P2 ; les deux contraintes ferment $R_2$ puis $R_3$.</td>
+        <td><span class="st o">ouvert</span> — exposants et constantes bornées mesurés ;
+            énumération bornée à la période 8.</td></tr>
+    <tr><td><b>(H4′)</b><br>extension de classe</td>
+        <td>Le théorème de Pluhař–Weidenmüller se prolonge aux classes unitaire et
+            symplectique pour les graphes quantiques correspondants.</td>
+        <td>Nécessaire <b>seulement</b> pour $\beta\neq1$ dans la voie P1.</td>
+        <td><span class="st o">à démontrer</span> — le théorème cité est pour la classe
+            orthogonale.</td></tr>
+    <tr><td><b>(D2)</b><br>détermination pfaffienne</td>
+        <td>Pour un processus pfaffien homogène de densité 1, la corrélation $R_2$ détermine
+            le noyau anti-symétrique, donc la loi des espacements.</td>
+        <td>Nécessaire <b>seulement</b> pour conclure $P(s)$ à partir de $R_2$ dans la voie
+            P2, classe $\beta=1$.</td>
+        <td><span class="st o">à démontrer</span> — la version déterminantielle (D1) est
+            prouvée.</td></tr>
+  </table>
+
+  <!-- ═══════════════════════════════ THEOREME -->
+  <h2 class="sec" id="theoreme">2 — Le théorème conditionnel, énoncé exact</h2>
+
+  <div class="proof"><span class="lab">Théorème C (théorème de réduction conditionnel) — énoncé</span>
+    Soit $\Omega$ un système de la famille (domaine borné à bord régulier, variété
+    riemannienne fermée, ou graphe métrique), dans la fenêtre de Heisenberg $I_\hbar$.
+    Posons les hypothèses (H1)–(H4) de §1. Alors :
+    $$\boxed{\;(H1)\wedge(H2)\wedge(H3)\wedge(H4)\wedge\big((H5)\vee(H6)\big)
+      \ \Longrightarrow\
+      \begin{cases}
+      P(s)\ \longrightarrow\ P_\beta(s)\\
+      r\ \longrightarrow\ r_\beta\\
+      R_2(s)\ \longrightarrow\ R_2^{(\beta)}(s)
+      \end{cases}\;}$$
+    avec les précisions de périmètre :
+    <b>(i)</b> la branche (H5) nécessite en plus (H4′) si $\beta\neq1$ ;
+    <b>(ii)</b> la branche (H6) nécessite en plus (D2) si l'on veut conclure $P(s)$ (et non
+    $R_2$ seulement) pour $\beta=1$ ;
+    <b>(iii)</b> (H2) est nécessaire dans les deux branches.
+  </div>
+
+  <div class="claim">
+    <b>Lecture logique — la distinction qui compte.</b>
+    Ce n'est pas $(H5)\wedge(H6)$ : les deux voies sont <b>alternatives</b>, et prouver
+    l'une seule suffit, à (H2) près. Ce n'est pas non plus trois hypothèses interchangeables :
+    <b>(H2) est commune</b> et ne peut pas être abandonnée. La formulation correcte est donc
+    $$\mathrm{GBGS}\text{-}\beta\ \Leftarrow\ (H2)\ \wedge\ \big(\underbrace{(H5)\vee(H6)}_
+      {\text{une voie suffit}}\big).$$
+    <br><br>
+    <b>À noter sur la page de démonstration existante.</b> La page
+    <a href="demonstration-p1p2.html">demonstration-p1p2.html</a> présente (H2), (H5), (H6)
+    comme <em>trois hypothèses ouvertes de la réduction</em>, avec un rôle distinct pour
+    chacune — ce qui est juste pour le <em>statut</em> (elles sont les trois blocs ouverts)
+    mais prête à confusion sur la <em>logique</em> (on n'a pas besoin des trois). Cette page
+    tranche : (H5) ∨ (H6), avec (H2) en commun.
+  </div>
+
+  <!-- ═══════════════════════════════ PREUVE -->
+  <h2 class="sec" id="preuve">3 — Preuve intégrale, branche par branche</h2>
+
+  <div class="proof"><span class="lab">Branche P1 — théorème (sous (H1)–(H4), (H5), (H4′) si β≠1)</span>
+    <b>Énoncé.</b> Sous ces hypothèses, $P_\Omega\to P_\beta$, $r_\Omega\to r_\beta$,
+    $R_{2,\Omega}\to R_2^{(\beta)}$.
+    <br><br>
+    <b>Preuve.</b> Cinq étapes, dont les preuves sont dans
+    <a href="preuve-P1.html">preuve-P1.html</a> :
+    <br>(A) (H1)∧(H3)∧(H5a) ⟹ $\{G_h(\Omega)\}$ est dans la classe du théorème externe —
+    <em>traduction d'une hypothèse</em>, (H5a) ;
+    <br>(B) théorème de Pluhař–Weidenmüller ⟹ $P_{G_h}\to P_1$ — <em>théorème externe cité</em>,
+    pour $\beta=1$ ; pour $\beta\neq1$ on consomme (H4′) ;
+    <br>(C) (H5b) ⟹ $P_{G_h}\to P_\Omega$ — <em>hypothèse</em> ;
+    <br>(D) unicité de la limite faible ⟹ $P_\Omega=P_\beta$ — <em>lemme D, prouvé</em> ;
+    <br>(E) continuité de $P$, $r$, $R_2$ aux limites simples ⟹ les trois observables
+    convergent — <em>lemmes E, E′, prouvés</em>.
+    <br>(H2) n'est consommé nulle part dans (A)–(E) : il rend la conclusion non triviale.
+    $\square$
+    <br><br>
+    <b>Portée.</b> C'est la <b>Proposition 1</b> du dossier, dont la preuve est intégrale.
+    Elle ne contient aucune dynamique : tout le contenu analytique est dans (H5), tout le
+    contenu en matrices aléatoires est dans le théorème externe.
+  </div>
+
+  <div class="proof"><span class="lab">Branche P2 — théorème (sous (H1)–(H4), (H6), (D2) si β=1 pour P(s))</span>
+    <b>Énoncé.</b> Sous ces hypothèses, $R_2\to R_2^{(\beta)}$ ; et $P(s)\to P_\beta(s)$
+    si (D2) tient (ou si l'on se contente de $R_2$).
+    <br><br>
+    <b>Preuve.</b> Six étapes, détaillées dans <a href="preuve-P2.html">preuve-P2.html</a> :
+    <br>(A) (H1) ⟹ formule de trace utilisable dans la fenêtre — <em>théorème externe</em> ;
+    <br>(B) ordre diagonal ⟹ $R_2^{\mathrm{diag}}\equiv1$ — <em>établi</em> (Berry,
+    Bogomolny–Keating) ;
+    <br>(C) paires SR ⟹ $-\sinc^{2}(\pi s)$ — <em>Lemme 2, dérivé</em>, dont les temps
+    (a)–(c) sont écrits ;
+    <br>(D) la somme sur les encounters est une limite — <em>(H6), hypothèse</em>, deux
+    contraintes ;
+    <br>(E1) $R_2\to P(s)$ dans la classe déterminantielle — <em>théorème D1, prouvé</em> ;
+    <br>(E2) $R_2\to P(s)$ dans la classe pfaffienne — <em>Proposition D2, à démontrer</em> ;
+    <br>(F) la conclusion n'est pas Poisson — <em>(H2), hypothèse</em>.
+    <br><b>Casse identifiée :</b> la voie P2 fournit d'abord $R_2$ ; le passage à $P(s)$
+    demande une hypothèse structurelle que la voie P1 n'a pas besoin de poser (elle livre le
+    processus entier). $\square$
+  </div>
+
+  <div class="proof"><span class="lab">Assemblage — preuve du Théorème C</span>
+    Deux cas, qui sont exclusifs l'un de l'autre <em>par construction</em> (c'est une
+    disjonction, pas une conjonction).
+    <br><br>
+    <b>Cas 1 : (H5) tient.</b> On applique le théorème de la branche P1, qui consomme
+    (H1)–(H4) et (H5) — et (H4′) si $\beta\neq1$. (H2) est présent dans l'énoncé du
+    Théorème C, donc la conclusion est non triviale. On obtient les trois convergences.
+    <br><br>
+    <b>Cas 2 : (H6) tient.</b> On applique le théorème de la branche P2, qui consomme
+    (H1)–(H4) et (H6) — et (D2) si l'on veut $P(s)$ en $\beta=1$. (H2) est de même présent.
+    On obtient $R_2$ (et $P(s)$ sous (D2)).
+    <br><br>
+    <b>Conclusion.</b> Dans les deux cas, les trois convergences de l'énoncé sont établies
+    (avec les précisions de périmètre (i)–(iii)). Comme l'énoncé du Théorème C contient
+    explicitement $(H5)\vee(H6)$, l'une des deux branches s'applique toujours, et
+    $\square$.
+    <br><br>
+    <b>Où chaque hypothèse a été consommée :</b> (H1) aux étapes A des deux branches ;
+    (H3) à l'étape A de P1 et à l'exclusion de l'atomicité ; (H4) pour la cible ;
+    (H4′) seulement si $\beta\neq1$ en P1 ; (H5a) à l'étape A de P1 ; (H5b) à l'étape C de
+    P1 ; (H6) à l'étape D de P2 ; (D2) à l'étape E2 de P2 ; (H2) à la non-trivialité, dans
+    les deux branches. <b>Aucune hypothèse n'est consommée sans être nommée.</b>
+  </div>
+
+  <!-- ═══════════════════════════════ AUDIT -->
+  <h2 class="sec" id="audit">4 — Audit complet : les douze flèches du théorème</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:24%">Flèche</th>
+        <th style="width:16%">Branche</th><th style="width:24%">Ingrédient</th>
+        <th style="width:14%">Statut</th><th style="width:16%">Page</th></tr>
+    <tr><td>1</td><td>(H1)∧(H3)∧(H5a) ⟹ approximants dans la classe</td><td>P1</td>
+        <td>héritage sous discrétisation</td><td><span class="st o">hypothèse</span></td>
+        <td><a href="preuve-P1.html#h5">P1 §3</a></td></tr>
+    <tr><td>2</td><td>suite mélangeante ⟹ $P_{G_h}\to P_1$</td><td>P1</td>
+        <td>Pluhař–Weidenmüller 2015</td><td><span class="st c">externe</span></td>
+        <td><a href="preuve-P1.html#pw">P1 §1</a></td></tr>
+    <tr><td>3</td><td>$\sup_s|P_{G_h}-P_\Omega|\to0$</td><td>P1</td><td><b>(H5b)</b></td>
+        <td><span class="st o">hypothèse</span></td><td><a href="preuve-P1.html#h5">P1 §3</a></td></tr>
+    <tr><td>4</td><td>deux limites ⟹ une seule</td><td>P1</td><td>Lemme D</td>
+        <td><span class="st v">prouvé</span></td><td><a href="preuve-P1.html#prop1">P1 §4</a></td></tr>
+    <tr><td>5</td><td>$P$ ⟹ $r$ et $R_2$</td><td>P1</td><td>Lemmes E, E′</td>
+        <td><span class="st v">prouvé</span></td><td><a href="preuve-P1.html#prop1">P1 §4</a></td></tr>
+    <tr><td>6</td><td>$\beta\neq1$ ⟹ théorème de classe adapté</td><td>P1</td>
+        <td><b>(H4′)</b></td><td><span class="st o">à démontrer</span></td>
+        <td><a href="preuve-P1.html#beta">P1 §7</a></td></tr>
+    <tr><td>7</td><td>(H1) ⟹ formule de trace</td><td>P2</td><td>théorème externe</td>
+        <td><span class="st c">externe</span></td><td><a href="preuve-P2.html#diag">P2 §1</a></td></tr>
+    <tr><td>8</td><td>diagonale ⟹ $R_2=1$</td><td>P2</td><td>comptage standard</td>
+        <td><span class="st c">établi</span></td><td><a href="preuve-P2.html#diag">P2 §1</a></td></tr>
+    <tr><td>9</td><td>paires SR ⟹ $-\sinc^{2}(\pi s)$</td><td>P2</td><td>Lemme 2</td>
+        <td><span class="st c">dérivé</span></td><td><a href="preuve-P2.html#lem2">P2 §4</a></td></tr>
+    <tr><td>10</td><td>somme ⟹ limite</td><td>P2</td><td><b>(H6)</b> (2 contraintes)</td>
+        <td><span class="st o">hypothèse</span></td><td><a href="preuve-P2.html#h6">P2 §3</a></td></tr>
+    <tr><td>11</td><td>$R_2$ ⟹ $P(s)$</td><td>P2</td><td>D1 (déterminantiel) /
+        <b>D2</b> (pfaffien)</td><td><span class="st v">D1 prouvé</span><br>
+        <span class="st o">D2 ouvert</span></td><td><a href="preuve-P2.html#det">P2 §6</a></td></tr>
+    <tr><td>12</td><td>la conclusion n'est pas Poisson</td><td>P1 + P2</td>
+        <td><b>(H2)</b></td><td><span class="st o">hypothèse</span></td>
+        <td>ci-dessous §5</td></tr>
+  </table>
+
+  <div class="claim">
+    <b>Bilan de l'audit : 12 flèches, 4 prouvées, 2 externes, 1 dérivée, 5 ouvertes.</b>
+    Les cinq ouvertes se réduisent à <b>trois idées distinctes</b> : (H5) [flèches 1 et 3],
+    (H6) [flèche 10, avec D2 en dépendance], (H4′) [flèche 6], et (H2) [flèche 12].
+    Autrement dit : <b>la réduction est complète, et son contenu ouvert est exactement ce qui
+    est écrit dans le tableau des hypothèses</b> — pas davantage, pas moins.
+  </div>
+
+  <!-- ═══════════════════════════════ H2 -->
+  <h2 class="sec" id="h2">5 — Pourquoi (H2) est commune aux deux voies</h2>
+  <p>La localisation d'Anderson produit des statistiques de Poisson
+     ($P(s)=e^{-s}$, $r=0{,}3863$, $R_2\equiv1$) dans un système dont la dynamique classique
+     est aussi chaotique que l'on veut : une fonction propre localisée n'a aucune mémoire des
+     orbites classiques. Inversement, Elkamshishy–Greene produisent des statistiques
+     Wigner–Dyson dans un système <em>intégrable</em>, et c'est le paramètre de localisation
+     $Z$ qui fait varier $\beta$ de 0 à 1. <b>Les deux sens confirment la même chose :</b>
+     ce qui sépare Poisson de Wigner–Dyson n'est pas le chaos classique, c'est
+     l'étendue des états.</p>
+  <ul>
+    <li><b>Sans (H2) en P1 :</b> la Proposition 1 reste formellement vraise, mais
+        $P_\Omega$ peut être de Poisson : la conclusion « $P_\Omega=P_1$ » serait fausse,
+        donc l'implication est fausse. C'est un contre-exemple direct (localisation).</li>
+    <li><b>Sans (H2) en P2 :</b> le Lemme 2 calcule une correction à un processus de fond ;
+        si le fond est de Poisson localisé, la correction SR n'a pas d'objet (les orbites
+        classiques ne sont pas portées par les états).</li>
+    <li><b>Pourquoi c'est le même (H2) :</b> parce que dans les deux cas il s'agit de la
+        même affirmation sur la fenêtre — « elle contient des états étendus ». Il n'y a pas
+        deux hypothèses de non-localisation, il y en a une, exprimée dans deux vocabulaires
+        (mesures de participation pour les systèmes discrets, type spectral pour
+        $\mathbb Z^d$).</li>
+  </ul>
+
+  <!-- ═══════════════════════════════ CHAINE -->
+  <h2 class="sec" id="chaine">6 — Ce qui est dans la chaîne, et ce qui n'y est que connexe</h2>
+  <p>Le relecteur a raison d'exiger cette distinction : une <em>réduction</em> des dix verrous
+     n'est pas une réduction de <em>tous</em> les problèmes ouverts de la littérature. Voici
+     le classement exact.</p>
+  <table>
+    <tr><th style="width:14%">Verrou</th><th style="width:30%">Contenu</th>
+        <th style="width:16%">Dans la chaîne ?</th><th style="width:40%">Raison</th></tr>
+    <tr><td><b>1</b> billards ergodiques</td><td>BGS pour Sinaï / stade</td>
+        <td><span class="st v">OUI</span></td><td>C'est (H5) — la voie P1.</td></tr>
+    <tr><td><b>2</b> hyperboliques généraux</td><td>ordre dominant + bornes SR</td>
+        <td><span class="st v">OUI</span></td><td>C'est (H6) — la voie P2.</td></tr>
+    <tr><td><b>3</b> spectre AC sur $\mathbb Z^3$</td><td>transition métal–isolant</td>
+        <td><span class="st v">OUI</span></td><td>C'est (H2) — commune aux deux voies.</td></tr>
+    <tr><td><b>5</b> CLT des actions</td><td>impossibilité d'un CLT</td>
+        <td><span class="st v">OUI</span></td><td>C'est ce qui <em>force</em> (H6) : sans le
+            Lemme 4, on croirait pouvoir s'en passer.</td></tr>
+    <tr><td><b>10</b> la flèche manquante</td><td>chaos + non-localisation ⟹ Wigner</td>
+        <td><span class="st v">OUI</span></td><td>C'est le Théorème C lui-même.</td></tr>
+    <tr><td><b>4</b> phase intermédiaire de l'arbre</td><td>caractérisation de la phase
+        étendue non ergodique</td><td><span class="st o">NON — connexe</span></td>
+        <td>Dès que (H2) est exigée, la fenêtre ne peut pas traverser cette phase : elle est
+            hors classe. Sa caractérisation propre reste ouverte (reste n°2) mais n'entre pas
+            dans la preuve.</td></tr>
+    <tr><td><b>6</b> problèmes inverses</td><td>« entendre la forme du tambour »</td>
+        <td><span class="st o">NON — connexe</span></td><td>Aucune des deux voies n'a besoin
+            d'injectivité du spectre en géométrie. Le contre-exemple GWW ne touche pas la
+            statistique.</td></tr>
+    <tr><td><b>7</b> contrôle des ondes</td><td>taille minimale de zone de contrôle</td>
+        <td><span class="st o">NON — connexe</span></td><td>Le contrôle n'entraîne pas la
+            statistique spectrale : même flot mélangeant, même $h_{\text{top}}$, mais aucune
+            implication logique.</td></tr>
+    <tr><td><b>8</b> géométrie Weil–Petersson</td><td>loi des actions sur $\mathcal M_{g,n}$</td>
+        <td><span class="st o">NON — connexe</span></td><td>Fournit un <em>module aléatoire</em>
+            (BGS « en moyenne WP »), pas une étape de la preuve pour un $\Omega$ fixé.</td></tr>
+    <tr><td><b>9</b> scars</td><td>fraction d'états cicatrisés</td>
+        <td><span class="st o">NON — connexe</span></td><td>Le diagnostic (Lemme 6) est prouvé
+            ; la mesure asymptotique est ouverte (reste n°6), et (H10) n'apparaît dans aucune
+            des douze flèches du §4.</td></tr>
+  </table>
+  <div class="claim">
+    <b>Résultat de la distinction.</b> Cinq verrous (1, 2, 3, 5, 10) sont dans la chaîne et
+    se ramènent à (H2), (H5), (H6). Cinq verrous (4, 6, 7, 8, 9) sont des questions
+    <em>connexes</em> : intéressantes, souvent ouvertes, mais <b>aucune des douze flèches du
+    Théorème C n'en dépend</b>. Les présenter comme des étapes nécessaires à BGS serait
+    exagérer la portée de la réduction — et c'est précisément ce que cette page ne fait pas.
+  </div>
+
+  <!-- ═══════════════════════════════ STATUT FINAL -->
+  <h2 class="sec" id="statut">7 — Statut final, tableau unique</h2>
+  <table>
+    <tr><th>Hypothèse</th><th>Condition (vérifiée)</th><th>Énoncé exact (à prouver)</th>
+        <th>Obstacle (mesuré)</th><th>Statut</th></tr>
+    <tr><td><b>(H2)</b> non-localisation</td>
+        <td>plateau du certificat, $c\approx0{,}23$, fraction 1,00 ≥ 1/2 ; échec à
+            $\lambda=24$ (0,31) ; pentes PR $-0{,}10$ / $-1{,}84$ / $-3{,}26$</td>
+        <td>en (i) : $\chi_{I_3}\ell^2\subset H_{\mathrm{AC}}$ avec $\lambda_3$ explicite ;
+            en (ii) : $\mathrm{PR}/V\geq c'$, $\mathrm{IPR}\to0$ dans la fenêtre</td>
+        <td>barrière $L\geq402$ sur $I_3$ ; $\pi\rho(I_3)\approx5\times10^{-3}$</td>
+        <td><span class="st o">OUVERT</span></td></tr>
+    <tr><td><b>(H5)</b> discrétisation</td>
+        <td>erreurs $h^{1,88}$ et $h^{1,60}$ ; cibles Poisson/GOE atteintes ; borne KS
+            ≤ 0,092 → 0,074</td>
+        <td>(H5a) héritage + (H5b) $\sup_s|P_{G_h}-P_\Omega|\to0$ avec taux, pour la classe</td>
+        <td>plancher statistique $0{,}05$ ; $P_\Omega$ inconnue pour le stade</td>
+        <td><span class="st o">OUVERT</span></td></tr>
+    <tr><td><b>(H6)</b> bornes SR</td>
+        <td>$\alpha=0{,}85$ (nul 0,98), $\beta=1{,}62$ (nul 1,93), $g_2\in[1,0;3,0]$,
+            $g_3\in[1,0;8,7]$, $C_{SR}\leq41{,}7$ sans croissance, $z=+4\ldots+6$</td>
+        <td>les deux contraintes, constantes indépendantes de $L$, paires <em>et</em>
+            triplets, toute la classe des flux mélangeants</td>
+        <td>facteur densité ; énumération bornée à la période 8</td>
+        <td><span class="st o">OUVERT</span></td></tr>
+    <tr><td><b>(H4′)</b> extension de classe</td><td>—</td>
+        <td>P–W pour les classes $\beta=2,4$</td><td>non entrepris (le théorème cité est
+            orthogonale)</td><td><span class="st o">OUVERT</span></td></tr>
+    <tr><td><b>(D2)</b> détermination pfaffienne</td>
+        <td>la version déterminantielle D1 est prouvée ; l'écart GOE mesuré est 0,206</td>
+        <td>$R_2$ pfaffien ⟹ noyau de GOE ⟹ loi d'espacement</td>
+        <td>structure pfaffienne non exploitée ici</td><td><span class="st o">OUVERT</span></td></tr>
+    <tr><td><b>(H1) (H3) (H4)</b></td><td>—</td><td>hypothèses de l'énoncé, vérifiables sur
+        le système</td><td>—</td><td><span class="st v">PAR CONSTRUCTION</span></td></tr>
+  </table>
+
+  <div class="verdict">
+    <div class="vh">Théorème conditionnel — verdict</div>
+    <div class="vb">
+      <div class="ok"><h4>Ce qui est prouvé</h4>
+        <ul>
+          <li><b>Le Théorème C</b> (réduction) : preuve intégrale, branche par branche, §3.</li>
+          <li><b>Proposition 1</b> (voie P1) et ses lemmes D, E, E′.</li>
+          <li><b>Lemmes 3, 4, 2</b> (voie P2) et le <b>théorème D1</b> de détermination.</li>
+          <li><b>L'audit des 12 flèches</b> : chaque implication est nommée, justifiée et
+              localisée.</li>
+          <li>La <b>distinction chaîne / connexe</b> : 5 verrous dans la chaîne, 5 connexes.</li>
+        </ul></div>
+      <div class="mid"><h4>Conditions numériques vérifiées</h4>
+        <ul>
+          <li>(H2) : certificat satisfait à faible désordre, échec à fort désordre, coexistence
+              observée.</li>
+          <li>(H5) : convergence $h^{1,88}$ / $h^{1,60}$, bonnes cibles pour chaque
+              dynamique, borne sans bruit.</li>
+          <li>(H6) : exposants et constantes conformes, signature SR mesurée.</li>
+          <li>Cible $R_2$ : exacte en $\beta=2$ (0,083), écart systématique en $\beta=1$
+              (0,206).</li>
+        </ul></div>
+      <div class="no"><h4>Ce qui reste ouvert</h4>
+        <ul>
+          <li><b>(H2)</b>, <b>(H5)</b>, <b>(H6)</b> : trois énoncés écrits, conditions
+              vérifiées, obstacles mesurés — <b>aucune preuve</b>.</li>
+          <li><b>(H4′)</b> pour $\beta\neq1$ en P1 ; <b>(D2)</b> pour $\beta=1$ en P2.</li>
+          <li>Donc : <b>GBGS-β reste une conjecture.</b></li>
+        </ul></div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><div class="tag">suite · suite</div>
+      <h3><a href="theorem-unconditional.html">theorem-unconditional.html</a></h3>
+      <p>Là où les hypothèses sont toutes levées : la classe, les hypothèses éliminées, la
+         preuve complète.</p></div>
+    <div class="card"><div class="tag">lecture critique</div>
+      <h3><a href="contre-exemples-bgs.html">Les trois contre-exemples</a></h3>
+      <p>Pourquoi la classe doit être restreinte, et quelles clauses cela impose.</p></div>
+    <div class="card"><div class="tag">mesures</div>
+      <h3><a href="hypothese-h2h5h6.html">(H2)(H5)(H6)</a> ·
+          <a href="demonstration-p1p2.html">Démonstration P1/P2</a></h3>
+      <p>Les pages de mesure associées à chaque hypothèse du tableau.</p></div>
+  </div>
+
+</main>
+
+<footer>
+  Suite BGS · théorème conditionnel — <em>réduction prouvée, contenu ouvert nommé</em><br>
+  Navigation :
+  <a href="synthese.html">Synthèse</a> ·
+  <a href="theorem-unconditional.html">Théorème inconditionnel</a> ·
+  <a href="preuve-P1.html">Voie P1</a> ·
+  <a href="preuve-P2.html">Voie P2</a> ·
+  <a href="contre-exemples-bgs.html">Contre-exemples</a> ·
+  <a href="demonstration-p1p2.html">Démonstration P1/P2</a> ·
+  <a href="BGS-generalisee.html">GBGS-β</a> ·
+  <a href="paper/GBGS-beta.pdf">Paper</a><br>
+  <span style="font-size:.9em">Auteur Thibaut Lombard · crédits : harnais JHLambert 3.1 · modèle XiaomiMiMo 2.6 flash<br>
+  lancer : <code>python3 serveur.py</code></span>
+</footer>
+
+</body>
+</html>

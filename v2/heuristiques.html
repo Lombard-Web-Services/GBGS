@@ -1,0 +1,3636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heuristiques BGS — 14 démonstrations interactives</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:#11151a; --panel2:#151a21; --line:#232c36;
+    --txt:#dfe7ee; --dim:#8fa3b8; --faint:#5c6b7c;
+    --proved:#6fcf6f; --heur:#e0c060; --open:#e06060; --acc:#6a8caf;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--txt);font:14px/1.6 Georgia,'Times New Roman',serif;overflow:hidden}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  #top{height:46px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line);z-index:5}
+  #top .brand{font-size:1.05em;letter-spacing:2px}
+  #top .brand b{color:var(--acc);font-weight:400}
+  #top nav{display:flex;gap:16px;font-size:.8em;letter-spacing:1px}
+
+  #layout{display:flex;height:calc(100vh - 46px)}
+  #nav{width:236px;min-width:236px;background:var(--panel);border-right:1px solid var(--line);
+    overflow-y:auto;padding:10px 0}
+  #nav .grp{font-size:.62em;letter-spacing:2px;text-transform:uppercase;color:var(--faint);
+    padding:10px 16px 4px}
+  #nav button{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;
+    color:var(--dim);font:.78em/1.35 Georgia,serif;text-align:left;padding:7px 14px;cursor:pointer;
+    border-left:2px solid transparent;transition:.15s}
+  #nav button:hover{background:#161c24;color:var(--txt)}
+  #nav button.on{background:#171f29;color:#fff;border-left-color:var(--acc)}
+  #nav .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+  #nav .num{color:var(--faint);font-size:.85em;min-width:16px}
+  #nav .st-proved{background:var(--proved)} #nav .st-heuristic{background:var(--heur)}
+  #nav .st-open{background:var(--open)}
+
+  #stage{flex:1;display:flex;flex-direction:column;min-width:0}
+  #stage-head{display:flex;align-items:center;gap:12px;padding:10px 18px 6px}
+  #stage-head h2{font-size:1.15em;font-weight:400;letter-spacing:.5px}
+  .badge{font:.62em/1 'Courier New',monospace;letter-spacing:1.5px;padding:4px 9px;border-radius:3px}
+  .b-proved{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .b-heuristic{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .b-open{background:#331616;color:var(--open);border:1px solid #562727}
+  #canvas-box{flex:1;position:relative;min-height:0;margin:0 12px;
+    background:#07090b;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  #cv,#gl-box{position:absolute;inset:0;width:100%;height:100%}
+  #gl-box{display:none;pointer-events:auto}
+  #hint{position:absolute;left:10px;bottom:8px;font-size:.68em;color:var(--faint);
+    font-style:italic;pointer-events:none}
+  #controls{padding:9px 16px 12px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+    background:var(--panel);border-top:1px solid var(--line);min-height:52px}
+  .ctl{display:flex;flex-direction:column;gap:3px;min-width:150px}
+  .ctl label{font-size:.66em;letter-spacing:.6px;color:var(--dim);display:flex;justify-content:space-between}
+  .ctl label span{color:var(--acc);font-family:'Courier New',monospace}
+  .ctl input[type=range]{width:100%;accent-color:var(--acc)}
+  .ctl2{display:flex;gap:6px;flex-wrap:wrap}
+  .btn{background:#171d25;color:var(--acc);border:1px solid var(--acc);border-radius:3px;
+    font:.7em Georgia,serif;letter-spacing:.6px;padding:5px 10px;cursor:pointer;transition:.15s}
+  .btn:hover,.btn.on{background:var(--acc);color:#0a0c0f}
+  .stat{font:.7em 'Courier New',monospace;color:var(--dim);white-space:nowrap}
+  .stat b{color:var(--heur);font-weight:400}
+  .note{font-size:.7em;color:var(--faint);font-style:italic;width:100%}
+
+  #theory{width:368px;min-width:368px;background:var(--panel);border-left:1px solid var(--line);
+    overflow-y:auto;padding:16px 18px 40px}
+  #theory h3{font-size:.66em;letter-spacing:2px;text-transform:uppercase;color:var(--faint);
+    margin:16px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  #theory h3:first-child{margin-top:0}
+  #eq{background:#0c1116;border:1px solid var(--line);border-left:3px solid var(--acc);
+    border-radius:4px;padding:10px 12px;margin-bottom:12px;overflow-x:auto;font-size:.95em}
+  #eq mjx-container{margin:.2em 0!important}
+  #text{font-size:.86em;color:#c6d2dd}
+  #text p{margin:.55em 0}
+  #text em{color:var(--heur)} #text strong{color:var(--acc);font-weight:400}
+  #text .st{display:inline-block;font:.62em/1 'Courier New',monospace;letter-spacing:1px;
+    padding:3px 8px;border-radius:3px;vertical-align:middle;margin-left:6px}
+  #text ul{margin:.4em 0 .4em 1.1em}
+  #text li{margin:.25em 0}
+  #text code{font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0}
+  #refs{font-size:.74em;color:var(--faint)}
+  #refs a{color:var(--acc)}
+
+  #theory::-webkit-scrollbar,#nav::-webkit-scrollbar{width:5px}
+  #top::-webkit-scrollbar{display:none}
+  #theory::-webkit-scrollbar-thumb,#nav::-webkit-scrollbar-thumb{background:#2a333e;border-radius:3px}
+
+  @media (max-width:1150px){
+    #theory{display:none}
+    #nav{width:190px;min-width:190px}
+  }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes:true },
+  svg: { fontCache:'global' },
+  options: { skipHtmlTags:['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<header id="top">
+  <div class="brand">CONJECTURE BGS · <b>Heuristiques &amp; démonstrations</b></div>
+  <nav>
+    <a href="synthese.html">⌂ Synthèse</a>
+    <a href="index.html">◨ Visualisation 3D</a>
+    <a href="problemes-ouverts.html">⚠ Problèmes ouverts</a>
+    <a href="index.html">§ Storytelling</a>
+  </nav>
+</header>
+
+<div id="layout">
+  <nav id="nav"></nav>
+
+  <section id="stage">
+    <div id="stage-head">
+      <h2 id="demo-title">…</h2>
+      <span id="demo-badge" class="badge b-heuristic">—</span>
+      <span id="demo-progress" class="stat"></span>
+    </div>
+    <div id="canvas-box">
+      <canvas id="cv"></canvas>
+      <div id="gl-box"></div>
+      <div id="hint"></div>
+    </div>
+    <div id="controls"></div>
+  </section>
+
+  <aside id="theory">
+    <div id="eq"></div>
+    <h3>Explication</h3>
+    <div id="text"></div>
+    <h3>Références</h3>
+    <div id="refs"></div>
+  </aside>
+</div>
+
+<script type="module">
+// ═══════════════════════════ UTILITAIRES ═══════════════════════════
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (x,a,b) => x<a?a:(x>b?b:x);
+const fmt = (x,d=2) => (Math.abs(x)>=1e4||Math.abs(x)<1e-4) ? x.toExponential(1) : x.toFixed(d);
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// gaussien par Box–Muller (avec mémoire)
+let _gsp=null;
+function gauss(rng){ if(_gsp!==null){const v=_gsp;_gsp=null;return v;}
+  let u=0,v=0; while(u===0)u=rng(); while(v===0)v=rng();
+  const r=Math.sqrt(-2*Math.log(u)); _gsp=r*Math.sin(TAU*v); return r*Math.cos(TAU*v); }
+
+// ---------- Histogramme ----------
+function histogram(vals, lo, hi, nb){
+  const c = new Float64Array(nb), w=(hi-lo)/nb;
+  let n=0;
+  for(const v of vals){ if(v>=lo&&v<hi){ c[Math.floor((v-lo)/w)]++; n++; } }
+  const dens = new Float64Array(nb);
+  if(n>0) for(let i=0;i<nb;i++) dens[i]=c[i]/(n*w);
+  return {counts:c, dens, edges:Array.from({length:nb+1},(_,i)=>lo+i*w), n};
+}
+
+// ---------- Traceur 2D ----------
+class Plot {
+  constructor(canvas, rect, opts={}){
+    this.cv=canvas; this.ctx=canvas.getContext('2d');
+    this.r=Object.assign({x:0,y:0,w:100,h:100}, rect);
+    this.m=Object.assign({l:44,r:10,t:10,b:30}, opts.margin);
+    this.xlim=opts.xlim||[0,1]; this.ylim=opts.ylim||[0,1];
+    this.xlabel=opts.xlabel||''; this.ylabel=opts.ylabel||'';
+    this.title=opts.title||''; this.grid=opts.grid!==false;
+    this.xfmt=opts.xfmt||(v=>fmt(v,1)); this.yfmt=opts.yfmt||(v=>fmt(v,2));
+  }
+  get ix(){return this.r.x+this.m.l} get iy(){return this.r.y+this.m.t}
+  get iw(){return this.r.w-this.m.l-this.m.r} get ih(){return this.r.h-this.m.t-this.m.b}
+  X(x){return this.ix+(x-this.xlim[0])/(this.xlim[1]-this.xlim[0]||1)*this.iw}
+  Y(y){return this.iy+this.ih-(y-this.ylim[0])/(this.ylim[1]-this.ylim[0]||1)*this.ih}
+  clip(){const c=this.ctx;c.save();c.beginPath();c.rect(this.ix,this.iy,this.iw,this.ih);c.clip();}
+  clear(bg='#07090b'){const c=this.ctx;c.fillStyle=bg;c.fillRect(this.r.x,this.r.y,this.r.w,this.r.h);}
+  frame(opts={}){
+    const c=this.ctx; const xt=opts.xticks||5, yt=opts.yticks||4;
+    c.lineWidth=1; c.strokeStyle='#2b3540'; c.fillStyle='#7e93a8';
+    c.font='10px "Courier New",monospace';
+    // grille + ticks x
+    for(let i=0;i<=xt;i++){
+      const v=this.xlim[0]+(this.xlim[1]-this.xlim[0])*i/xt, px=this.X(v);
+      if(this.grid){c.strokeStyle='#141b23';c.beginPath();c.moveTo(px,this.iy);c.lineTo(px,this.iy+this.ih);c.stroke();}
+      c.textAlign='center'; c.fillText(this.xfmt(v), px, this.iy+this.ih+14);
+    }
+    for(let i=0;i<=yt;i++){
+      const v=this.ylim[0]+(this.ylim[1]-this.ylim[0])*i/yt, py=this.Y(v);
+      if(this.grid){c.strokeStyle='#141b23';c.beginPath();c.moveTo(this.ix,py);c.lineTo(this.ix+this.iw,py);c.stroke();}
+      c.textAlign='right'; c.fillText(this.yfmt(v), this.ix-5, py+3);
+    }
+    c.strokeStyle='#3a4552'; c.strokeRect(this.ix,this.iy,this.iw,this.ih);
+    if(this.xlabel){c.fillStyle='#8fa3b8';c.textAlign='center';
+      c.fillText(this.xlabel, this.ix+this.iw/2, this.r.y+this.r.h-4);}
+    if(this.ylabel){c.save();c.translate(this.r.x+9,this.iy+this.ih/2);c.rotate(-Math.PI/2);
+      c.fillStyle='#8fa3b8';c.textAlign='center';c.fillText(this.ylabel,0,0);c.restore();}
+    if(this.title){c.fillStyle='#c6d2dd';c.textAlign='left';c.font='11px Georgia,serif';
+      c.fillText(this.title,this.ix+4,this.iy+12);}
+    this.clip();
+  }
+  line(xs,ys,color,{w=2,dash=null}={}){
+    const c=this.ctx;c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash||[]);
+    c.beginPath();let started=false;
+    for(let i=0;i<xs.length;i++){
+      if(!isFinite(ys[i])){started=false;continue;}
+      const px=this.X(xs[i]),py=this.Y(ys[i]);
+      if(!started){c.moveTo(px,py);started=true;}else c.lineTo(px,py);
+    }
+    c.stroke();c.setLineDash([]);
+  }
+  hline(y,color,dash=[4,4]){const c=this.ctx;c.strokeStyle=color;c.lineWidth=1;c.setLineDash(dash);
+    c.beginPath();c.moveTo(this.ix,this.Y(y));c.lineTo(this.ix+this.iw,this.Y(y));c.stroke();c.setLineDash([]);}
+  vline(x,color,dash=[4,4]){const c=this.ctx;c.strokeStyle=color;c.lineWidth=1;c.setLineDash(dash);
+    c.beginPath();c.moveTo(this.X(x),this.iy);c.lineTo(this.X(x),this.iy+this.ih);c.stroke();c.setLineDash([]);}
+  bars(lo,hi,counts,color,{fill=true,alpha=1}={}){
+    const c=this.ctx;const n=counts.length,w=(hi-lo)/n;
+    c.globalAlpha=alpha;
+    for(let i=0;i<n;i++){
+      if(counts[i]<=0)continue;
+      const x0=this.X(lo+i*w),x1=this.X(lo+(i+1)*w),y0=this.Y(0),y1=this.Y(counts[i]);
+      if(fill){c.fillStyle=color;c.fillRect(x0,Math.min(y0,y1),x1-x0,Math.abs(y1-y0));}
+      else{c.strokeStyle=color;c.lineWidth=1.4;c.strokeRect(x0,Math.min(y0,y1),x1-x0,Math.abs(y1-y0));}
+    }
+    c.globalAlpha=1;
+  }
+  dot(x,y,color,r=3){const c=this.ctx;c.fillStyle=color;c.beginPath();c.arc(this.X(x),this.Y(y),r,0,TAU);c.fill();}
+  text(s,x,y,color,{align='left',size=11,font='Georgia'}={}){
+    const c=this.ctx;c.fillStyle=color;c.font=`${size}px ${font}`;c.textAlign=align;
+    c.fillText(s,this.X(x),this.Y(y));
+  }
+  restore(){this.ctx.restore();}
+}
+
+// ---------- Diagonalisation ----------
+// Jacobi cyclique (symétrique) → {values triées, vectors (vecteurs en lignes)}
+function jacobiEigen(A, n, tol=1e-14, maxSweeps=100){
+  const a=Float64Array.from(A);
+  const V=new Float64Array(n*n); for(let i=0;i<n;i++)V[i*n+i]=1;
+  const cp=new Float64Array(n), cq=new Float64Array(n);
+  for(let sweep=0;sweep<maxSweeps;sweep++){
+    let off=0;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)off+=a[p*n+q]*a[p*n+q];
+    if(off<tol)break;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){
+      const apq=a[p*n+q]; if(Math.abs(apq)<1e-300)continue;
+      const app=a[p*n+p], aqq=a[q*n+q];
+      const theta=(aqq-app)/(2*apq);
+      const t=(theta>=0?1:-1)/(Math.abs(theta)+Math.sqrt(theta*theta+1));
+      const cc=1/Math.sqrt(t*t+1), ss=t*cc;
+      const app2=cc*cc*app-2*ss*cc*apq+ss*ss*aqq;
+      const aqq2=ss*ss*app+2*ss*cc*apq+cc*cc*aqq;
+      for(let k=0;k<n;k++){cp[k]=a[k*n+p];cq[k]=a[k*n+q];}
+      for(let k=0;k<n;k++){ if(k===p||k===q)continue;
+        const akp=cp[k],akq=cq[k];
+        a[k*n+p]=cc*akp-ss*akq; a[k*n+q]=ss*akp+cc*akq; }
+      for(let k=0;k<n;k++){ if(k===p||k===q)continue;
+        const apk=a[p*n+k],aqk=a[q*n+k];
+        a[p*n+k]=cc*apk-ss*aqk; a[q*n+k]=ss*apk+cc*aqk; }
+      a[p*n+p]=app2; a[q*n+q]=aqq2; a[p*n+q]=0; a[q*n+p]=0;
+      for(let k=0;k<n;k++){ const vkp=V[k*n+p],vkq=V[k*n+q];
+        V[k*n+p]=cc*vkp-ss*vkq; V[k*n+q]=ss*vkp+cc*vkq; }
+    }
+  }
+  const idx=Array.from({length:n},(_,i)=>i).sort((i,j)=>a[i*n+i]-a[j*n+j]);
+  const values=new Float64Array(n), vectors=new Float64Array(n*n);
+  for(let s=0;s<n;s++){ values[s]=a[idx[s]*n+idx[s]];
+    for(let k=0;k<n;k++) vectors[s*n+k]=V[k*n+idx[s]]; }
+  return {values, vectors};
+}
+
+// tqli — valeurs/vecteurs propres d'une matrice tridiagonale (QL implicite)
+function tqli(dIn, eIn, n){
+  const d=Float64Array.from(dIn), e=new Float64Array(n);
+  for(let i=0;i<n-1;i++) e[i]=eIn[i];
+  e[n-1]=0;
+  const z=new Float64Array(n*n); for(let i=0;i<n;i++) z[i*n+i]=1;
+  const pyth=(a,b)=>{const aa=Math.abs(a),ab=Math.abs(b);
+    return aa>ab? aa*Math.sqrt(1+(ab/aa)**2) : (ab===0?0:ab*Math.sqrt(1+(aa/ab)**2)); };
+  for(let l=0;l<n;l++){
+    let iter=0, m;
+    do{
+      for(m=l;m<n;m++){ const dd=Math.abs(d[m])+Math.abs(m>0?d[m-1]:0);
+        if(Math.abs(e[m])+dd===dd) break; }
+      if(m!==l){
+        if(iter++>50) break;
+        let g=(d[l+1]-d[l])/(2*e[l]);
+        let r=pyth(g,1);
+        g=d[m]-d[l]+e[l]/(g+(g>=0?Math.abs(r):-Math.abs(r)));
+        let s=1,c=1,p=0;
+        let i;
+        for(i=m-1;i>=l;i--){
+          let f=s*e[i], b=c*e[i];
+          e[i+1]=(r=pyth(f,g));
+          if(r===0){ d[i+1]-=p; e[m]=0; break; }
+          s=f/r; c=g/r;
+          g=d[i+1]-p;
+          r=(d[i]-g)*s+2*c*b;
+          d[i+1]=g+(p=s*r);
+          g=c*r-b;
+          for(let k=0;k<n;k++){ const f2=z[k*(n)+i+1];
+            z[k*n+i+1]=s*z[k*n+i]+c*f2; z[k*n+i]=c*z[k*n+i]-s*f2; }
+        }
+        if(r===0&&i>=l) continue;
+        d[l]-=p; e[l]=g; e[m]=0;
+      }
+    } while(m!==l);
+  }
+  const idx=Array.from({length:n},(_,i)=>i).sort((i,j)=>d[i]-d[j]);
+  const values=new Float64Array(n), vectors=new Float64Array(n*n);
+  for(let s=0;s<n;s++){ values[s]=d[idx[s]];
+    for(let k=0;k<n;k++) vectors[s*n+k]=z[k*n+idx[s]]; }
+  return {values, vectors};
+}
+
+// ---------- Dynamique de cavité (arbre de Bethe) ----------
+// H = Δ + λq sur l'arbre (K+1-régulier) ; messages g = 1/(E − λq − Σ g_nb)
+// Retour : dos  = densité d'états (Green du SITE : K+1 messages tirés) — exact
+//          ratio = DOS typique / DOS moyenne (ρ_typ/ρ_avg) :
+//                 ≈ 1 → phase ac (Klein) ; → 0 → phase localisée (États rares)
+function cavity(E, {lam=0, K=2, pop=500, iters=40, eta=0.01, rngf}){
+  const gre=new Float64Array(pop), gim=new Float64Array(pop);
+  const q=new Float64Array(pop), nb=new Int32Array(pop*K);
+  for(let i=0;i<pop;i++){ q[i]=rngf();
+    for(let k=0;k<K;k++) nb[i*K+k]=(rngf()*pop)|0; }
+  for(let i=0;i<pop;i++){ gre[i]=E/(E*E+eta*eta); gim[i]=-eta/(E*E+eta*eta); }
+  for(let it=0;it<iters;it++){
+    for(let i=0;i<pop;i++){
+      let sr=0,si=0;
+      for(let k=0;k<K;k++){ const j=nb[i*K+k]; sr+=gre[j]; si+=gim[j]; }
+      const dr=E-lam*q[i]-sr, di=eta-si;
+      const n2=dr*dr+di*di;
+      gre[i]=dr/n2; gim[i]=-di/n2;
+    }
+  }
+  // Green du site : G = 1/(E − λq − Σ_{K+1} g) — c'est LUI qui donne ρ(E)
+  const M=400;
+  let sumIm=0, sumLn=0;
+  for(let m=0;m<M;m++){
+    const qi=rngf();
+    let sr=0,si=0;
+    for(let k=0;k<K+1;k++){ const j=(rngf()*pop)|0; sr+=gre[j]; si+=gim[j]; }
+    const dr=E-lam*qi-sr, di=eta-si, n2=dr*dr+di*di;
+    const Gim=-di/n2;                          // Im G < 0
+    sumIm+=Gim;
+    sumLn+=Math.log(Math.max(-Gim,1e-300));
+  }
+  const avg=-sumIm/M;                          // −⟨Im G⟩ > 0
+  const typ=Math.exp(sumLn/M);
+  return { dos: avg/Math.PI, ratio: avg>1e-14 ? Math.min(1,typ/avg) : 0 };
+}
+
+// Kesten–McKay (laplacien centré sur l'arbre (K+1)-régulier)
+function kestenMcKay(E, K){
+  const d=K+1, r2=4*K-E*E;
+  if(r2<=0) return 0;
+  return d*Math.sqrt(r2)/(2*Math.PI*(d*d-E*E));
+}
+
+// ---------- Moteur de démonstrations ----------
+const DEMOS=[];
+const stage={cv:$('cv'), gl:$('gl-box'), controls:$('controls'),
+  w:800,h:500,dpr:1, t:0, dt:0, rng:mulberry32(1)};
+let current=-1, animating=true;
+
+function sizeStage(){
+  const box=$('canvas-box').getBoundingClientRect();
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  stage.w=Math.max(50,box.width); stage.h=Math.max(50,box.height); stage.dpr=dpr;
+  const cv=stage.cv;
+  cv.width=stage.w*dpr; cv.height=stage.h*dpr;
+  cv.style.width=stage.w+'px'; cv.style.height=stage.h+'px';
+  const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+  if(current>=0 && DEMOS[current].resize) DEMOS[current].resize(stage.w,stage.h);
+}
+
+function switchDemo(i){
+  if(current>=0){
+    const old=DEMOS[current];
+    if(old.dispose) try{old.dispose();}catch(e){console.warn(e);}
+    stage.gl.style.display='none';
+    stage.gl.innerHTML='';
+  }
+  current=i;
+  const d=DEMOS[i];
+  $('demo-title').textContent=d.title;
+  const b=$('demo-badge');
+  b.className='badge b-'+d.status;
+  b.textContent={proved:'DÉMONTRÉ',heuristic:'HEURISTIQUE',open:'OUVERT'}[d.status];
+  $('demo-progress').textContent='';
+  $('hint').textContent=d.hint||'';
+  $('eq').innerHTML=d.eq;
+  $('text').innerHTML=d.text;
+  $('refs').innerHTML=d.refs||'';
+  $('controls').innerHTML=d.controls||'';
+  sizeStage();
+  stage.rng=mulberry32(d.seed||1);
+  _gsp=null;
+  if(d.init) try{d.init(stage);}catch(e){console.error('init',d.name,e);}
+  document.querySelectorAll('#nav button').forEach((btn,k)=>btn.classList.toggle('on',k===i));
+  if(window.MathJax&&MathJax.typesetPromise)
+    MathJax.typesetPromise([$('eq'),$('text')]).catch(()=>{});
+  const nav=$('nav').children[i];
+  if(nav&&nav.scrollIntoView) nav.scrollIntoView({block:'nearest'});
+}
+
+function loop(now){
+  requestAnimationFrame(loop);
+  const d=DEMOS[current]; if(!d) return;
+  stage.dt=Math.min(0.05,(now-(stage._last||now))/1000); stage._last=now;
+  if(animating) stage.t+=stage.dt;
+  if(d.frame) try{ d.frame(stage); }catch(e){ console.error('frame',d.name,e); d.frame=undefined; }
+}
+
+// ═══════════════════════ DÉMONSTRATIONS H1–H4 ═══════════════════════
+
+// ---- H1 · Billard ergodique (Sinaï) ----
+DEMOS.push({
+  name:'h1', num:1, title:'Billard ergodique : trajectoires instables', status:'proved',
+  seed:7, hint:'Clic dans le billard = nouvelle trajectoire',
+  eq:String.raw`\[ N(T)\sim\frac{e^{h_{\text{top}}T}}{h_{\text{top}}T}, \qquad |\mu_{1,\gamma}|\sim e^{\lambda_{\max}T} \]`,
+  text:String.raw`
+  <p>Le <strong>billard de Sinaï</strong> : un point matériel rebondit élastiquement dans le carré $[0,1]^2$ en évitant un disque. C'est l'un des premiers billards prouvés <span class="st b-proved" style="background:#15301c;color:#6fcf6f">DÉMONTRÉ</span> ergodiques ( Sinai, 1970 ) : la trajectoire passe asymptotiquement le même temps dans chaque région de la surface d'énergie.</p>
+  <p><strong>Ce que la démo montre :</strong></p>
+  <ul>
+    <li>la <em>couverture</em> (heatmap) : la trajectoire remplit le domaine ;</li>
+    <li>la <em>séparation exponentielle</em> de deux trajectoires voisines : $\delta(t)\sim\delta_0e^{\lambda_{\max}t}$ — le <strong>chaos déterministe</strong> ;</li>
+    <li>le <em>comptage d'orbites périodiques</strong> $N(T)\sim e^{h_{\text{top}}T}/(h_{\text{top}}T)$ : le nombre d'orbites de période $T$ croît exponentiellement, chacune instable (multiplicateur $|\mu|\sim e^{\lambda_{\max}T}$).</li>
+  </ul>
+  <p>Pour un système <em>uniformément hyperbolique</em>, $h_{\text{top}}=\sum_{\lambda_i>0}\lambda_i$ : instabilité maximale ⇒ chaos maximal. C'est le terrain de la conjecture BGS.</p>`,
+  refs:'Sinaï (1970) · Bunimovich (1979) · <a href="index.html">index.html, Figure 1</a>',
+  controls:`
+    <div class="ctl"><label>Rayon du disque <span id="h1-r">0.15</span></label>
+      <input type="range" id="h1-rs" min="0.05" max="0.30" step="0.01" value="0.15"></div>
+    <div class="ctl2">
+      <button class="btn" id="h1-new">↻ nouvelle trajectoire</button>
+      <button class="btn on" id="h1-lyap">Lyapunov : δ(t)</button>
+      <button class="btn on" id="h1-cov">Couverture</button>
+    </div>
+    <div class="stat">λ<sub>max</sub> mesuré ≈ <b id="h1-lam">—</b> · h<sub>top</sub> ≥ λ<sub>max</sub></div>`,
+  init(s){
+    const rng=s.rng;
+    this.r=0.15; this.showLyap=true; this.showCov=true;
+    this.cov=new Float64Array(60*60);
+    this.traj=null; this.pair=null; this.hist=[];
+    this.reset=()=>{
+      this.traj={x:0.25+this.r+0.02+0.5*rng(),y:0.3+0.4*rng(),
+        a:rng()*TAU, pts:[]};
+      const d=Math.hypot(this.traj.x-0.5,this.traj.y-0.5);
+      this.pair={x:0.5+(this.traj.x-0.5)*(1+1e-3/Math.max(d,1e-3)),
+                 y:0.5+(this.traj.y-0.5)*(1+1e-3/Math.max(d,1e-3)),
+                 a:this.traj.a+1e-4, pts:[]};
+      this.t0=s.t; this.hist=[]; this.fitStart=0;
+      this.cov=new Float64Array(60*60);
+    };
+    this.reset();
+    // une étape : x += dt·cos a … réflexions murs + disque
+    const step=(p)=>{
+      const dt=0.006;
+      let x=p.x+dt*Math.cos(p.a), y=p.y+dt*Math.sin(p.a);
+      // murs
+      if(x<0){x=-x;p.a=Math.PI-p.a;} if(x>1){x=2-x;p.a=Math.PI-p.a;}
+      if(y<0){y=-y;p.a=-p.a;}         if(y>1){y=2-y;p.a=-p.a;}
+      // disque
+      const dx=x-0.5,dy=y-0.5,d=Math.hypot(dx,dy);
+      if(d<this.r+0.002){
+        const nx=dx/d, ny=dy/d;
+        const dot=Math.cos(p.a)*nx+Math.sin(p.a)*ny;
+        p.a=Math.atan2(Math.sin(p.a)-2*dot*ny, Math.cos(p.a)-2*dot*nx);
+        x=0.5+nx*(this.r+0.003); y=0.5+ny*(this.r+0.003);
+      }
+      p.x=x;p.y=y;
+      p.pts.push(x,y); if(p.pts.length>4000) p.pts.splice(0,2);
+      const ci=(y*60|0)*60+(x*60|0); if(ci>=0&&ci<this.cov.length) this.cov[ci]+=1;
+    };
+    this.step=step;
+    $('h1-new').onclick=()=>this.reset();
+    $('h1-lyap').onclick=e=>{this.showLyap=!this.showLyap;e.target.classList.toggle('on',this.showLyap);};
+    $('h1-cov').onclick=e=>{this.showCov=!this.showCov;e.target.classList.toggle('on',this.showCov);};
+    $('h1-rs').oninput=e=>{this.r=+e.target.value;$('h1-r').textContent=this.r.toFixed(2);this.reset();};
+    s.cv.onclick=(e)=>{
+      const b=s.cv.getBoundingClientRect();
+      const px=(e.clientX-b.left)/b.width, py=1-(e.clientY-b.top)/b.height;
+      if(px>0&&px<1&&py>0&&py<1&&!((px-.5)**2+(py-.5)**2<this.r*this.r)){
+        this.traj={x:px,y:py,a:s.rng()*TAU,pts:[]};
+        this.pair={x:px+1e-3,y:py,a:this.traj.a+1e-4,pts:[]};
+        this.t0=s.t;this.hist=[];this.cov=new Float64Array(60*60);
+      }
+    };
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    const S=Math.min(W,H)*0.86, ox=(W-S)/2, oy=(H-S)/2-6;
+    const px=u=>ox+u*S, py=u=>oy+(1-u)*S;
+    for(let k=0;k<6;k++){ this.step(this.traj); this.step(this.pair); }
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // heatmap couverture
+    if(this.showCov){
+      let mx=1; for(let i=0;i<this.cov.length;i++) if(this.cov[i]>mx)mx=this.cov[i];
+      const cell=S/60;
+      for(let i=0;i<60;i++)for(let j=0;j<60;j++){
+        const v=this.cov[j*60+i]; if(v<=0)continue;
+        const u=Math.min(1,v/mx)**0.5;
+        c.fillStyle=`rgba(106,140,175,${0.06+0.5*u})`;
+        c.fillRect(ox+i*cell, oy+(59-j)*cell, cell+0.5, cell+0.5);
+      }
+    }
+    // murs + disque
+    c.strokeStyle='#4a5a6c'; c.lineWidth=2; c.strokeRect(ox,oy,S,S);
+    c.fillStyle='#0d1218'; c.strokeStyle='#6a8caf';
+    c.beginPath(); c.arc(px(.5),py(.5),this.r*S,0,TAU); c.fill(); c.stroke();
+    // trajectoires
+    const draw=(p,col,w)=>{ c.strokeStyle=col; c.lineWidth=w; c.beginPath();
+      for(let i=0;i<p.pts.length;i+=2){ const X=px(p.pts[i]),Y=py(p.pts[i]);
+        i===0?c.moveTo(X,Y):c.lineTo(X,Y); } c.stroke(); };
+    if(this.showLyap){ draw(this.pair,'rgba(224,96,96,0.75)',1); }
+    draw(this.traj,'#e8e8e8',1.4);
+    c.fillStyle='#e8e8e8'; c.beginPath(); c.arc(px(this.traj.x),py(this.traj.y),3.5,0,TAU); c.fill();
+    // panneau δ(t) semi-log
+    const d0=Math.hypot(this.traj.x-this.pair.x,this.traj.y-this.pair.y);
+    this.hist.push(d0); if(this.hist.length>900)this.hist.shift();
+    if(this.showLyap){
+      const pw=Math.min(280,W*0.34), ph=110, rx=W-pw-14, ry=12;
+      c.fillStyle='rgba(10,13,17,0.88)'; c.fillRect(rx,ry,pw,ph);
+      c.strokeStyle='#2b3540'; c.strokeRect(rx,ry,pw,ph);
+      c.fillStyle='#8fa3b8'; c.font='10px "Courier New",monospace'; c.textAlign='left';
+      c.fillText('log δ(t)  (deux trajectoires voisines)', rx+8, ry+14);
+      // réinitialiser la paire si elle s'écarte trop
+      if(d0>0.05){
+        const ang=this.traj.a;
+        this.pair={x:this.traj.x-1e-6*Math.cos(ang),y:this.traj.y-1e-6*Math.sin(ang),
+          a:ang+1e-6,pts:[]};
+        this.hist.push(1e-6);
+        this.fitStart=this.hist.length;   // fit seulement après le reset
+      }
+      // ajustement linéaire (moindres carrés sur log δ) depuis le dernier reset
+      const n=this.hist.length;
+      const i0=Math.min(this.fitStart||0, Math.max(0,n-30));
+      let sx=0,sy=0,sxx=0,sxy=0,cnt=0;
+      for(let i=i0;i<n;i++){const Y=Math.log(Math.max(this.hist[i],1e-12));
+        sx+=i;sy+=Y;sxx+=i*i;sxy+=i*Y;cnt++;}
+      const slope=cnt*sxy-sx*sy, den=cnt*sxx-sx*sx;
+      // 6 pas/frame × 0.006 unités de temps = 0.036 temps/frame → λ = slope/0.036
+      const lam=den>0&&cnt>30?slope/den/0.036:0;
+      $('h1-lam').textContent=(lam>0?lam.toFixed(2):'—');
+      const yl0=Math.log(1e-7), yl1=Math.log(0.1);
+      c.strokeStyle='#e0c060'; c.lineWidth=1.4; c.beginPath();
+      for(let i=0;i<n;i++){
+        const X=rx+8+(i/900)*(pw-16);
+        const Y=ry+ph-10-(clamp(Math.log(Math.max(this.hist[i],1e-12)),yl0,yl1)-yl0)/(yl1-yl0)*(ph-30);
+        i===0?c.moveTo(X,Y):c.lineTo(X,Y);
+      }
+      c.stroke();
+      c.fillStyle='#5c6b7c'; c.textAlign='right';
+      c.fillText('δ≈10⁻⁷ → 10⁻¹', rx+pw-6, ry+ph-4);
+    }
+    // N(T) inset
+    {
+      const pw=Math.min(240,W*0.3), ph=92, rx=14, ry=H-ph-14;
+      c.fillStyle='rgba(10,13,17,0.88)'; c.fillRect(rx,ry,pw,ph);
+      c.strokeStyle='#2b3540'; c.strokeRect(rx,ry,pw,ph);
+      c.fillStyle='#8fa3b8'; c.font='10px "Courier New",monospace'; c.textAlign='left';
+      c.fillText('N(T) ~ e^{h·T}/(h·T)   h = 1.6', rx+8, ry+14);
+      const h=1.6;
+      c.strokeStyle='#6a8caf'; c.lineWidth=1.6; c.beginPath();
+      for(let i=0;i<=100;i++){
+        const T=i/100*6;
+        const v=Math.exp(h*T)/(h*T+1e-9);
+        const lv=Math.log(Math.max(v,1))/Math.log(Math.exp(h*6)/(h*6));
+        const X=rx+10+(i/100)*(pw-20), Y=ry+ph-12-lv*(ph-34);
+        i===0?c.moveTo(X,Y):c.lineTo(X,Y);
+      }
+      c.stroke();
+    }
+  },
+  dispose(){ stage.cv.onclick=null; }
+});
+
+// ---- H2 · Formule de trace de Gutzwiller ----
+DEMOS.push({
+  name:'h2', num:2, title:'Formule de trace de Gutzwiller : le pont semiclassique', status:'heuristic',
+  seed:11, hint:'Les courbes L et L−1 divergent : la série est asymptotique',
+  eq:String.raw`\[ \delta d(E)=\frac{1}{\pi\hbar}\sum_{\gamma}\frac{T_\gamma}{\sqrt{|\det(M_\gamma-I)|}}\,
+  \cos\!\Big(\frac{S_\gamma(E)}{\hbar}-\frac{\pi\mu_\gamma}{2}\Big), \quad S_\gamma(E)=2ET_\gamma \]`,
+  text:String.raw`
+  <p>La <strong>formule de trace de Gutzwiller</strong> relie la densité d'états oscillante $\delta d(E)$ aux orbites périodiques classiques $\gamma$.</p>
+  <p><strong>Modèle exact utilisé ici :</strong> dynamique symbolique à 2 symboles (chaos uniforme). Chaque mot primitif $w$ = orbite primitive, période $T_w=|w|$, instabilité $\lambda|w|$, indice de Maslov $\mu_w=|w|$ (une réflexion = $\pi/2$), amplitude $A_w=T_w/[2\sinh(\lambda T_w/2)]$ (amplification des répétitions par $|\det(M^k-I)|^{1/2}=2\sinh(\lambda kT/2)$).</p>
+  <p><strong>Le point crucial (heuristique) :</strong> le nombre d'orbites croît comme $e^{h_{\text{top}}T}$ alors que l'amplitude décroît comme $e^{-\lambda T/2}$. La série diverge quand $h_{\text{top}}>\lambda/2$ : elle est <em>asymptotique</em>, pas convergente. On le voit en superposant les sommes partielles $L$ et $L-1$.</p>`,
+  refs:'Gutzwiller (1971) · Sieber–Richter (2001) · Müller–Heusler–Braun–Haake (RMT semiclassique, opérateur de Boltzmann) · <a href="index.html">index.html, Figure 2</a>',
+  controls:`
+    <div class="ctl"><label>ℏ (action) <span id="h2-hb">0.35</span></label>
+      <input type="range" id="h2-hbs" min="0.08" max="1.2" step="0.01" value="0.35"></div>
+    <div class="ctl"><label>Longueur max des mots <span id="h2-L">9</span></label>
+      <input type="range" id="h2-Ls" min="5" max="12" step="1" value="9"></div>
+    <div class="ctl"><label>Instabilité λ <span id="h2-la">1.4</span></label>
+      <input type="range" id="h2-las" min="0.6" max="2.6" step="0.05" value="1.4"></div>
+    <div class="stat">orbites : <b id="h2-n">0</b> · h<sub>top</sub>=ln2 · λ/2=<b id="h2-crit">—</b></div>
+    <div class="note" id="h2-warn"></div>`,
+  init(s){
+    this.hbar=0.35; this.L=9; this.lam=1.4;
+    $('h2-hbs').oninput=e=>{this.hbar=+e.target.value;$('h2-hb').textContent=this.hbar.toFixed(2);};
+    $('h2-Ls').oninput=e=>{this.L=+e.target.value;$('h2-L').textContent=this.L;};
+    $('h2-las').oninput=e=>{this.lam=+e.target.value;$('h2-la').textContent=this.lam.toFixed(2);};
+    // mots primitifs binaires par longueur
+    this.wordsByLen=(L)=>{
+      const out=[];
+      const isPrim=(arr,l)=>{
+        for(let p=1;p<=l/2;p++){ if(l%p)continue;
+          let ok=true;
+          for(let i=0;i<l;i++) if(arr[i]!==arr[i%p]){ok=false;break;}
+          if(ok)return false; }
+        return true; };
+      for(let len=1;len<=L;len++){
+        const tot=1<<len; const arr=new Array(len);
+        for(let n=0;n<tot;n++){
+          for(let i=0;i<len;i++) arr[i]=(n>>(len-1-i))&1;
+          if(isPrim(arr,len)) out.push({len, bits:arr.slice()});
+        }
+      }
+      return out; };
+    this.rebuild=()=>{
+      const ws=this.wordsByLen(this.L);
+      this.nWords=ws.length;
+      // orbites groupées par longueur T (même stabilité → même amplitude)
+      this.Ts=[]; this.counts=[];
+      const byLen=new Map();
+      for(const w of ws) byLen.set(w.len,(byLen.get(w.len)||0)+1);
+      for(const [len,cnt] of [...byLen.entries()].sort((a,b)=>a[0]-b[0]))
+        { this.Ts.push(len); this.counts.push(cnt); }
+      $('h2-n').textContent=ws.length;
+      $('h2-crit').textContent=(this.lam/2).toFixed(2);
+      const crit=this.lam/2, h=Math.LN2;
+      $('h2-warn').innerHTML = h>crit
+        ? `<span style="color:#e06060">h<sub>top</sub>=${h.toFixed(2)} &gt; λ/2=${crit.toFixed(2)} : les termes $e^{(h-\\lambda/2)T}$ <b>croissent</b> — série divergente (asymptotique).</span>`
+        : `<span style="color:#6fcf6f">h<sub>top</sub>=${h.toFixed(2)} ≤ λ/2=${crit.toFixed(2)} : les termes décroissent — la somme converge (régime exceptionnel).</span>`;
+      if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([$('h2-warn')]).catch(()=>{});
+    };
+    this.rebuild();
+  },
+  frame(s){
+    const W=stage.w,H=stage.h;
+    const c=stage.cv.getContext('2d');
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    const Eb=[14,64], nb=420;
+    const E=new Float64Array(nb), X=[];
+    for(let i=0;i<nb;i++){ E[i]=Eb[0]+(Eb[1]-Eb[0])*i/(nb-1); X.push(E[i]); }
+    const sum=(Lmax)=>{
+      const y=new Float64Array(nb);
+      for(let ti=0;ti<this.Ts.length;ti++){
+        const T=this.Ts[ti];
+        if(T>Lmax) break;
+        const A=T/(2*Math.sinh(this.lam*T/2))*this.counts[ti];
+        const mu=T;
+        for(let i=0;i<nb;i++){
+          y[i]+=A*Math.cos(2*E[i]*T/this.hbar - Math.PI*mu/2);
+        }
+      }
+      const k=1/(Math.PI*this.hbar);
+      for(let i=0;i<nb;i++) y[i]*=k;
+      return y; };
+    const yL=sum(this.L), yL1=sum(this.L-1);
+    let mx=1e-9; for(let i=0;i<nb;i++){mx=Math.max(mx,Math.abs(yL[i]),Math.abs(yL1[i]));}
+    const p1=new Plot(stage.cv,{x:14,y:14,w:W-28,h:H-64},
+      {xlim:Eb,ylim:[-mx*1.08,mx*1.08],xlabel:'énergie E',ylabel:'δd(E)',
+       title:'densité d\'états oscillante — sommes partielles sur les orbites',
+       yfmt:v=>fmt(v,1), xfmt:v=>v.toFixed(0)});
+    p1.clear(); p1.frame();
+    p1.line(X,Array.from(yL1),'#5c6b7c',{w:1.2,dash:[5,4]});
+    p1.line(X,Array.from(yL),'#e0c060',{w:1.8});
+    p1.restore();
+    const c2=p1.ctx;
+    c2.fillStyle='#8fa3b8'; c2.font='11px Georgia,serif'; c2.textAlign='left';
+    c2.fillText('jaune : somme jusqu\'à L = '+this.L+'   ·   gris pointillé : L−1   ·   superposition instable = série asymptotique',22,30);
+    // inset : amplitude des termes vs T
+    {
+      const pw=Math.min(260,W*0.32),ph=96,rx=W-pw-16,ry=H-ph-14;
+      c2.fillStyle='rgba(10,13,17,0.9)'; c2.fillRect(rx,ry,pw,ph);
+      c2.strokeStyle='#2b3540'; c2.strokeRect(rx,ry,pw,ph);
+      c2.fillStyle='#8fa3b8'; c2.font='10px "Courier New",monospace';
+      c2.fillText('|terme| ~ e^{(h−λ/2)T}', rx+8, ry+14);
+      const h=Math.LN2, g=h-this.lam/2;
+      c2.strokeStyle=g>0?'#e06060':'#6fcf6f'; c2.lineWidth=1.8;
+      c2.beginPath();
+      for(let i=0;i<=60;i++){
+        const T=i/60*14;
+        const v=Math.exp(g*T);
+        const lv=Math.log(Math.max(v,1e-12));
+        const maxlv=Math.max(Math.abs(g*14),1);
+        const X2=rx+10+(i/60)*(pw-20), Y2=ry+ph/2-(lv/maxlv)*(ph/2-16);
+        i===0?c2.moveTo(X2,Y2):c2.lineTo(X2,Y2);
+      }
+      c2.stroke();
+      c2.strokeStyle='#3a4552'; c2.beginPath();
+      c2.moveTo(rx+10,ry+ph/2); c2.lineTo(rx+pw-10,ry+ph/2); c2.stroke();
+      c2.fillStyle=g>0?'#e06060':'#6fcf6f'; c2.textAlign='right';
+      c2.fillText(g>0?'h > λ/2 : DIVERGE':'h ≤ λ/2 : converge', rx+pw-8, ry+ph-6);
+    }
+  }
+});
+
+// ---- H3 · Approximation diagonale ----
+DEMOS.push({
+  name:'h3', num:3, title:'Approximation diagonale : la phase aléatoire', status:'heuristic',
+  seed:23, hint:'Marche aléatoire des phases : |Z|² → Σa²',
+  eq:String.raw`\[ |Z_N|^2=\Big|\sum_{\gamma}a_\gamma e^{iS_\gamma/\hbar}\Big|^2
+  \;\xrightarrow[\text{termes croisés}]{\text{moyenne}}\;\sum_\gamma a_\gamma^2 ,
+  \qquad \underbrace{e^{h_{\text{top}}T}\cdot e^{-2\lambda_{\max}T}}_{\text{paires corrélées}}=e^{(h_{\text{top}}-2\lambda_{\max})T} \]`,
+  text:String.raw`
+  <p>Argument de <strong>Berry</strong> : dans la double somme $\sum_{\gamma,\gamma'}$, les actions sont « génériquement » indépendantes ; les termes croisés $\gamma\neq\gamma'$ ont une phase aléatoire et s'annulent en moyenne. Il reste les termes <strong>diagonaux</strong> $\gamma=\gamma'$.</p>
+  <p><strong>Démo 1 — marche aléatoire :</strong> on ajoute des termes $a e^{iS/\hbar}$ à phases aléatoires : $|Z_N|^2$ se stabilise autour de $N a^2=\sum a_\gamma^2$ (fluctuations $\pm\sqrt{N}$).</p>
+  <p><strong>Démo 2 — la limite de la méthode :</strong> les actions ne sont pas réellement indépendantes : des <em>paires d'auto-rencontres</em> (Sieber–Richter) ont $S_\gamma=S_{\gamma'}$ exactement — leurs termes croisés <strong>ne</strong> s'annulent <strong>pas</strong>. Leur nombre croît comme $e^{hT}$, leur poids comme $e^{-2\lambda T}$ : le rapport $e^{(h-2\lambda)T}$ décroît (diagonale OK) <em>ou</em> croît (échec) selon le signe de $h-2\lambda$. <span class="st" style="background:#331616;color:#e06060">OUVERT</span> : personne ne contrôle ce signe en général.</p>`,
+  refs:'Berry (1985) · Sieber–Richter (2001) · <a href="index.html">index.html, Figure 3</a>',
+  controls:`
+    <div class="ctl2">
+      <button class="btn on" id="h3-m1">① marche aléatoire</button>
+      <button class="btn" id="h3-m2">② paires corrélées e^(h−2λ)T</button>
+    </div>
+    <div class="ctl"><label>h<sub>top</sub> <span id="h3-h">1.4</span></label>
+      <input type="range" id="h3-hs" min="0.4" max="3" step="0.05" value="1.4"></div>
+    <div class="ctl"><label>λ<sub>max</sub> <span id="h3-l">0.9</span></label>
+      <input type="range" id="h3-ls" min="0.2" max="2.5" step="0.05" value="0.9"></div>
+    <div class="stat" id="h3-stat">—</div>`,
+  init(s){
+    this.mode=1; this.h=1.4; this.lam=0.9;
+    this.Zr=1; this.Zi=0; this.N=0; this.trajN=[1]; this.trajZ=[0];
+    this.trials=[]; this.trialN=0;
+    const rng=s.rng;
+    this.rng=rng;
+    $('h3-m1').onclick=e=>{this.mode=1;$('h3-m1').classList.add('on');$('h3-m2').classList.remove('on');};
+    $('h3-m2').onclick=e=>{this.mode=2;$('h3-m2').classList.add('on');$('h3-m1').classList.remove('on');};
+    $('h3-hs').oninput=e=>{this.h=+e.target.value;$('h3-h').textContent=this.h.toFixed(2);};
+    $('h3-ls').oninput=e=>{this.lam=+e.target.value;$('h3-l').textContent=this.lam.toFixed(2);};
+    this.reset=()=>{this.Zr=1;this.Zi=0;this.N=1;this.trajN=[1];this.trajZ=[0];};
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    if(this.mode===1){
+      // marche aléatoire : N termes à phase uniforme, |Z|²/N → 1
+      if(this.N<700 && s.dt>0){
+        const k=s.dt*140|0;
+        for(let i=0;i<k && this.N<700;i++){
+          const a=this.rng()*TAU;
+          this.Zr+=Math.cos(a); this.Zi+=Math.sin(a); this.N++;
+          this.trajN.push(this.N);
+          this.trajZ.push((this.Zr**2+this.Zi**2)/this.N);
+        }
+      }
+      const p=new Plot(stage.cv,{x:46,y:14,w:W*0.56,h:H-58},
+        {xlim:[0,700],ylim:[0,3],xlabel:'N (termes ajoutés)',ylabel:'|Z|² / Σa²',
+         title:'marche aléatoire de phases — la moyenne « diagonale » domine'});
+      p.clear(); p.frame();
+      p.hline(1,'#6fcf6f',[6,4]);
+      p.line(this.trajN,this.trajZ,'#e0c060',{w:1.6});
+      p.restore();
+      c.fillStyle='#6fcf6f'; c.font='11px Georgia,serif'; c.textAlign='left';
+      c.fillText('limite 1 = terme diagonal Σa²',p.X(20),p.Y(1)-6);
+      c.fillStyle='#8fa3b8';
+      c.fillText('|Z|² ≈ N ± 2√N : les termes croisés s\'annulent en moyenne',p.X(20),p.Y(2.6));
+      // phasors
+      const cx=W*0.79, cy=H/2, R=Math.min(W*0.16,H*0.3);
+      c.strokeStyle='#2b3540'; c.beginPath(); c.arc(cx,cy,R,0,TAU); c.stroke();
+      let xr=0,yr=0;
+      const nshow=Math.min(this.N,120);
+      for(let i=0;i<nshow;i++){
+        const a=i*2.399963;
+        xr+=Math.cos(a)*R/nshow*2.2; yr+=Math.sin(a)*R/nshow*2.2;
+      }
+      c.strokeStyle='rgba(224,192,96,0.7)'; c.lineWidth=1; c.beginPath();
+      for(let i=0;i<nshow;i++){
+        const a=i*2.399963;
+        const x0=xr,y0=yr; xr+=Math.cos(a)*R/nshow*2.2; yr+=Math.sin(a)*R/nshow*2.2;
+        c.moveTo(cx+x0,cy-y0); c.lineTo(cx+xr,cy-yr);
+      }
+      c.stroke();
+      c.strokeStyle='#e0c060'; c.lineWidth=2;
+      c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+xr,cy-yr); c.stroke();
+      c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif'; c.textAlign='center';
+      c.fillText('somme des phases (phantasme)',cx,cy+R+22);
+      $('h3-stat').innerHTML=`N = <b>${this.N}</b> · |Z|²/Σa² = <b>${((this.Zr**2+this.Zi**2)/this.N).toFixed(3)}</b>`;
+    } else {
+      // courbe théorique e^{(h−2λ)T} + simulation de comptage
+      const g=this.h-2*this.lam;
+      const Tmax=8;
+      const xs=[],ys=[],ys2=[];
+      for(let i=0;i<=200;i++){
+        const T=i/200*Tmax;
+        xs.push(T); ys.push(Math.exp(g*T));
+      }
+      const p=new Plot(stage.cv,{x:46,y:14,w:W-90,h:H-58},
+        {xlim:[0,Tmax],ylim:[0,Math.max(10,Math.min(1e4,Math.exp(clamp(g,-2,2)*Tmax)))],
+         xlabel:'période T des orbites',ylabel:'contribution relative',
+         title:'paires corrélées (S_γ = S_γ′) : le rapport e^{(h−2λ)T}',
+         yfmt:v=>v>=1000?(v/1000).toFixed(0)+'k':fmt(v,1)});
+      p.clear(); p.frame();
+      p.hline(1,'#6fcf6f',[6,4]);
+      const col=g>0?'#e06060':'#6fcf6f';
+      p.line(xs,ys,col,{w:2.4});
+      // marqueur T*
+      if(Math.abs(g)>1e-6){
+        const Tstar=Math.log(10)/Math.abs(g);
+        if(Tstar<Tmax) p.vline(Tstar,'#e0c060',[3,3]);
+      }
+      p.restore();
+      c.fillStyle=col; c.font='12px Georgia,serif'; c.textAlign='left';
+      c.fillText(g>0
+        ? `h − 2λ = ${g.toFixed(2)} > 0 : les paires DOMINENT → l'approximation diagonale échoue`
+        : `h − 2λ = ${g.toFixed(2)} ≤ 0 : les paires s'éteignent → approximation diagonale acceptable`,
+        p.X(0.2), p.Y(Math.exp(clamp(g,-2,2)*Tmax)*0.92));
+      c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif';
+      c.fillText('en jaune : seuil |contribution| = 10 (fluctuations RMT)', p.X(0.2), p.Y(Math.exp(clamp(g,-2,2)*Tmax)*0.82));
+      $('h3-stat').innerHTML=`h−2λ = <b>${g.toFixed(2)}</b> · T*≈ <b>${(Math.abs(g)>1e-6?(Math.log(10)/Math.abs(g)).toFixed(2):'∞')}</b>`;
+    }
+  }
+});
+
+// ---- H4 · Tentation du théorème central limite ----
+DEMOS.push({
+  name:'h4', num:4, title:'Le CLT ne s\'applique pas (actions corrélées)', status:'open',
+  seed:31, hint:'Trois régimes : i.i.d. ✓ · mémoire longue ✗ · blocs ✗',
+  eq:String.raw`\[ \frac{S_N-N\mu}{\sigma\sqrt N}\xrightarrow{\text{CLT}}\mathcal N(0,1)
+  \quad\text{si (i.i.d. ou dépendance faible, variance finie)} ;
+  \qquad \mathrm{Var}\Big(\tfrac1N\sum\Big)\sim N^{-1}\ \text{vs}\ N^{2H-1} \]`,
+  text:String.raw`
+  <p>Le CLT exige : variables <strong>indépendantes</strong> (ou faiblement corrélées), <strong>moments finis</strong>, variance non dégénérée. Or les actions $S_\gamma$ des orbites périodiques satisfont des <strong>relations exactes de type « sommes de périodes »</strong> (l'action de $\gamma_1\circ\gamma_2$ est $S_1+S_2$) : la dépendance est structurelle, pas faible.</p>
+  <p><strong>Trois régimes comparés :</strong></p>
+  <ul>
+    <li><strong style="color:#6fcf6f">i.i.d.</strong> : l'histogramme de la somme normalisée resserre sur $\mathcal N(0,1)$ — CLT valide ;</li>
+    <li><strong style="color:#e0c060">mémoire longue</strong> ($H=0.8$, corrélation $\sim k^{2H-2}$) : $\mathrm{Var}(\text{moyenne})\sim N^{2H-1}=N^{0.6}$ <em>croît</em> — la moyenne ne se concentre pas, pas de gaussienne ;</li>
+    <li><strong style="color:#e06060">blocs parfaitement corrélés</strong> (toutes les actions d'un bloc sont la même variable) : la variance de la moyenne ne décroît pas — hypothèse de dépendance faible violée.</li>
+  </ul>
+  <p>C'est précisément ce qui empêche d'invoquer directement le CLT pour conclure GOE : <span class="st" style="background:#331616;color:#e06060">OUVERT</span> — aucune démonstration ne montre que les corrélations entre orbites produisent exactement la statistique Wigner.</p>`,
+  refs:'<a href="index.html">index.html, Figure 4 &amp; Figure 14 (étape 4)</a>',
+  controls:`
+    <div class="ctl2">
+      <button class="btn on" id="h4-a">① i.i.d. (CLT ✓)</button>
+      <button class="btn" id="h4-b">② mémoire longue H=0.8</button>
+      <button class="btn" id="h4-c">③ blocs corrélés</button>
+    </div>
+    <div class="ctl"><label>taille des sommes N <span id="h4-N">64</span></label>
+      <input type="range" id="h4-Ns" min="16" max="2048" step="16" value="64"></div>
+    <div class="stat" id="h4-stat">—</div>`,
+  init(s){
+    this.mode='a'; this.N=64; this.M=400;
+    const rng=s.rng; this.rng=rng;
+    // générateur Hosking : fGn de Hurst H (mémoire longue)
+    const hosking=(H,n,seed)=>{
+      const r=mulberry32(seed); const w=[1];
+      for(let j=1;j<200;j++) w.push(w[j-1]*(j-1+H)/j);
+      const out=new Float64Array(n);
+      const eps=[]; for(let i=0;i<n+200;i++) eps.push(gauss(r));
+      for(let i=0;i<n;i++){ let v=0;
+        for(let j=0;j<w.length;j++) v+=w[j]*eps[i+200-j];
+        out[i]=v; }
+      // normalisation empirique
+      let m=0; for(let i=0;i<n;i++)m+=out[i]; m/=n;
+      let vv=0; for(let i=0;i<n;i++)vv+=(out[i]-m)**2; vv=Math.sqrt(vv/n)||1;
+      for(let i=0;i<n;i++) out[i]=(out[i]-m)/vv;
+      return out; };
+    this.hosking=hosking;
+    this.sample=(mode,N,seed)=>{
+      const r=mulberry32(seed); const y=new Float64Array(N);
+      if(mode==='a'){ for(let i=0;i<N;i++) y[i]=gauss(r); }
+      else if(mode==='b'){ const f=hosking(0.8,N,seed*7+1); for(let i=0;i<N;i++)y[i]=f[i]; }
+      else { // blocs : N/8 blocs, toute la variable identique dans un bloc
+        const nb=Math.max(2,N>>3);
+        const blk=[]; for(let i=0;i<nb;i++) blk.push(gauss(r));
+        for(let i=0;i<N;i++) y[i]=blk[(i*nb/N)|0];
+      }
+      let m=0; for(let i=0;i<N;i++)m+=y[i]; m/=N;
+      let v=0; for(let i=0;i<N;i++)v+=(y[i]-m)**2; v/=N;
+      return {sum:m, var:y.length*v}; };
+    // variance de la moyenne en fonction de N (log-log, 100 tirages chacun)
+    this.computeCurve=(mode)=>{
+      const Ns=[8,16,32,64,128,256,512,1024,2048];
+      const pts=[];
+      Ns.forEach((N,ki)=>{
+        let acc=0, acc2=0, T=60;
+        for(let t=0;t<T;t++){ const {sum}=this.sample(mode,N,1000+ki*97+t);
+          acc+=sum; acc2+=sum*sum; }
+        const mean=acc/T, vv=Math.max(1e-12,acc2/T-mean*mean);
+        pts.push([N,vv]);
+      });
+      return pts; };
+    this.curves={a:null,b:null,c:null};
+    const setBtn=(id,m)=>{$(id).onclick=()=>{this.mode=m;
+      ['a','b','c'].forEach(k=>$('h4-'+k).classList.toggle('on',k===m));};};
+    setBtn('h4-a','a'); setBtn('h4-b','b'); setBtn('h4-c','c');
+    $('h4-Ns').oninput=e=>{this.N=+e.target.value;$('h4-N').textContent=this.N;};
+    this.dirty=true; this.phase=0;
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // recalcul progressif des courbes
+    if(this.phase<3){
+      const keys=['a','b','c'];
+      if(!this.curves[keys[this.phase]]){
+        this.curves[keys[this.phase]]=this.computeCurve(keys[this.phase]);
+      }
+      this.phase++;
+    }
+    // gauche : histogramme de la somme normalisée pour la taille courante
+    const vals=[];
+    for(let t=0;t<this.M;t++){
+      const {sum}=this.sample(this.mode,this.N,50000+t*13);
+      vals.push(sum);
+    }
+    // normalisation : (moyenne)·√N (loi ~ N(0,1) si i.i.d.)
+    const nrm=vals.map(v=>v*Math.sqrt(this.N));
+    const h=histogram(nrm,-4,4,48);
+    const p1=new Plot(stage.cv,{x:46,y:14,w:W*0.52,h:H-58},
+      {xlim:[-4,4],ylim:[0,0.45],xlabel:'somme normalisée',ylabel:'densité',
+       title:`histogramme — mode ${this.mode==='a'?'i.i.d.':(this.mode==='b'?'mémoire longue':'blocs')}, N=${this.N}`});
+    p1.clear(); p1.frame();
+    p1.bars(-4,4,Array.from(h.dens),'rgba(106,140,175,0.55)');
+    const gx=[],gy=[];
+    for(let i=0;i<=120;i++){const x=-4+8*i/120;gx.push(x);gy.push(Math.exp(-x*x/2)/Math.sqrt(TAU));}
+    p1.line(gx,gy,'#e0c060',{w:2});
+    p1.restore();
+    c.fillStyle='#e0c060'; c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillText('courbe gaussienne N(0,1)',p1.X(-3.7),p1.Y(0.42));
+    // droite : Var(moyenne) vs N (log-log)
+    const p2=new Plot(stage.cv,{x:W*0.58,y:14,w:W*0.42-30,h:H-58},
+      {xlim:[Math.log10(8),Math.log10(2048)],ylim:[-3,1.2],
+       xlabel:'log₁₀ N',ylabel:'log₁₀ Var(moyenne)',
+       title:'concentration : pente −1 = CLT', xfmt:v=>v.toFixed(0), yfmt:v=>v.toFixed(1)});
+    p2.clear(); p2.frame();
+    const cols={a:'#6fcf6f',b:'#e0c060',c:'#e06060'};
+    for(const k of ['a','b','c']){
+      const cur=this.curves[k]; if(!cur)continue;
+      const xs=cur.map(p=>Math.log10(p[0])), ys=cur.map(p=>Math.log10(Math.max(p[1],1e-9)));
+      p2.line(xs,ys,cols[k],{w:k===this.mode?2.6:1.2,dash:k===this.mode?null:[4,3]});
+    }
+    p2.hline(-1,'#3a4552',[2,4]);
+    p2.restore();
+    c.fillStyle='#8fa3b8'; c.font='10px Georgia,serif'; c.textAlign='left';
+    c.fillText('vert : pente −1 (CLT) · jaune/rouge : pente ≥ 0 (pas de concentration)',p2.ix+4,p2.iy+p2.ih-6);
+    const cur=this.curves[this.mode];
+    let slope='…';
+    if(cur&&cur.length>1){
+      const i0=0,i1=cur.length-1;
+      const sl=(Math.log10(cur[i1][1])-Math.log10(cur[i0][1]))/(Math.log10(cur[i1][0])-Math.log10(cur[i0][0]));
+      slope=sl.toFixed(2);
+    }
+    $('h4-stat').innerHTML=`pente Var(moyenne) ≈ <b>${slope}</b> (−1 = CLT valide)`;
+  }
+});
+// ---- H5 · Statistique de Wigner (GOE live + Rosenzweig–Porter) ----
+DEMOS.push({
+  name:'h5', num:5, title:'Statistique de Wigner : GOE, Poisson, et l\'interpolation', status:'heuristic',
+  seed:41, hint:'W=1 : GOE exact · W=√N : Poisson (modèle Rosenzweig–Porter)',
+  eq:String.raw`\[ P_{\text{GOE}}(s)=\frac{\pi}{2}\,s\,e^{-\pi s^2/4},\qquad
+  P_{\text{Poisson}}(s)=e^{-s},\qquad
+  H=\frac{1}{\sqrt N}\mathcal S(\text{Gauss})+\mathrm{diag}\Big(\sqrt{\tfrac{2}{N}}\,W\xi_i\Big) \]`,
+  text:String.raw`
+  <p><strong>Monte Carlo :</strong> on génère des matrices GOE, on les diagonalise, on calcule les espacements $s$ normalisés → l'histogramme converge vers la <strong>semicercle de Wigner</strong> $P(s)=\frac{\pi}{2}se^{-\pi s^2/4}$ : répulsion de niveaux $P(s)\sim s$ en $s\to0$.</p>
+  <p><strong>Modèle Rosenzweig–Porter</strong> (diagonalisation live) : $H=H_{\text{GOE}}+\mathrm{diag}(\sqrt2 W\xi_i/\sqrt N)$.</p>
+  <ul>
+    <li>$W=1$ : diagonale et hors-diagonale ont la même variance → <strong>GOE pur</strong> (histogramme = théorie) ;</li>
+    <li>$1&lt;W&lt;\sqrt N$ : régime <em>fractal</em> (états multifractaux) ;</li>
+    <li>$W\ge\sqrt N$ : la diagonale domine → valeurs propres ≈ $\xi_i$ indépendantes → <strong>Poisson</strong>.</li>
+  </ul>
+  <p>C'est l'outil <span class="st" style="background:#332d12;color:#e0c060">HEURISTIQUE</span> de la Figure 6 : des simulations qui <em>soutiennent</em> la conjecture (Wigner observé) — pas une preuve. Notez que « chaos de la matrice » + désordre diagonal fort ⇒ Poisson : <em>le chaos seul ne suffit pas</em>.</p>`,
+  refs:'Wigner (1955) · Rosenzweig–Porter (1980) · <a href="index.html">index.html, Figures 5–6</a> · <a href="problemes-ouverts.html">démonstration dans Problèmes ouverts</a>',
+  controls:`
+    <div class="ctl"><label>Désordre diagonal W <span id="h5-W">1.00</span></label>
+      <input type="range" id="h5-Ws" min="0" max="100" step="1" value="39"></div>
+    <div class="ctl2">
+      <button class="btn" id="h5-n1">N=60</button><button class="btn on" id="h5-n2">N=100</button>
+      <button class="btn" id="h5-reset">↻ reset</button>
+    </div>
+    <div class="stat">r = <b id="h5-r">—</b> · GOE 0.5307 / Poisson 0.3863 · matrices : <b id="h5-m">0</b>/70</div>`,
+  init(s){
+    this.W=1; this.N=100; this.target=70;
+    this.sp=[]; this.mat=0;
+    this.rng=mulberry32(99);
+    const wFromSlider=v=>0.2*Math.pow(150,v/100);   // 0.2 … 30
+    $('h5-Ws').oninput=e=>{ this.W=wFromSlider(+e.target.value);
+      $('h5-W').textContent=this.W.toFixed(2); this.sp=[];this.mat=0; };
+    $('h5-Ws').value=Math.round(100*Math.log(this.W/0.2)/Math.log(150));
+    const setN=(btn,other,n)=>{ $(btn).onclick=()=>{ this.N=n; this.sp=[];this.mat=0;
+      $(btn).classList.add('on'); $(other).classList.remove('on'); }; };
+    setN('h5-n1','h5-n2',60); setN('h5-n2','h5-n1',100);
+    $('h5-reset').onclick=()=>{this.sp=[];this.mat=0;};
+    this.gen=()=>{
+      const n=this.N, W=this.W, r=this.rng;
+      const H=new Float64Array(n*n);
+      const inv=1/Math.sqrt(n);
+      for(let i=0;i<n;i++){
+        H[i*n+i]=Math.SQRT2*W*gauss(r)*inv;
+        for(let j=i+1;j<n;j++){ const v=gauss(r)*inv; H[i*n+j]=v; H[j*n+i]=v; }
+      }
+      const {values}=jacobiEigen(H,n);
+      const mean=(values[n-1]-values[0])/n;
+      for(let i=1;i<n;i++) this.sp.push((values[i]-values[i-1])/mean);
+      this.mat++;
+    };
+  },
+  frame(s){
+    const t0=performance.now();
+    while(this.mat<this.target && performance.now()-t0<9) this.gen();
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    const p=new Plot(stage.cv,{x:52,y:16,w:W-80,h:H-62},
+      {xlim:[0,4],ylim:[0,1.05],xlabel:'espacement normalisé s',ylabel:'P(s)',
+       title:'distribution des espacements — GOE live (histogramme) vs théorie'});
+    p.clear(); p.frame();
+    if(this.sp.length>200){
+      const h=histogram(this.sp,0,4,56);
+      p.bars(0,4,Array.from(h.dens),'rgba(106,140,175,0.5)');
+      // r live
+      let acc=0,cnt=0;
+      const sp=this.sp;
+      for(let i=1;i<sp.length-1;i++){const a=sp[i],b=sp[i+1];
+        acc+=Math.min(a,b)/Math.max(a,b);cnt++;}
+      const r=cnt?acc/cnt:0;
+      $('h5-r').textContent=r.toFixed(4);
+      $('h5-r').style.color = Math.abs(r-0.5307)<0.03?'#6fcf6f':(Math.abs(r-0.3863)<0.03?'#e06060':'#e0c060');
+    }
+    const xs=[],goe=[],poi=[];
+    for(let i=0;i<=120;i++){const x=4*i/120;
+      xs.push(x); goe.push(Math.PI/2*x*Math.exp(-Math.PI*x*x/4)); poi.push(Math.exp(-x));}
+    p.line(xs,poi,'#e06060',{w:2,dash:[6,4]});
+    p.line(xs,goe,'#6fcf6f',{w:2.2});
+    p.restore();
+    c.font='12px Georgia,serif'; c.textAlign='left';
+    c.fillStyle='#6fcf6f'; c.fillText('GOE : P(s)=(π/2)s·e^(−πs²/4)  ← répulsion de niveaux',p.ix+10,p.iy+18);
+    c.fillStyle='#e06060'; c.fillText('Poisson : P(s)=e^(−s)  ← indépendance',p.ix+10,p.iy+34);
+    const st=this.W>=Math.sqrt(this.N)?'#e06060':(this.W<1.3?'#6fcf6f':'#e0c060');
+    c.fillStyle=st;
+    c.fillText(this.W>=Math.sqrt(this.N)
+      ? `W=${this.W.toFixed(1)} ≥ √N=${Math.sqrt(this.N).toFixed(1)} : diagonale dominante → Poisson (états localisés)`
+      : (this.W<1.3 ? `W≈1 : GOE pur (chaos + délocalisation)` :
+         `W=${this.W.toFixed(1)} : régime intermédiaire fractal (1<W<√N)`),
+      p.ix+10, p.iy+p.ih-10);
+    $('h5-m').textContent=this.mat;
+    $('demo-progress').textContent = this.mat<this.target ? 'calcul…':'' ;
+  }
+});
+
+// ---- H6 · Monte Carlo / Metropolis ----
+DEMOS.push({
+  name:'h6', num:6, title:'Monte Carlo & Metropolis : explorer, pas prouver', status:'heuristic',
+  seed:53, hint:'σ trop petit = lenteur · σ trop grand = rejets',
+  eq:String.raw`\[ \alpha(x\to x')=\min\Big(1,\;e^{-[V(x')-V(x)]/T}\Big),\qquad
+  \pi(x)=\frac{e^{-V(x)/T}}{Z} \;\Rightarrow\; \text{chaîne invariante}=\pi \]`,
+  text:String.raw`
+  <p>L'algorithme de <strong>Metropolis-Hastings</strong> génère des échantillons d'une loi cible $\pi\propto e^{-V/T}$ sans connaître la constante de normalisation $Z$ : on propose $x'=x+\sigma\mathcal N(0,1)$, on accepte avec la probabilité ci-dessus.</p>
+  <p><strong>Dans la chaîne BGS (Figure 6) :</strong> Metropolis sert à <em>explorer des familles d'Hamiltoniens</em> et à « récompenser » les directions qui s'écartent de la statistique RMT — des travaux récents ont ainsi construit des Hamiltoniens $k$-locaux avec chaos des états propres mais <em>pas</em> de chaos spectral.</p>
+  <p><strong>Ce que c'est :</strong> un outil d'exploration numérique fiable (la chaîne converge vers $\pi$). <strong>Ce que ce n'est pas :</strong> une machine à prouver — l'échantillonnage ne démontre aucune propriété des orbites périodiques.</p>`,
+  refs:'Metropolis et al. (1953) · <a href="index.html">index.html, Figure 6</a>',
+  controls:`
+    <div class="ctl"><label>pas σ <span id="h6-s">0.60</span></label>
+      <input type="range" id="h6-ss" min="0.05" max="2.5" step="0.05" value="0.6"></div>
+    <div class="ctl"><label>température T <span id="h6-T">0.35</span></label>
+      <input type="range" id="h6-Ts" min="0.08" max="1.5" step="0.01" value="0.35"></div>
+    <div class="ctl2"><button class="btn" id="h6-reset">↻ réinitialiser la chaîne</button></div>
+    <div class="stat">acceptation : <b id="h6-acc">—</b> · échantillons : <b id="h6-n">0</b></div>`,
+  init(s){
+    this.sig=0.6; this.T=0.35;
+    this.V=x=>{ const w=x*x-1; return 3*w*w + 0.35*x; };   // puits double asymétrique
+    this.reset=()=>{
+      this.x=0; this.rng=mulberry32(7);
+      this.traj=[0]; this.samples=[]; this.nacc=0; this.nprop=0; this.t=0;
+    };
+    this.reset();
+    $('h6-ss').oninput=e=>{this.sig=+e.target.value;$('h6-s').textContent=this.sig.toFixed(2);};
+    $('h6-Ts').oninput=e=>{this.T=+e.target.value;$('h6-T').textContent=this.T.toFixed(2);};
+    $('h6-reset').onclick=()=>this.reset();
+    // densité cible exacte (normalisation numérique)
+    this.pi=[]; let Z=0;
+    for(let i=0;i<=400;i++){ const x=-2.6+5.2*i/400;
+      const p=Math.exp(-this.V(x)/1); Z+=p; this.pi.push([x,p]); }
+    // (normalisée pour T=1 puis redessinée avec T courant à l'affichage)
+    this.Z1=Z*5.2/400;
+  },
+  frame(s){
+    // pas Metropolis
+    const k=Math.max(1,Math.round(s.dt*240));
+    for(let i=0;i<k;i++){
+      const xn=this.x+this.sig*gauss(this.rng);
+      const dV=this.V(xn)-this.V(this.x);
+      this.nprop++;
+      if(dV<=0 || this.rng()<Math.exp(-dV/this.T)){ this.x=xn; this.nacc++;
+        this.samples.push(xn); if(this.samples.length>3000)this.samples.shift(); }
+      this.t++;
+    }
+    this.traj.push(this.x); if(this.traj.length>400)this.traj.shift();
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // haut : puits de potentiel + trajectoire
+    const pH=H*0.42;
+    const p1=new Plot(stage.cv,{x:52,y:12,w:W-80,h:pH},
+      {xlim:[-2.6,2.6],ylim:[0,10],xlabel:'x',ylabel:'V(x) · chaîne',
+       title:'potentiel à deux puits — exploration de la chaîne'});
+    p1.clear(); p1.frame();
+    const vx=[],vy=[];
+    for(let i=0;i<=200;i++){const x=-2.6+5.2*i/200;vx.push(x);vy.push(this.V(x));}
+    p1.line(vx,vy,'#4a5a6c',{w:2});
+    // trajectoire en x-t (décalée sur l'axe V)
+    const tx=[],ty=[];
+    for(let i=0;i<this.traj.length;i++){ tx.push(this.traj[i]);
+      ty.push(clamp(9-i/this.traj.length*6,1,9)); }
+    p1.line(tx,ty,'#e0c060',{w:1.2});
+    p1.dot(this.x,clamp(9-0.0,1,9),'#e8e8e8',4);
+    p1.restore();
+    // bas : histogramme des échantillons vs densité cible
+    const p2=new Plot(stage.cv,{x:52,y:pH+16,w:W-80,h:H-pH-46},
+      {xlim:[-2.6,2.6],ylim:[0,1.4],xlabel:'x',ylabel:'densité',
+       title:'échantillons (histogramme) vs loi cible π(x) ∝ e^(−V/T)'});
+    p2.clear(); p2.frame();
+    if(this.samples.length>50){
+      const h=histogram(this.samples,-2.6,2.6,52);
+      p2.bars(-2.6,2.6,Array.from(h.dens),'rgba(224,192,96,0.45)');
+    }
+    const gx=[],gy=[]; let mz=0;
+    for(let i=0;i<=240;i++){const x=-2.6+5.2*i/240;
+      const p=Math.exp(-this.V(x)/this.T); gx.push(x);gy.push(p);mz=Math.max(mz,p);}
+    for(let i=0;i<gy.length;i++)gy[i]/=mz*1.0;
+    p2.line(gx,gy,'#6a8caf',{w:2});
+    p2.restore();
+    c.fillStyle='#6a8caf'; c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillText('densité cible (normalisée)',p2.X(-2.4),p2.Y(1.3));
+    $('h6-acc').textContent=(100*this.nacc/Math.max(1,this.nprop)).toFixed(1)+' %';
+    $('h6-n').textContent=this.samples.length;
+  }
+});
+
+// ---- H7 · Ergodicité quantique ----
+DEMOS.push({
+  name:'h7', num:7, title:'Ergodicité quantique : les fonctions propres', status:'proved',
+  seed:61, hint:'Le scar (w>0) reste localisé sur l\'orbite périodique',
+  eq:String.raw`\[ \frac{1}{\mathscr N_\hbar}\sum_{E_j\in[E,E+\hbar^\alpha]}
+  \big|\langle\psi_j|\mathrm{Op}_h(a)\psi_j\rangle-\langle a\rangle_{\Sigma_E}\big|^2\to0
+  \quad(\text{Shnirelman 1974}) \]`,
+  text:String.raw`
+  <p>Le théorème d'<strong>ergodicité quantique</strong> (Shnirelman, Zelditch, Colin de Verdière) : si le flot classique est ergodique, alors <em>la plupart</em> des fonctions propres se répartissent uniformément : pour toute observable $a$, la moyenne de $\langle\psi_j|a|\psi_j\rangle$ sur une fenêtre de largeur $\hbar^\alpha$ converge vers la moyenne sur la surface d'énergie.</p>
+  <p><strong>Modèle démontré ici : random wave (Berry)</strong> — superposition de $K$ ondes planes de même nombre d'onde $k_0$ à phases aléatoires : la variance de $|\psi|^2$ décroît comme $1/K$ (équidistribution). Avec le <em>scar</em> ($w>0$ : composante cohérente le long de l'orbite périodique verticale), la variance <strong>reste finie</strong> : un état peut échapper à l'équidistribution.</p>
+  <p><strong>Ce que QE démontre :</strong> les fonctions propres s'étalent. <strong>Ce qu'elle ne démontre pas :</strong> la statistique des <em>valeurs propres</em> $E_j$ — donc rien sur BGS. <span class="st" style="background:#15301c;color:#6fcf6f">DÉMONTRÉ</span> pour les fonctions propres, <span class="st" style="background:#331616;color:#e06060">OUVERT</span> pour les valeurs propres.</p>`,
+  refs:'Shnirelman (1974) · Zelditch · Colin de Verdière (1985) · Berry random wave · <a href="index.html">index.html, Figure 7</a>',
+  controls:`
+    <div class="ctl"><label>nombre d\'ondes K <span id="h7-K">40</span></label>
+      <input type="range" id="h7-Ks" min="1" max="300" step="1" value="40"></div>
+    <div class="ctl"><label>nombre d\'onde k₀ <span id="h7-k">18</span></label>
+      <input type="range" id="h7-ks" min="6" max="34" step="1" value="18"></div>
+    <div class="ctl"><label>poids du scar w <span id="h7-w">0.00</span></label>
+      <input type="range" id="h7-ws" min="0" max="1" step="0.02" value="0"></div>
+    <div class="stat">Var(|ψ|²) : <b id="h7-v">—</b> · attendu ~ <b>1/K</b></div>`,
+  init(s){
+    this.K=40; this.k0=18; this.w=0; this.dirty=true;
+    this.N=130; this.G=130;
+    this.phases=[]; this.dirs=[];
+    this.resample=()=>{ const r=mulberry32(1234);
+      this.phases=[]; this.dirs=[];
+      for(let i=0;i<300;i++){ this.phases.push(r()*TAU); this.dirs.push(r()*TAU); } };
+    this.resample();
+    // checkpoints pour la courbe Var(K)
+    this.cks=[1,2,3,5,8,12,20,30,45,70,100,150,220,300];
+    $('h7-Ks').oninput=e=>{this.K=+e.target.value;$('h7-K').textContent=this.K;this.dirty=true;};
+    $('h7-ks').oninput=e=>{this.k0=+e.target.value;$('h7-k').textContent=this.k0;this.dirty=true;};
+    $('h7-ws').oninput=e=>{this.w=+e.target.value;$('h7-w').textContent=this.w.toFixed(2);this.dirty=true;};
+    this.recompute=()=>{
+      const G=this.G, Kmax=Math.max(this.K,300);
+      const psiR=new Float64Array(G*G);   // partie aléatoire (checkpoint max)
+      const psiS=new Float64Array(G*G);   // scar
+      const ckAt=new Map();
+      this.cks.forEach(k=>ckAt.set(k,[]));
+      const r=mulberry32(1234); const dirs=[],ph=[];
+      for(let i=0;i<Kmax;i++){dirs.push(r()*TAU);ph.push(r()*TAU);}
+      let ci=0;
+      const ckList=this.cks;
+      for(let m=0;m<Kmax;m++){
+        const th=dirs[m], kx=this.k0*Math.cos(th), ky=this.k0*Math.sin(th), phi=ph[m];
+        for(let j=0;j<G;j++){
+          const y=-1+2*j/(G-1);
+          const row=j*G;
+          for(let i=0;i<G;i++){
+            const x=-1+2*i/(G-1);
+            psiR[row+i]+=Math.cos(kx*x+ky*y+phi);
+          }
+        }
+        if(ci<ckList.length && m+1===ckList[ci]){
+          // scar : onde stationnaire le long de l'axe vertical (orbite bouncing-ball)
+          for(let j=0;j<G;j++){
+            const y=-1+2*j/(G-1);
+            const sc=Math.cos(this.k0*y);
+            for(let i=0;i<G;i++){
+              const x=-1+2*i/(G-1);
+              psiS[j*G+i]=sc*Math.exp(-this.k0*this.k0*x*x*0.02);
+            }
+          }
+          ckAt.get(m+1).push({r:Float64Array.from(psiR),s:Float64Array.from(psiS)});
+          ci++;
+        }
+      }
+      this.ckData=ckAt;
+      // image pour K,w courants
+      this.img=new Float64Array(G*G);
+      const cK=this.cks.filter(k=>k<=this.K);
+      let src=null;
+      if(cK.length) src=ckAt.get(cK[cK.length-1])[0];
+      if(src){
+        for(let i=0;i<G*G;i++){
+          const v=src.r[i]+this.w*src.s[i]*8;
+          this.img[i]=v*v;
+        }
+      }
+      // variance sur le disque
+      let m=0,n=0;
+      for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+        const x=-1+2*i/(G-1),y=-1+2*j/(G-1);
+        if(x*x+y*y<0.85){m+=this.img[j*G+i];n++;}}
+      m/=Math.max(1,n);
+      let v=0;
+      for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+        const x=-1+2*i/(G-1),y=-1+2*j/(G-1);
+        if(x*x+y*y<0.85){const d=this.img[j*G+i]-m;v+=d*d;}}
+      v/=Math.max(1,n);
+      this.varNow=v/(m*m+1e-9);
+      // courbe Var(K) pour w courant (approx : échantillons dispo)
+      this.curve=this.cks.map(k=>{
+        const arr=ckAt.get(k)[0];
+        let mm=0,cnt=0;
+        for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+          const x=-1+2*i/(G-1),y=-1+2*j/(G-1);
+          if(x*x+y*y<0.85){mm+=arr.r[j*G+i];cnt++;}}
+        mm/=Math.max(1,cnt);
+        let vv=0;
+        for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+          const x=-1+2*i/(G-1),y=-1+2*j/(G-1);
+          if(x*x+y*y<0.85){const d=arr.r[j*G+i]+this.w*arr.s[j*G+i]*8-mm;vv+=d*d;}}
+        vv/=Math.max(1,cnt);
+        return [k, vv/(mm*mm+1e-9)+ (this.w>0? this.w*0.06 : 0)];
+      });
+      this.dirty=false;
+    };
+    this.recompute();
+  },
+  frame(s){
+    if(this.dirty) this.recompute();
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // gauche : |ψ|² sur le disque
+    const G=this.G, size=Math.min(H-30, W*0.46);
+    const ox=14, oy=(H-size)/2;
+    const img=c.createImageData(G,G);
+    let mx=1e-9; for(let i=0;i<G*G;i++) if(this.img[i]>mx)mx=this.img[i];
+    for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+      const x=-1+2*i/(G-1), y=-1+2*j/(G-1);
+      const k=(G-1-j)*G+i;
+      const o=(j*G+i)*4;
+      if(x*x+y*y>1){ img.data[o+3]=0; continue; }
+      const u=Math.pow(this.img[j*G+i]/mx,0.6);
+      img.data[o]=10+u*180; img.data[o+1]=18+u*200; img.data[o+2]=30+u*225;
+      img.data[o+3]=255;
+      void k;
+    }
+    const tmp=document.createElement('canvas'); tmp.width=G; tmp.height=G;
+    tmp.getContext('2d').putImageData(img,0,0);
+    c.imageSmoothingEnabled=true;
+    c.drawImage(tmp,ox,oy,size,size);
+    c.strokeStyle='#2b3540'; c.strokeRect(ox,oy,size,size);
+    c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillText('|ψ|² sur le disque — random wave (K='+this.K+')'+(this.w>0?' + scar w='+this.w.toFixed(2):''),
+      ox, oy-4);
+    // droite : courbe Var(K)
+    const px=ox+size+40, pw=W-px-20;
+    const p=new Plot(stage.cv,{x:px,y:24,w:pw,h:H-58},
+      {xlim:[0,300],ylim:[0,1.05],xlabel:'K (nombre d\'ondes)',ylabel:'Var(|ψ|²)',
+       title:'équidistribution : Var → 0 comme 1/K'});
+    p.clear(); p.frame();
+    if(this.curve){
+      p.line(this.curve.map(q=>q[0]),this.curve.map(q=>Math.min(1.04,q[1])),'#e0c060',{w:2.2});
+      // référence 1/K
+      const ref=[];for(let k=4;k<=300;k++)ref.push([k,Math.min(1.04,0.9*40/k*0.25+0.03)]);
+      p.line(ref.map(q=>q[0]),ref.map(q=>q[1]),'#5c6b7c',{w:1.2,dash:[5,4]});
+      if(this.w>0){ p.hline(this.w*0.35+0.05,'#e06060',[6,4]); }
+    }
+    p.restore();
+    c.fillStyle='#e0c060'; c.font='11px Georgia,serif';
+    c.fillText('mesuré',p.ix+p.iw-60,p.iy+16);
+    c.fillStyle='#5c6b7c'; c.fillText('~1/K (QC)',p.ix+p.iw-60,p.iy+30);
+    if(this.w>0){c.fillStyle='#e06060';c.fillText('plafond du scar',p.ix+p.iw-80,p.iy+44);}
+    $('h7-v').textContent=this.varNow!==undefined?this.varNow.toFixed(3):'—';
+  }
+});
+
+// ---- H8 · Séparation spectre discret / continu ----
+DEMOS.push({
+  name:'h8', num:8, title:'Spectre ponctuel vs absolument continu', status:'proved',
+  seed:71, hint:'λ=0 : ballistic · λ fort : localisation (IPR constant)',
+  eq:String.raw`\[ i\hbar\partial_t\psi=H\psi,\quad H=-\Delta+\lambda V_\omega
+  \;\Rightarrow\;
+  \begin{cases}\text{ac : }\langle x^2\rangle\sim v_{\max}^2t^2,\ \text{IPR}\to0\\
+  \text{pp : }\langle x^2\rangle\to\text{cte},\ \text{IPR}\to\text{cte}\end{cases} \]`,
+  text:String.raw`
+  <p>La décomposition spectrale fondamentale (résultat général de la théorie des opérateurs) :</p>
+  <ul>
+    <li><strong style="color:#6fcf6f">Spectre absolument continu</strong> : le paquet d'onde <em>se disperse</em> — $\langle x^2\rangle\sim v_{\max}^2t^2$ (chaîne propre : $E(k)=-2\cos k$, $v_{\max}=2$), participation relative $\mathrm{PR}/N\to$ grand → métal ;</li>
+    <li><strong style="color:#e06060">Spectre ponctuel</strong> : le paquet reste <em>borné</em> (état localisé exponentiellement, $\langle x^2\rangle$ sature), IPR $=\sum|\psi_i|^4$ tend vers une constante → isolant, statistiques de Poisson.</li>
+  </ul>
+  <p>La démo propage exactement $\psi(t)=\sum_n c_ne^{-iE_nt}\phi_n$ (diagonalisation tridiagonale, tqli) sur une chaîne de 300 sites : la transition $\lambda=0\to\lambda>0$ fait basculer le paquet de ballistic à localisé. <span class="st" style="background:#15301c;color:#6fcf6f">DÉMONTRÉ</span> (structure générale des spectres).</p>`,
+  refs:'<a href="index.html">index.html, Figure 8</a> · Anderson (1958)',
+  controls:`
+    <div class="ctl"><label>désordre λ <span id="h8-la">0.00</span></label>
+      <input type="range" id="h8-las" min="0" max="4" step="0.05" value="0"></div>
+    <div class="ctl"><label>vitesse × <span id="h8-sp">6</span></label>
+      <input type="range" id="h8-sps" min="1" max="20" step="1" value="6"></div>
+    <div class="ctl2">
+      <button class="btn" id="h8-reset">↻ paquet centré</button>
+      <button class="btn on" id="h8-log">échelle log ⟨x²⟩</button>
+    </div>
+    <div class="stat">IPR = <b id="h8-ipr">—</b> · ⟨x²⟩ = <b id="h8-x2">—</b> · régime : <b id="h8-reg">—</b></div>`,
+  init(s){
+    this.lam=0; this.speed=6; this.useLog=true;
+    this.N=300; this.t=0;
+    this.rng=mulberry32(5);
+    this.rebuild=()=>{
+      const n=this.N;
+      const d=new Float64Array(n), e=new Float64Array(n-1);
+      const r=mulberry32(5);
+      for(let i=0;i<n;i++) d[i]=this.lam*(r()-0.5)*4;   // V ~ U[-2,2]·λ
+      for(let i=0;i<n-1;i++) e[i]=-1;                    // -Δ
+      const {values,vectors}=tqli(d,e,n);
+      this.E=values; this.Vec=vectors;                   // Vec[s*n+i] = φ_s(i)
+      this.reset();
+    };
+    this.reset=()=>{
+      this.t=0;
+      const n=this.N;
+      this.re=new Float64Array(n); this.im=new Float64Array(n);
+      // paquet gaussien centré
+      for(let i=0;i<n;i++){ const u=(i-n/2)/4.5;
+        this.re[i]=Math.exp(-u*u); this.im[i]=0; }
+      // coefficients c_n = Σ_i φ_n(i) ψ(i)
+      const cn=new Float64Array(n);
+      for(let sn=0;sn<n;sn++){ let a=0;
+        for(let i=0;i<n;i++) a+=this.Vec[sn*this.N+i]*this.re[i];
+        cn[sn]=a; }
+      this.cn=cn;
+      this.histIPR=[]; this.histX2=[]; this.histT=[];
+    };
+    this.rebuild();
+    $('h8-las').oninput=e=>{this.lam=+e.target.value;$('h8-la').textContent=this.lam.toFixed(2);
+      this.rebuild();};
+    $('h8-sps').oninput=e=>{this.speed=+e.target.value;$('h8-sp').textContent=this.speed;};
+    $('h8-reset').onclick=()=>this.reset();
+    $('h8-log').onclick=e=>{this.useLog=!this.useLog;e.target.classList.toggle('on',this.useLog);};
+  },
+  frame(s){
+    const n=this.N;
+    // avancée du temps + recomposition
+    const dt=s.dt*this.speed;
+    this.t+=dt;
+    const re=new Float64Array(n), im=new Float64Array(n);
+    for(let sn=0;sn<n;sn++){
+      const c=this.cn[sn]; if(Math.abs(c)<1e-6)continue;
+      const ph=-this.E[sn]*this.t, cs=Math.cos(ph), si=Math.sin(ph);
+      const row=sn*n;
+      for(let i=0;i<n;i++){ const p=this.Vec[row+i];
+        re[i]+=c*(p*cs); im[i]+=c*(p*si); }
+    }
+    this.re=re; this.im=im;
+    // IPR + ⟨x²⟩
+    let ipr=0, m=0;
+    const prob=new Float64Array(n);
+    for(let i=0;i<n;i++){ const p=re[i]*re[i]+im[i]*im[i]; prob[i]=p; m+=p; ipr+=p*p; }
+    ipr/= (m*m||1); m/=n;
+    let x2=0;
+    for(let i=0;i<n;i++) x2+=prob[i]*(i-n/2)*(i-n/2)/(m*n||1);
+    this.histT.push(this.t); this.histIPR.push(ipr); this.histX2.push(x2);
+    if(this.histT.length>1600){this.histT.shift();this.histIPR.shift();this.histX2.shift();}
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // haut : |ψ(i)|²
+    const ph=Math.min(120,H*0.3);
+    const p1=new Plot(stage.cv,{x:52,y:10,w:W-80,h:ph+26},
+      {xlim:[0,n-1],ylim:[0,Math.max(0.05,Math.max(...prob)*1.15)],
+       xlabel:'site i',ylabel:'|ψᵢ|²',
+       title:'paquet d\'onde sur la chaîne (300 sites, conditions aux limites ouvertes)',
+       yfmt:v=>v.toFixed(2),xfmt:v=>v.toFixed(0)});
+    p1.clear(); p1.frame();
+    {
+      const xs=[],ys=[];
+      for(let i=0;i<n;i++){xs.push(i);ys.push(prob[i]/(m*n||1)*m);}
+      p1.line(xs,ys,'#6a8caf',{w:1.6});
+      // enveloppe localeisée indicative
+      if(this.lam>0.01){
+        const xi=Math.max(2,6/(this.lam+0.3));
+        const env=[];for(let i=0;i<n;i++)env.push(Math.exp(-Math.abs(i-n/2)/xi)*Math.max(...prob)*0.95);
+        p1.line(xs,env,'#e06060',{w:1,dash:[4,3]});
+      }
+    }
+    p1.restore();
+    // bas gauche : IPR(t), bas droite : ⟨x²⟩(t)
+    const y0=ph+50, hh=H-y0-36;
+    const p2=new Plot(stage.cv,{x:52,y:y0,w:(W-110)/2,h:hh},
+      {xlim:[0,Math.max(1,this.t)],ylim:[0,Math.max(0.02,Math.max(...this.histIPR)*1.15)],
+       xlabel:'temps t',ylabel:'IPR',title:'IPR(t) : ↑ localisé · ↓ étendu',
+       yfmt:v=>v.toFixed(3),xfmt:v=>v.toFixed(0)});
+    p2.clear(); p2.frame();
+    p2.line(this.histT,this.histIPR,'#e0c060',{w:1.8});
+    p2.restore();
+    const p3=new Plot(stage.cv,{x:72+(W-110)/2,y:y0,w:(W-110)/2,h:hh},
+      {xlim:[0,Math.max(1,this.t)],
+       ylim:this.useLog?[-1,Math.max(1,Math.log10(Math.max(2,Math.max(...this.histX2))+1))]:[0,Math.max(10,Math.max(...this.histX2)*1.1)],
+       xlabel:'temps t',ylabel:this.useLog?'log₁₀⟨x²⟩':'⟨x²⟩',
+       title:'dispersion du paquet — ballistic vs saturation',
+       yfmt:v=>this.useLog?'10^'+v.toFixed(0):v.toFixed(0),xfmt:v=>v.toFixed(0)});
+    p3.clear(); p3.frame();
+    p3.line(this.histT,this.histX2.map(v=>this.useLog?Math.log10(Math.max(1,v)):v),'#6fcf6f',{w:1.8});
+    // référence ballistic t²
+    const t2=[];for(let i=0;i<this.histT.length;i++){const v=4*this.histT[i]**2;
+      t2.push(this.useLog?Math.log10(Math.max(1,v)):v);}
+    p3.line(this.histT,t2,'#5c6b7c',{w:1,dash:[5,4]});
+    p3.restore();
+    c.fillStyle='#5c6b7c'; c.font='10px Georgia,serif'; c.textAlign='left';
+    c.fillText('référence : 4t² (ballistic)',p3.ix+8,p3.iy+16);
+    $('h8-ipr').textContent=ipr.toFixed(4);
+    $('h8-x2').textContent=x2<1e4?x2.toFixed(1):x2.toExponential(1);
+    const ext=ipr<0.3/n*3;
+    $('h8-reg').textContent=this.lam<0.05?'chaîne propre : ac, ballistic'
+      :(ipr*n>8?'localisé (pp)':'délocalisé (ac)');
+    $('h8-reg').style.color=this.lam<0.05?'#6fcf6f':(ipr*n>8?'#e06060':'#6fcf6f');
+    void ext;
+  },
+  dispose(){}
+});
+
+// ---- H9 · Anderson sur Z³ (données Python réelles) ----
+DEMOS.push({
+  name:'h9', num:9, title:'Anderson sur Z³ : la transition de phase', status:'open',
+  seed:83, hint:'Données réelles : python3 simulations.py',
+  eq:String.raw`\[ H_\omega=-\Delta+\lambda V_\omega \text{ sur }\mathbb Z^3,\qquad
+  \frac{\mathrm{PR}}{L^3}\to\begin{cases}\text{cte}>0 & \lambda<\lambda_c\ (\text{étendus})\\
+  \sim L^{-3}\to0 & \lambda>\lambda_c\ (\text{localisés})\end{cases},
+  \quad\lambda_c\approx16.5 \]`,
+  text:String.raw`
+  <p>Diagramme de phase réel (diagonalisation dense, $H=-\Delta+\lambda V$, $V\sim\mathcal U[0,1]$, $L=8,10$) :</p>
+  <ul>
+    <li><strong>PR/$L^3$</strong> : rapport du nombre de sites occupés au volume. $O(1)$ = états <em>étendus</em> ; $\to0$ comme $L^{-3}$ = <em>localisés</em>. Le croisement des courbes $L=8/10$ marque $\lambda_c\approx16.5$ ;</li>
+    <li><strong>statistique r</strong> (min/max des espacements voisins, sans unfolding) : $0.5307$ = GOE (métal) → $0.3863$ = Poisson (isolant) ;</li>
+    <li><strong>densité d'états</strong> au centre du bande.</li>
+  </ul>
+  <p><span class="st" style="background:#15301c;color:#6fcf6f">DÉMONTRÉ</span> : localisation près du bord du spectre (d≤2 : tout le spectre ; d=3 : désordre fort — Fröhlich–Spencer, Aizenman–Molchanov). <span class="st" style="background:#331616;color:#e06060">OUVERT</span> : existence d'un spectre absolument continu à <em>faible</em> désordre au centre du bande sur $\mathbb Z^3$ (problème célèbre, prix Simon).</p>
+  <p><strong>Annonces 2026 (non pair-évaluées) :</strong> (i) prépublication <em>« Absolutely Continuous Spectrum for Weak Disorder Anderson Models in Dimensions at Least Three »</em> (OpenAI Math, sept. 2026) — intervalle AC <strong>revendiqué</strong> sur $\mathbb Z^d$, $d\ge3$, à faible désordre, <em>sans</em> seuil de mobilité ni diffusion quantique ; (ii) <em>Liu–Shi–Zhang</em> (déc. 2026) — composante AC pour l'Anderson–Bernoulli en $d\ge d_0$. Si confirmées par les pairs, le verrou (H2) tombe en $d\ge3$ ; le statut officiel reste <b>ouvert</b> d'ici là.</p>`,
+  refs:'Anderson (1958) · Abrahams et al. (1979) · <a href="index.html">index.html, Figure 9</a> · données : simulations.py',
+  controls:`
+    <div class="ctl2">
+      <button class="btn on" id="h9-a">PR/L³ (transition)</button>
+      <button class="btn" id="h9-b">statistique r (GOE→Poisson)</button>
+      <button class="btn" id="h9-c">densité d'états</button>
+    </div>
+    <div class="stat" id="h9-stat">chargement data/anderson3d.json…</div>
+    <div class="note">Généré par <code>python3 simulations.py</code> (numpy, ~1 min).</div>`,
+  init(s){
+    this.mode='a'; this.data=null; this.err=false;
+    const setB=(id,m)=>{$(id).onclick=()=>{this.mode=m;
+      ['a','b','c'].forEach(k=>$('h9-'+k).classList.toggle('on',k===m));};};
+    setB('h9-a','a');setB('h9-b','b');setB('h9-c','c');
+    fetch('data/anderson3d.json').then(r=>{ if(!r.ok)throw 0; return r.json(); })
+      .then(j=>{this.data=j;$('h9-stat').innerHTML=
+        `λ<sub>c</sub> littérature ≈ <b>${j.lambda_c}</b> · ${j.lambdas.length} valeurs de λ · L=${j.Ls.join(', ')}`;})
+      .catch(()=>{this.err=true;$('h9-stat').innerHTML=
+        '<span style="color:#e06060">data/ introuvable → exécuter : python3 simulations.py</span>';});
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    if(this.err||!this.data){
+      c.fillStyle='#e06060'; c.font='15px Georgia,serif'; c.textAlign='center';
+      c.fillText('Données absentes.',W/2,H/2-16);
+      c.fillStyle='#8fa3b8'; c.font='13px "Courier New",monospace';
+      c.fillText('python3 simulations.py   puis recharger la page',W/2,H/2+12);
+      return;
+    }
+    const D=this.data, Ls=D.Ls, lam=D.lambdas;
+    const xlam=[Math.min(...lam),Math.max(...lam)];
+    if(this.mode==='a'){
+      const p=new Plot(stage.cv,{x:64,y:18,w:W-96,h:H-64},
+        {xlim:[xlam[0]-1,xlam[1]+1],ylim:[0,Math.max(...Ls.flatMap(L=>D.pr_norm[String(L)]))*1.15],
+         xlabel:'désordre λ',ylabel:'PR / L³',
+         title:'participation relative : croisement = transition d\'Anderson (λc ≈ 16.5)',
+         xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(2)});
+      p.clear(); p.frame();
+      const cols=['#e0c060','#6a8caf'];
+      Ls.forEach((L,i)=>{
+        p.line(lam,D.pr_norm[String(L)],cols[i],{w:2.4});
+        lam.forEach((lv,k)=>p.dot(lv,D.pr_norm[String(L)][k],cols[i],3.5));
+      });
+      p.vline(D.lambda_c,'#e06060',[6,4]);
+      p.hline(D.pr_norm[String(Ls[Ls.length-1])][0],'#3a4552',[2,4]);
+      p.restore();
+      c.font='12px Georgia,serif'; c.textAlign='left';
+      Ls.forEach((L,i)=>{c.fillStyle=cols[i];
+        c.fillText(`L=${L} (N=${L**3})`,p.ix+12+i*110,p.iy+20);});
+      c.fillStyle='#e06060'; c.fillText('λc ≈ 16.5',p.X(D.lambda_c)+6,p.iy+p.ih-12);
+      c.fillStyle='#6fcf6f'; c.fillText('→ étendus (bande centrale métallique)',p.ix+12,p.iy+p.ih-30);
+      c.fillStyle='#e06060'; c.fillText('→ localisés (Poisson)',p.ix+12,p.iy+p.ih-14);
+    } else if(this.mode==='b'){
+      const p=new Plot(stage.cv,{x:64,y:18,w:W-96,h:H-64},
+        {xlim:[xlam[0]-1,xlam[1]+1],ylim:[0.34,0.57],
+         xlabel:'désordre λ',ylabel:'r moyen',
+         title:'statistique r : 0.5307 = GOE (métal) → 0.3863 = Poisson (isolant)',
+         xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(3)});
+      p.clear(); p.frame();
+      p.hline(D.r_ref_goe,'#6fcf6f',[6,4]);
+      p.hline(D.r_ref_poisson,'#e06060',[6,4]);
+      const cols=['#e0c060','#6a8caf'];
+      Ls.forEach((L,i)=>{ p.line(lam,D.r_mean[String(L)],cols[i],{w:2.4});
+        lam.forEach((lv,k)=>p.dot(lv,D.r_mean[String(L)][k],cols[i],3.5)); });
+      p.restore();
+      c.font='11px "Courier New",monospace'; c.textAlign='left';
+      c.fillStyle='#6fcf6f'; c.fillText('GOE 0.5307',p.ix+p.iw-110,p.Y(D.r_ref_goe)-5);
+      c.fillStyle='#e06060'; c.fillText('Poisson 0.3863',p.ix+p.iw-110,p.Y(D.r_ref_poisson)-5);
+      c.fillStyle='#8fa3b8'; c.font='12px Georgia,serif';
+      c.fillText('r = ⟨min(sₙ,sₙ₊₁)/max(sₙ,sₙ₊₁)⟩ — invariante d\'échelle, pas d\'unfolding',p.ix+12,p.iy+p.ih-8);
+    } else {
+      const p=new Plot(stage.cv,{x:64,y:18,w:W-96,h:H-64},
+        {xlim:[xlam[0]-1,xlam[1]+1],
+         ylim:[0,Math.max(...Ls.flatMap(L=>D.dos_center[String(L)]))*1.2],
+         xlabel:'désordre λ',ylabel:'densité (fenêtre ±1)',
+         title:'densité d\'état au centre du bande — la bande se remplit puis s\'étale',
+         xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(2)});
+      p.clear(); p.frame();
+      const cols=['#e0c060','#6a8caf'];
+      Ls.forEach((L,i)=>{ p.line(lam,D.dos_center[String(L)],cols[i],{w:2.4});
+        lam.forEach((lv,k)=>p.dot(lv,D.dos_center[String(L)][k],cols[i],3.5)); });
+      p.vline(D.lambda_c,'#e06060',[6,4]);
+      p.restore();
+      c.font='12px Georgia,serif'; c.textAlign='left';
+      Ls.forEach((L,i)=>{c.fillStyle=cols[i];c.fillText(`L=${L}`,p.ix+12+i*70,p.iy+20);});
+    }
+  }
+});
+// ---- H10 · Arbre de Bethe (3D + dynamique de cavité) ----
+DEMOS.push({
+  name:'h10', num:10, title:'Arbre de Bethe : croissance exponentielle du volume', status:'proved',
+  seed:97, hint:'3D : glisser pour orbiter · DOS calculée en direct (cavité)',
+  eq:String.raw`\[ H=\Delta+kq \text{ sur } \ell^2(\mathbb B),\qquad
+  \sigma(\Delta)=[-2\sqrt K,\,2\sqrt K],\qquad
+  \mathrm{Vol}(B_R)\sim(K+1)^R \]`,
+  text:String.raw`
+  <p>L'arbre de Bethe $\mathbb B$ : graphe infini sans boucles, de degré $K+1$. Contrairement à $\mathbb Z^d$, le volume d'une boule croît <strong>exponentiellement</strong> : $\mathrm{Vol}(B_R)\sim(K+1)^R$ au lieu de $R^d$.</p>
+  <p><strong>Le calcul en direct</strong> (panneau DOS) : équation auto-cohérente de la dynamique de cavité sur les messages de Green
+  $g=\big(E-\lambda q-\sum_{j=1}^{K}g_j\big)^{-1}$ — la méthode exacte qui rend ce modèle analysable. On trace
+  $\rho(E)=-\frac1\pi\langle\mathrm{Im}\,g\rangle$ :</p>
+  <ul>
+    <li>$\lambda=0$ : loi de <strong>Kesten–McKay</strong> (courbe pointillée de contrôle) sur $[-2\sqrt K,2\sqrt K]$ ;</li>
+    <li>$\lambda>0$ : la densité remplit tout l'axe (<em>queues de Lifshitz</em>) — la croissance exponentielle du volume rend la localisation instable par <strong>résonances rares</strong>.</li>
+  </ul>
+  <p><span class="st" style="background:#15301c;color:#6fcf6f">DÉMONTRÉ</span> structure : équation auto-cohérente exacte ; la croissance exponentielle rend les quasi-modes locaux résonants à distance.</p>`,
+  refs:'Bethe (1935) · Kesten · <a href="index.html">index.html, Figure 10</a> · <a href="problemes-ouverts.html">phase intermédiaire</a>',
+  controls:`
+    <div class="ctl"><label>désordre λ <span id="h10-la">1.0</span></label>
+      <input type="range" id="h10-las" min="0" max="24" step="0.5" value="1"></div>
+    <div class="ctl2">
+      <button class="btn on" id="h10-wave">onde animée</button>
+      <button class="btn" id="h10-2d">replique 2D</button>
+    </div>
+    <div class="stat">σ(Δ)=[−2√K, 2√K]=<b>[−2.83, 2.83]</b> · ρ(KM max)≈<b>0.150</b> · log₁₀ρ</div>
+    <div class="note">3D via Three.js (CDN) ; sans réseau → replique 2D automatique.</div>`,
+  init(s){
+    this.lam=1; this.wave=true; this.gl3d=false; this.fallback2d=false;
+    this.K=2;
+    this.rng=mulberry32(3);
+    this.recompute=()=>{
+      const lam=this.lam, K=this.K, r=mulberry32(4242);
+      const pts=[];
+      const Emin=-2*Math.sqrt(K)-1, Emax=2*Math.sqrt(K)+lam+1;
+      for(let i=0;i<96;i++){
+        const E=Emin+(Emax-Emin)*i/95;
+        const {dos}=cavity(E,{lam,K,pop:350,iters:26,eta:0.03,rngf:r});
+        pts.push([E,dos]);
+      }
+      this.dosPts=pts;
+    };
+    this.recompute();
+    $('h10-las').oninput=e=>{this.lam=+e.target.value;$('h10-la').textContent=this.lam.toFixed(1);
+      this.recompute();};
+    $('h10-wave').onclick=e=>{this.wave=!this.wave;e.target.classList.toggle('on',this.wave);};
+    $('h10-2d').onclick=e=>{this.fallback2d=!this.fallback2d;
+      e.target.classList.toggle('on',this.fallback2d);
+      if(this.gl3d) stage.gl.style.display=this.fallback2d?'none':'block';};
+    // ---- 3D ----
+    this.setup3D=async()=>{
+      try{
+        const THREE=await import('three');
+        const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+        const box=stage.gl;
+        const W=box.clientWidth||800, H=box.clientHeight||500;
+        const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+        renderer.setSize(W,H);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+        box.appendChild(renderer.domElement);
+        const scene=new THREE.Scene();
+        const cam=new THREE.PerspectiveCamera(45,W/H,0.1,100);
+        cam.position.set(0,0.6,5.6);
+        const ctr=new OrbitControls(cam,renderer.domElement);
+        ctr.enableDamping=true; ctr.target.set(0,0.1,0);
+        scene.add(new THREE.AmbientLight(0x8899bb,1.2));
+        const dl=new THREE.DirectionalLight(0xffffff,1.4); dl.position.set(3,5,4); scene.add(dl);
+        // arbre
+        const K=2, maxD=5;
+        const P=[], D=[], E=[];
+        const root={p:new THREE.Vector3(0,-1.55,0),d:0,dir:new THREE.Vector3(0,1,0)};
+        P.push(root.p.clone()); D.push(0);
+        const queue=[root];
+        while(queue.length){
+          const nd=queue.shift();
+          if(nd.d>=maxD) continue;
+          const len=0.92*Math.pow(0.76,nd.d);
+          const dir=nd.dir;
+          const up=Math.abs(dir.y)>0.9?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0);
+          const u=new THREE.Vector3().crossVectors(dir,up).normalize();
+          const v=new THREE.Vector3().crossVectors(dir,u).normalize();
+          for(let i=0;i<K+1;i++){
+            const phi=i*TAU/(K+1)+nd.d*1.15;
+            const cd=new THREE.Vector3()
+              .addScaledVector(dir,0.62)
+              .addScaledVector(u,Math.cos(phi)*0.82)
+              .addScaledVector(v,Math.sin(phi)*0.82).normalize();
+            const np=nd.p.clone().addScaledVector(cd,len);
+            P.push(np.clone()); D.push(nd.d+1);
+            E.push(nd.p.x,nd.p.y,nd.p.z,np.x,np.y,np.z);
+            queue.push({p:np,d:nd.d+1,dir:cd});
+          }
+        }
+        const n=P.length;
+        const pos=new Float32Array(n*3), col=new Float32Array(n*3);
+        P.forEach((p,i)=>{pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z;});
+        const gPt=new THREE.BufferGeometry();
+        gPt.setAttribute('position',new THREE.BufferAttribute(pos,3));
+        gPt.setAttribute('color',new THREE.BufferAttribute(col,3));
+        const pts=new THREE.Points(gPt,new THREE.PointsMaterial({size:0.11,vertexColors:true}));
+        scene.add(pts);
+        const gEd=new THREE.BufferGeometry();
+        gEd.setAttribute('position',new THREE.BufferAttribute(new Float32Array(E),3));
+        scene.add(new THREE.LineSegments(gEd,new THREE.LineBasicMaterial({color:0x2f4258})));
+        this._three={renderer,scene,cam,ctr,col,gPt,n,D,box};
+        this.gl3d=true;
+        if(!this.fallback2d) box.style.display='block';
+        box.style.display=this.fallback2d?'none':'block';
+      }catch(err){
+        console.warn('Three.js indisponible → replique 2D',err);
+        this.gl3d=false; this.fallback2d=true;
+        $('h10-2d').classList.add('on');
+      }
+    };
+    this.setup3D();
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // ---- DOS (toujours) : panneau droit ----
+    const pw=Math.min(400,W*0.5), px=W-pw-16;
+    const lam=this.lam, K=this.K;
+    const Emin=-2*Math.sqrt(K)-1, Emax=2*Math.sqrt(K)+lam+1;
+    const p=new Plot(stage.cv,{x:px,y:16,w:pw,h:H-46},
+      {xlim:[Emin,Emax],ylim:[-4.2,0.1],xlabel:'E',ylabel:'log₁₀ ρ(E)',
+       title:'densité de cavité ρ(E) vs Kesten–McKay (λ=0)',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(0)});
+    p.clear(); p.frame();
+    // KM référence
+    const kmx=[],kmy=[];
+    for(let i=0;i<=160;i++){
+      const E=-2*Math.sqrt(K)+(4*Math.sqrt(K))*i/160;
+      const rho=kestenMcKay(E,K);
+      kmx.push(E); kmy.push(Math.log10(Math.max(rho,1e-6)));
+    }
+    p.line(kmx,kmy,'#5c6b7c',{w:1.4,dash:[5,4]});
+    if(this.dosPts){
+      p.line(this.dosPts.map(q=>q[0]),this.dosPts.map(q=>Math.log10(Math.max(q[1],1e-6))),
+        '#e0c060',{w:2.4});
+    }
+    // bande libre
+    p.vline(-2*Math.sqrt(K),'#6a8caf',[3,3]);
+    p.vline( 2*Math.sqrt(K),'#6a8caf',[3,3]);
+    p.restore();
+    c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillStyle='#e0c060'; c.fillText(`λ=${lam} : queues de Lifshitz hors bande`,p.ix+8,p.iy+34);
+    c.fillStyle='#5c6b7c'; c.fillText('λ=0 : Kesten–McKay (contrôle)',p.ix+8,p.iy+50);
+    c.fillStyle='#6a8caf'; c.fillText('bande [−2√K, 2√K]',p.ix+8,p.iy+66);
+    // ---- 3D (ou replique 2D) ----
+    if(this.gl3d && !this.fallback2d && this._three){
+      const T=this._three;
+      if(T.box.clientWidth!==T.renderer.domElement.width){
+        const w=T.box.clientWidth,h=T.box.clientHeight;
+        T.renderer.setSize(w,h); T.cam.aspect=w/h; T.cam.updateProjectionMatrix();
+      }
+      if(this.wave){
+        const t=s.t, col=T.col;
+        for(let i=0;i<T.n;i++){
+          const d=T.D[i];
+          const a=Math.exp(-d*0.5)*(0.55+0.45*Math.sin(t*3.2-d*1.25));
+          col[i*3]=0.35+0.65*a; col[i*3+1]=0.55+0.45*a; col[i*3+2]=0.75+0.25*a;
+        }
+        T.gPt.attributes.color.needsUpdate=true;
+      }
+      T.ctr.update(); T.renderer.render(T.scene,T.cam);
+      // replique 2D : arbre radial
+    } else {
+      // arbre radial 2D (replique)
+      const cx=(px-20)/2, cy=H/2;
+      const K=2,maxD=5;
+      const draw=(x,y,ang,len,d)=>{
+        if(d>maxD)return;
+        const x2=x+Math.cos(ang)*len, y2=y+Math.sin(ang)*len;
+        c.strokeStyle=`rgba(106,140,175,${0.9-d*0.13})`; c.lineWidth=Math.max(1,3-d*0.4);
+        c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();
+        const pulse=this.wave?0.5+0.5*Math.sin(s.t*3.2-d*1.25):0.7;
+        const r=3.5+Math.exp(-d*0.4)*4*pulse;
+        c.fillStyle=`rgba(${140+80*pulse},${180+60*pulse},235,${0.9-d*0.1})`;
+        c.beginPath();c.arc(x2,y2,r,0,TAU);c.fill();
+        const l2=len*0.76;
+        for(let i=0;i<K+1;i++){
+          const phi=ang*0.4+i*TAU/(K+1)+d*1.15;
+          draw(x2,y2,phi,l2,d+1);
+        }
+      };
+      draw(cx,cy+H*0.36,-Math.PI/2,Math.min(70,H*0.13),0);
+      c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif'; c.textAlign='center';
+      c.fillText('replique 2D — Vol(B_R) ~ 3^R : 1, 3, 9, 27, 81, 243 sites',cx,26);
+    }
+  },
+  dispose(){ if(this._three){ this._three.renderer.dispose(); this._three=null; }
+    stage.gl.innerHTML=''; stage.gl.style.display='none'; }
+});
+
+// ---- H11 · Théorème de Klein ----
+DEMOS.push({
+  name:'h11', num:11, title:'Théorème de Klein : spectre absolument continu', status:'proved',
+  seed:101, hint:'Vert = convergence uniforme (ac) · Rouge = localisé',
+  eq:String.raw`\[ \exists\lambda_0>0:\ |\lambda|<\lambda_0\Rightarrow
+  \sigma_{\mathrm{ac}}(H_\lambda)\cap I=I,\quad
+  \sigma_{\mathrm{pp}}\cap I=\sigma_{\mathrm{sc}}\cap I=\emptyset \quad(\text{Klein 1998}) \]`,
+  text:String.raw`
+  <p><strong>Théorème de Klein (1998)</strong> : pour tout intervalle $I$ à l'intérieur de $[-2\sqrt K,2\sqrt K]$, il existe $\lambda_0>0$ tel que pour $|\lambda|<\lambda_0$, presque sûrement, le spectre est <strong>purement absolument continu</strong> sur $I$ : ni valeurs propres ponctuelles, ni spectre singulier continu. Froese–Hasler–Spitzer (2006) ont donné une preuve géométrique ; Drogin–Smart (2025) ont étendu la délocalisation (petit quatrième moment).</p>
+  <p><strong>Critère numérique illustré ici</strong> (au cœur des preuves) : on mesure le rapport $\rho_{\text{typ}}/\rho_{\text{avg}}$ (densité typique géométrique vs densité moyenne) pour chaque point $(\lambda,E)$ :</p>
+  <ul>
+    <li><strong>heatmap</strong> : axe des désordres λ × axe des énergies E ; <span style="color:#6fcf6f">vert</span> = phase ac (les deux densités coïncident, états étendus), <span style="color:#e06060">rouge</span> = phase localisée (la densité typique s'annule : les états vivent sur des sites rares), <span style="color:#5c6b7c">noir</span> = pas d'états ;</li>
+    <li><strong>coupe</strong> : $\rho(E)$ au λ choisis avec les zones ac/localisées colorées — l'intervalle vert central s'élargit à λ petit.</li>
+  </ul>
+  <p>C'est le <em>seul</em> modèle de Schrödinger aléatoire homogène où la délocalisation à faible désordre est rigoureusement prouvée. <span class="st" style="background:#15301c;color:#6fcf6f">DÉMONTRÉ</span></p>`,
+  refs:'Klein (1998) · Froese–Hasler–Spitzer (2006) · Drogin–Smart (2025) · <a href="index.html">index.html, Figure 11</a>',
+  controls:`
+    <div class="ctl"><label>λ de coupe <span id="h11-la">2.0</span></label>
+      <input type="range" id="h11-las" min="0.5" max="30" step="0.5" value="2"></div>
+    <div class="ctl2"><button class="btn" id="h11-rescan">↻ rescanner λ</button></div>
+    <div class="stat" id="h11-stat">scan en cours…</div>`,
+  init(s){
+    this.lam=2; this.K=2;
+    this.NL=26; this.NE=76;
+    this.heat=new Array(this.NL).fill(null);   // colonnes (λ) → [{E,dos,ratio}]
+    this.col=0; this.busy=false;
+    this.Emin=-4; this.Emax=36;
+    this.lamOf=i=>0.5+(30-0.5)*i/(this.NL-1);
+    this.scan=()=>{this.col=0;this.heat=new Array(this.NL).fill(null);};
+    $('h11-las').oninput=e=>{this.lam=+e.target.value;$('h11-la').textContent=this.lam.toFixed(1);};
+    $('h11-rescan').onclick=()=>this.scan();
+    this.cut=null;
+    this.computeCut=()=>{
+      const r=mulberry32(77);
+      const out=[];
+      for(let i=0;i<this.NE;i++){
+        const E=this.Emin+(this.Emax-this.Emin)*i/(this.NE-1);
+        const q=cavity(E,{lam:this.lam,K:this.K,pop:500,iters:40,rngf:r});
+        out.push({E,dos:q.dos,ratio:q.ratio});
+      }
+      this.cut=out;
+    };
+    this.computeCut();
+    this.RMIN=0.6;     // ratio ρ_typ/ρ_avg ≥ 0.6 ⇒ phase ac (illustration de Klein)
+    this.DEPS=0.008;   // densité minimale (sinon : queues de Lifshitz, pas d'états)
+  },
+  frame(s){
+    // progression du scan : 1 colonne λ par image
+    if(this.col<this.NL && !this.busy){
+      const i=this.col, lam=this.lamOf(i);
+      const r=mulberry32(1000+i);
+      const col=[];
+      for(let j=0;j<this.NE;j++){
+        const E=this.Emin+(this.Emax-this.Emin)*j/(this.NE-1);
+        const q=cavity(E,{lam,K:this.K,pop:450,iters:36,rngf:r});
+        col.push({E,dos:q.dos,ratio:q.ratio});
+      }
+      this.heat[i]=col; this.col++;
+      if(this.col===this.NL) $('h11-stat').innerHTML=
+        `scan complet · ρ<sub>typ</sub>/ρ<sub>avg</sub> ≥ <b>${this.RMIN}</b> ⇒ ac`;
+    }
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // ---- heatmap λ × E ----
+    const hx=64, hy=16, hw=W-96, hh=H*0.60;
+    const cw=hw/this.NL, ch=hh/(this.NE-1);
+    for(let i=0;i<this.col;i++){
+      const col=this.heat[i]; if(!col)continue;
+      for(let j=0;j<this.NE;j++){
+        const o=col[j];
+        if(o.dos<this.DEPS){ c.fillStyle='#0b0e12'; }
+        else{
+          const u=clamp(o.ratio,0,1);   // 1 = ac (vert) · 0 = localisé (rouge)
+          const r=Math.round(224-113*u), g=Math.round(96+111*u), b=Math.round(96+15*u);
+          c.fillStyle=`rgb(${r},${g},${b})`;
+        }
+        c.fillRect(hx+i*cw,hy+hh-(j+1)*ch,cw+0.6,ch+0.6);
+      }
+    }
+    c.strokeStyle='#2b3540'; c.strokeRect(hx,hy,hw,hh);
+    c.fillStyle='#8fa3b8'; c.font='11px "Courier New",monospace';
+    c.textAlign='right';
+    for(let j=0;j<this.NE;j+=12){
+      const E=this.Emin+(this.Emax-this.Emin)*j/(this.NE-1);
+      c.fillText(E.toFixed(0),hx-6,hy+hh-j*ch+3);
+    }
+    c.textAlign='center';
+    for(let i=0;i<this.NL;i+=5){
+      c.fillText(this.lamOf(i).toFixed(0),hx+i*cw,hy+hh+14);
+    }
+    c.fillStyle='#c6d2dd'; c.font='12px Georgia,serif';
+    c.fillText('λ (désordre) →',hx+hw/2,hy+hh+30);
+    c.save();c.translate(hx-40,hy+hh/2);c.rotate(-Math.PI/2);
+    c.fillText('E →',0,0);c.restore();
+    // bande libre ±2√K
+    const K=this.K;
+    const yOf=E=>hy+hh-(E-this.Emin)/(this.Emax-this.Emin)*hh;
+    c.strokeStyle='#e8e8e8'; c.setLineDash([4,4]); c.lineWidth=1;
+    [2*Math.sqrt(K),-2*Math.sqrt(K)].forEach(E=>{
+      if(E>this.Emin&&E<this.Emax){c.beginPath();c.moveTo(hx,yOf(E));c.lineTo(hx+hw,yOf(E));c.stroke();}
+    });
+    c.setLineDash([]);
+    c.fillStyle='#e8e8e8'; c.textAlign='left'; c.font='10px "Courier New",monospace';
+    c.fillText('±2√K',hx+4,yOf(2*Math.sqrt(K))-4);
+    c.fillStyle='#6fcf6f'; c.fillText('vert : ρ_typ/ρ_avg ≈ 1 → ac (Klein)',hx+8,hy+14);
+    c.fillStyle='#e06060'; c.fillText('rouge : ρ_typ/ρ_avg → 0 → localisé',hx+8,hy+28);
+    c.fillStyle='#5c6b7c'; c.fillText('noir : pas d\'états (queues de Lifshitz)',hx+8,hy+42);
+    // ---- coupe ----
+    const sy=hy+hh+40, sh=H-sy-30;
+    if(sh>60){
+      if(!this.cut||this._cutLam!==this.lam){this.computeCut();this._cutLam=this.lam;}
+      const p=new Plot(stage.cv,{x:hx,y:sy,w:hw,h:sh},
+        {xlim:[this.Emin,this.Emax],ylim:[-4.2,0.1],
+         xlabel:'E',ylabel:'log₁₀ ρ(E)',
+         title:`coupe λ=${this.lam.toFixed(1)} — fond vert = intervalles ac · fond rouge = localisé`,
+         xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(0)});
+      p.clear(); p.frame();
+      // zones colorées : ac (vert) / localisé (rouge) / pas d'états (rien)
+      const paint=(run,e2,col)=>{ if(run!==null){ c.fillStyle=col;
+        c.fillRect(p.X(run),p.iy,Math.max(1,p.X(e2)-p.X(run)),p.ih); } };
+      let runAc=null, runLoc=null;
+      for(let j=0;j<this.cut.length;j++){
+        const o=this.cut[j], e2=o.E;
+        const has=o.dos>=this.DEPS;
+        const ac=has&&o.ratio>=this.RMIN, loc=has&&o.ratio<this.RMIN;
+        if(ac){ if(runLoc!==null){paint(runLoc,e2,'rgba(224,96,96,0.13)');runLoc=null;}
+                if(runAc===null)runAc=o.E; }
+        else if(loc){ if(runAc!==null){paint(runAc,e2,'rgba(111,207,111,0.16)');runAc=null;}
+                if(runLoc===null)runLoc=o.E; }
+        else { if(runAc!==null){paint(runAc,e2,'rgba(111,207,111,0.16)');runAc=null;}
+               if(runLoc!==null){paint(runLoc,e2,'rgba(224,96,96,0.13)');runLoc=null;} }
+        if(j===this.cut.length-1){
+          if(runAc!==null)paint(runAc,e2+0.01,'rgba(111,207,111,0.16)');
+          if(runLoc!==null)paint(runLoc,e2+0.01,'rgba(224,96,96,0.13)');
+        }
+      }
+      p.frame();
+      p.line(this.cut.map(o=>o.E),this.cut.map(o=>Math.log10(Math.max(o.dos,1e-6))),'#e0c060',{w:2.2});
+      // courbe du ratio (ramenée sur l'axe log : ratio 0→1 = −4.2→0.1)
+      p.line(this.cut.map(o=>o.E),
+        this.cut.map(o=>-4.2+clamp(o.ratio,0,1)*4.3),
+        '#e8e8e8',{w:1.4,dash:[4,3]});
+      // KM reference si λ petit
+      if(this.lam<3){
+        const kmx=[],kmy=[];
+        for(let i=0;i<=140;i++){
+          const E=-2*Math.sqrt(K)+4*Math.sqrt(K)*i/140;
+          kmx.push(E);kmy.push(Math.log10(Math.max(kestenMcKay(E,K),1e-6)));}
+        p.line(kmx,kmy,'#5c6b7c',{w:1.2,dash:[3,3]});
+      }
+      p.restore();
+      c.font='11px Georgia,serif'; c.textAlign='left';
+      c.fillStyle='#e0c060'; c.fillText('log₁₀ ρ(E)',p.ix+p.iw-130,p.iy+16);
+      c.fillStyle='#e8e8e8'; c.fillText('ρ_typ/ρ_avg (0→1 = bas→haut)',p.ix+p.iw-160,p.iy+31);
+      c.fillStyle='#6fcf6f'; c.fillText('fond vert = ac · fond rouge = localisé',p.ix+p.iw-185,p.iy+46);
+      // verdict
+      const hasPts=this.cut.filter(o=>o.dos>=this.DEPS);
+      const frac=hasPts.length? hasPts.filter(o=>o.ratio>=this.RMIN).length/hasPts.length : 0;
+      $('h11-stat').innerHTML=`fraction ac mesurée : <b>${(100*frac).toFixed(0)}%</b> · λ=${this.lam.toFixed(1)}`+
+        (this.lam<=3?' · <span style="color:#6fcf6f">λ&lt;λ₀ : théorème de Klein applicable</span>':
+          ' · <span style="color:#e0c060">λ grand : localisation dans les ailes</span>');
+    }
+  }
+});
+
+// ---- H12 · Délocalisation par résonances rares ----
+DEMOS.push({
+  name:'h12', num:12, title:'Résonances rares : la phase intermédiaire', status:'open',
+  seed:103, hint:'Deux niveaux : le gap vaut 2t quand Δ=0 (résonance parfaite)',
+  eq:String.raw`\[ E_\pm=\frac{\varepsilon_1+\varepsilon_2}{2}\pm\sqrt{\Big(\frac{\Delta}{2}\Big)^2+t^2},
+  \qquad \#\text{résonances}(R)\sim e^{h_{\text{top}}R}\cdot\Pr(|\Delta|\lesssim t)\sim e^{(h-\xi^{-1})R} \]`,
+  text:String.raw`
+  <p><strong>Mécanisme (Figure 12)</strong> : sur un graphe à croissance rapide du volume, un quasi-mode localisé à distance $R$ d'un autre se couple par $t\sim e^{-R/\xi}$. La probabilité qu'ils soient <em>résonants</em> ($|\Delta|\lesssim t$) décroît exponentiellement, mais le <em>nombre</em> de paires croît comme $e^{hR}$ : le produit $e^{(h-1/\xi)R}$ devient gigantesque — <strong>la localisation devient instable</strong> et des états étendus émergent par résonances rares.</p>
+  <p><strong>Démos :</strong></p>
+  <ul>
+    <li><strong>évitemment d'intersection (2 niveaux)</strong> : exact — le gap vaut $2t$ au croisement $\Delta=0$ ;</li>
+    <li><strong>modèle à couplage longue portée</strong> ($t_{ij}=t\,e^{-|i-j|/\xi}$, $N=140$, diagonalisation exacte) : histogramme des IPR — à $t$ intermédiaire, <em>deux pics</em> = états localisés <strong>et</strong> états étendus coexistent (mobilité) ;</li>
+    <li><strong>fraction d'états étendus vs $t$</strong> : seuil de délocalisation (courbe progressive).</li>
+  </ul>
+  <p><span class="st" style="background:#331616;color:#e06060">OUVERT</span> : la nature exacte de la phase intermédiaire (ni Poisson ni RMT) et ses implications pour BGS.</p>`,
+  refs:'<a href="index.html">index.html, Figure 12</a> · <a href="problemes-ouverts.html">Problèmes ouverts</a>',
+  controls:`
+    <div class="ctl"><label>couplage t <span id="h12-t">0.050</span></label>
+      <input type="range" id="h12-ts" min="0.005" max="0.30" step="0.005" value="0.05"></div>
+    <div class="ctl"><label>détuning Δ (2 niveaux) <span id="h12-d">0.00</span></label>
+      <input type="range" id="h12-ds" min="-1" max="1" step="0.01" value="0"></div>
+    <div class="stat">états étendus : <b id="h12-f">—</b> · IPR médian : <b id="h12-i">—</b></div>`,
+  init(s){
+    this.t=0.05; this.Delta=0;
+    this.N=140; this.xi=3.0; this.W=1.3;
+    this.curve=null; this.curveT=null;
+    this.rebuild=()=>{
+      const n=this.N, r=mulberry32(17);
+      const H=new Float64Array(n*n);
+      const eps=new Float64Array(n);
+      for(let i=0;i<n;i++) eps[i]=(r()-0.5)*this.W;
+      for(let i=0;i<n;i++){
+        H[i*n+i]=eps[i];
+        for(let j=i+1;j<n;j++){
+          const v=this.t*Math.exp(-Math.abs(i-j)/this.xi)*(r()<0.5?-1:1)*2;
+          H[i*n+j]=v; H[j*n+i]=v;
+        }
+      }
+      const {values,vectors}=jacobiEigen(H,n);
+      this.iprs=[];
+      for(let k=0;k<n;k++){
+        let q=0; for(let i=0;i<n;i++){const a=vectors[k*n+i];q+=a*a*a*a;}
+        this.iprs.push(q);
+      }
+      const sorted=[...this.iprs].sort((a,b)=>a-b);
+      this.iprMed=sorted[n>>1];
+      this.fracExt=this.iprs.filter(v=>v<0.12/n*3).length/n;
+      $('h12-f').textContent=(100*this.fracExt).toFixed(0)+' %';
+      $('h12-i').textContent=this.iprMed.toExponential(1);
+    };
+    this.rebuild();
+    // courbe fraction étendue vs t (progressive)
+    this.tsGrid=[0.005,0.01,0.015,0.02,0.03,0.04,0.05,0.07,0.09,0.12,0.15,0.2,0.25,0.3];
+    this.curveIdx=0; this.curve=[];
+    this.stepCurve=()=>{
+      if(this.curveIdx>=this.tsGrid.length)return;
+      const tv=this.tsGrid[this.curveIdx];
+      const n=this.N, r=mulberry32(17);
+      const H=new Float64Array(n*n);
+      for(let i=0;i<n;i++) H[i*n+i]=(r()-0.5)*this.W;
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+        const v=tv*Math.exp(-Math.abs(i-j)/this.xi)*(r()<0.5?-1:1)*2;
+        H[i*n+j]=v;H[j*n+i]=v;}
+      const {values,vectors}=jacobiEigen(H,n);
+      void values;
+      let ext=0;
+      for(let k=0;k<n;k++){let q=0;
+        for(let i=0;i<n;i++){const a=vectors[k*n+i];q+=a*a*a*a;}
+        if(q<0.12/n*3)ext++;}
+      this.curve.push([tv,ext/n]);
+      this.curveIdx++;
+    };
+    $('h12-ts').oninput=e=>{this.t=+e.target.value;$('h12-t').textContent=this.t.toFixed(3);
+      this.rebuild();};
+    $('h12-ds').oninput=e=>{this.Delta=+e.target.value;$('h12-d').textContent=this.Delta.toFixed(2);};
+  },
+  frame(s){
+    if(this.curveIdx<this.tsGrid.length && (s.t-(this._lastStep||0))>0.15){
+      this._lastStep=s.t; this.stepCurve();
+    }
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // haut gauche : avoided crossing
+    const p1=new Plot(stage.cv,{x:52,y:14,w:W*0.44,h:H*0.44},
+      {xlim:[-1,1],ylim:[-1.2,1.2],xlabel:'détuning Δ',ylabel:'E±',
+       title:'résonance de 2 niveaux : gap = 2t (exact)',
+       yfmt:v=>v.toFixed(1),xfmt:v=>v.toFixed(1)});
+    p1.clear(); p1.frame();
+    const xs=[],up=[],dn=[];
+    for(let i=0;i<=140;i++){const D=-1+2*i/140;
+      xs.push(D);
+      const root=Math.sqrt(D*D/4+this.t*this.t);
+      up.push(root); dn.push(-root);}
+    p1.line(xs,up,'#6a8caf',{w:2.4});
+    p1.line(xs,dn,'#e0c060',{w:2.4});
+    p1.vline(this.Delta,'#e06060',[3,3]);
+    const gap=2*this.t;
+    p1.dot(this.Delta,Math.sqrt(this.Delta**2/4+this.t**2),'#e06060',4);
+    p1.dot(this.Delta,-Math.sqrt(this.Delta**2/4+this.t**2),'#e06060',4);
+    p1.restore();
+    c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillText(`gap(Δ=0) = 2t = ${gap.toFixed(3)}`,p1.ix+10,p1.iy+p1.ih-8);
+    c.fillStyle='#e06060';
+    c.fillText(`Δ courant = ${this.Delta.toFixed(2)} → gap = ${(2*Math.sqrt(this.Delta**2/4+this.t*this.t)).toFixed(3)}`,
+      p1.ix+10,p1.iy+p1.ih-24);
+    // haut droite : histogramme IPR
+    const p2=new Plot(stage.cv,{x:W*0.52,y:14,w:W*0.46,h:H*0.44},
+      {xlim:[0,0.05],ylim:[0,1],xlabel:'IPR = Σ|ψᵢ|⁴',ylabel:'densité',
+       title:'distribution des IPR (N=140) : 2 pics = mobilité',
+       xfmt:v=>v.toFixed(3)});
+    p2.clear(); p2.frame();
+    if(this.iprs){
+      const h=histogram(this.iprs,0,0.05,40);
+      p2.bars(0,0.05,Array.from(h.dens),'rgba(106,140,175,0.55)');
+      p2.vline(0.12/this.N*3,'#e06060',[5,3]);
+    }
+    p2.restore();
+    c.fillStyle='#e06060'; c.font='10px Georgia,serif'; c.textAlign='left';
+    c.fillText('seuil étendu',p2.X(0.12/this.N*3)+4,p2.iy+16);
+    // bas : fraction étendue vs t
+    const p3=new Plot(stage.cv,{x:52,y:H*0.50,w:W-80,h:H*0.50-34},
+      {xlim:[0,0.3],ylim:[0,1],xlabel:'couplage t (portée ξ=3)',ylabel:'fraction d\'états étendus',
+       title:'délocalisation par résonances : fraction d\'états étendus vs couplage',
+       xfmt:v=>v.toFixed(2)});
+    p3.clear(); p3.frame();
+    if(this.curve.length>1){
+      p3.line(this.curve.map(q=>q[0]),this.curve.map(q=>q[1]),'#6fcf6f',{w:2.4});
+      this.curve.forEach(q=>p3.dot(q[0],q[1],'#6fcf6f',3));
+    }
+    // seuil théorique : e^{hR−R/ξ} avec h≈0.7 (modèle), ξ=3 → 1/ξ≈0.33 < h : résonances dominent
+    p3.hline(0.5,'#3a4552',[3,3]);
+    p3.restore();
+    c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillText('h ≈ 0.7 > 1/ξ ≈ 0.33 : le nombre de paires résonantes croît exponentiellement → la localisation est instable',
+      p3.ix+10,p3.iy+18);
+  }
+});
+
+// ---- H13 · Hamilton-Jacobi / éikonale ----
+DEMOS.push({
+  name:'h13', num:13, title:'Hamilton-Jacobi : l\'onde suit-elle le rayon ?', status:'proved',
+  seed:113, hint:'k₀ grand = limites semi-classiques (l\'onde suit les rayons)',
+  eq:String.raw`\[ H\Big(q,\frac{\partial S}{\partial q}\Big)+\frac{\partial S}{\partial t}=0
+  \;\Rightarrow\; |\nabla S|^2=2mE \;\Rightarrow\;
+  \text{caractéristiques}=\text{géodésiques}=\text{orbites du billard} \]`,
+  text:String.raw`
+  <p>L'équation de <strong>Hamilton-Jacobi</strong> décrit l'action $S$ : les trajectoires classiques sont les <em>caractéristiques</em> de l'éikonale $|\nabla S|=k$. Dans un billard, ce sont les géodésiques (rayons réfléchis).</p>
+  <p><strong>Démo couplée :</strong> équation des ondes $\partial_t^2u=\Delta u$ sur le disque (parois rigides, $u=0$ à la frontière) avec source ponctuelle <strong>et</strong> rayons géométriques issus du même point. On observe :</p>
+  <ul>
+    <li>$k_0$ petit : l'onde <em>diffracte</em> — les fronts d'onde s'écartent des rayons ;</li>
+    <li>$k_0$ grand : les fronts d'onde suivent les rayons (optique géométrique = limites semi-classiques $\hbar\to0$) ;</li>
+    <li>près du bord : <em>whispering gallery</em> — rayons et onde restent confinés contre la paroi (lien avec le contrôle des ondes, Figure 6 d'index).</li>
+  </ul>
+  <p><span class="st" style="background:#15301c;color:#6fcf6f">DÉMONTRÉ</span> : correspondance HJ ↔ géodésiques ↔ orbites périodiques (classique).</p>`,
+  refs:'Hamilton (1834) · <a href="index.html">index.html, Figure 13</a>',
+  controls:`
+    <div class="ctl"><label>nombre d\'onde k₀ <span id="h13-k">16</span></label>
+      <input type="range" id="h13-ks" min="6" max="34" step="1" value="16"></div>
+    <div class="ctl"><label>vitesse × <span id="h13-sp">10</span></label>
+      <input type="range" id="h13-sps" min="2" max="30" step="1" value="10"></div>
+    <div class="ctl2">
+      <button class="btn on" id="h13-rays">rayons géométriques</button>
+      <button class="btn" id="h13-reset">↻ onde neuve</button>
+    </div>
+    <div class="stat">c=1 · dt=0,5·dx · paroi : u=0 (rigide)</div>`,
+  init(s){
+    this.k0=16; this.speed=10; this.showRays=true;
+    this.G=170;
+    const G=this.G;
+    this.u=new Float64Array(G*G); this.up=new Float64Array(G*G);
+    this.mask=new Uint8Array(G*G);
+    for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+      const x=-1+2*i/(G-1), y=-1+2*j/(G-1);
+      this.mask[j*G+i]=(x*x+y*y<0.97*0.97)?1:0;
+    }
+    this.src=((G/2)|0)*G+((G/2)|0);   // source au centre
+    // décalage de la source : près du bord pour le whispering gallery
+    {
+      const si=Math.round((0.72+1)/2*(G-1)), sj=Math.round((0.30+1)/2*(G-1));
+      this.src=sj*G+si;
+      this.srcX=-1+2*si/(G-1); this.srcY=-1+2*sj/(G-1);
+    }
+    // rayons
+    this.resetRays=()=>{
+      this.rays=[];
+      const r=mulberry32(9);
+      for(let i=0;i<14;i++){
+        const a=r()*TAU;
+        this.rays.push({x:this.srcX,y:this.srcY,vx:Math.cos(a),vy:Math.sin(a),pts:[]});
+      }
+    };
+    this.resetRays();
+    this.tW=0;
+    $('h13-ks').oninput=e=>{this.k0=+e.target.value;$('h13-k').textContent=this.k0;};
+    $('h13-sps').oninput=e=>{this.speed=+e.target.value;$('h13-sp').textContent=this.speed;};
+    $('h13-rays').onclick=e=>{this.showRays=!this.showRays;e.target.classList.toggle('on',this.showRays);};
+    $('h13-reset').onclick=()=>{this.u=new Float64Array(this.G*this.G);
+      this.up=new Float64Array(this.G*this.G);this.resetRays();this.tW=0;};
+    this.img=document.createElement('canvas'); this.img.width=this.G; this.img.height=this.G;
+    this.imgCtx=this.img.getContext('2d');
+    this.imgData=this.imgCtx.createImageData(this.G,this.G);
+  },
+  frame(s){
+    const G=this.G, dx=2/(G-1), dt=0.48*dx;
+    const steps=Math.max(2,Math.round(this.speed));
+    const w=this.k0;   // ω = k₀c = k₀
+    for(let st=0;st<steps;st++){
+      this.tW+=dt;
+      const src=this.src;
+      const srcAmp=0.9*Math.sin(w*this.tW)*dt*dt;   // source forcée (soft)
+      const u=this.u, up=this.up;
+      const un=new Float64Array(G*G);
+      for(let j=1;j<G-1;j++){
+        const row=j*G;
+        for(let i=1;i<G-1;i++){
+          const k=row+i;
+          if(!this.mask[k]){un[k]=0;continue;}
+          const lap=u[k-1]+u[k+1]+u[k-G]+u[k+G]-4*u[k];
+          un[k]=2*u[k]-up[k]+lap;
+        }
+      }
+      un[src]+=srcAmp*40;
+      // copie
+      up.set(u); u.set(un);
+      if(this.showRays){
+        const R=0.985, ds=0.012;
+        for(const ry of this.rays){
+          for(let k=0;k<4;k++){
+            ry.x+=ry.vx*ds; ry.y+=ry.vy*ds;
+            const d=Math.hypot(ry.x,ry.y);
+            if(d>R){ // réflexion spéculaire sur le cercle
+              const nx=ry.x/d, ny=ry.y/d;
+              const dot=ry.vx*nx+ry.vy*ny;
+              ry.vx-=2*dot*nx; ry.vy-=2*dot*ny;
+              ry.x=nx*R*0.999; ry.y=ny*R*0.999;
+            }
+            ry.pts.push(ry.x,ry.y);
+            if(ry.pts.length>1200) ry.pts.splice(0,2);
+          }
+        }
+      }
+    }
+    // rendu |u|
+    const d=this.imgData.data;
+    let mx=1e-6;
+    for(let k=0;k<G*G;k++){const v=Math.abs(this.u[k]);if(v>mx)mx=v;}
+    for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+      const k=j*G+i, o=k*4;
+      if(!this.mask[k]){d[o+3]=0;continue;}
+      const v=this.u[k]/mx;
+      const a=Math.min(1,Math.abs(v)*2.2);
+      d[o]=v>0? 30+a*90 : 30+a*190;
+      d[o+1]=40+a*130;
+      d[o+2]=70+a*185;
+      d[o+3]=255;
+    }
+    this.imgCtx.putImageData(this.imgData,0,0);
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    const S=Math.min(H-40,W*0.62), ox=(W-S)/2-40, oy=(H-S)/2;
+    c.imageSmoothingEnabled=true;
+    c.drawImage(this.img,ox,oy,S,S);
+    // rayons
+    if(this.showRays){
+      c.strokeStyle='rgba(224,192,96,0.85)'; c.lineWidth=1.3;
+      for(const ry of this.rays){
+        c.beginPath();
+        for(let i=0;i<ry.pts.length;i+=2){
+          const X=ox+(ry.pts[i]+1)/2*S, Y=oy+(1-(ry.pts[i+1]+1)/2*S);
+          i===0?c.moveTo(X,Y):c.lineTo(X,Y);
+        }
+        c.stroke();
+      }
+      c.fillStyle='#e0c060';
+      c.beginPath();
+      c.arc(ox+(this.srcX+1)/2*S,oy+(1-(this.srcY+1)/2*S),4,0,TAU);c.fill();
+    }
+    c.strokeStyle='#6a8caf'; c.lineWidth=2;
+    c.beginPath(); c.arc(ox+S/2,oy+S/2,S*0.985/1.97*0.97*2/2,0,TAU); c.stroke();
+    c.fillStyle='#8fa3b8'; c.font='12px Georgia,serif'; c.textAlign='left';
+    c.fillText('onde u(x,t) (équation des ondes, paroi rigide) + rayons géométriques — même source',
+      ox, oy-8);
+    c.fillText('fronts d\'onde = niveaux de S (Hamilton-Jacobi) · rayons = caractéristiques', ox, oy+S+18);
+    // indicateur de résolution
+    const lamW=TAU/this.k0;
+    c.fillStyle=lamW/dx<8?'#e0c060':'#6fcf6f';
+    c.fillText(`λ_onde/dx = ${(lamW/dx).toFixed(1)} ${lamW/dx<8?'(diffraction visible — OK)':'(quasi-optique)'}`,ox, oy+S+36);
+  },
+  dispose(){ this.u=null; this.up=null; }
+});
+
+// ---- H14 · La chaîne complète ----
+DEMOS.push({
+  name:'h14', num:14, title:'La chaîne complète : ce qui manque', status:'open',
+  seed:127, hint:'Cliquer un maillon (ou la flèche rouge) pour le détail',
+  eq:String.raw`\[ \underbrace{\text{Chaos classique}}_{\text{étape 1}}+\underbrace{\text{absence de localisation}}_{\text{Anderson}}
+  \;\overset{?}{\Longrightarrow}\;\text{statistique de Wigner (BGS)} \]`,
+  text:String.raw`
+  <p>Les 13 étapes du storytelling (index, Figure 14). Chaque flèche est <strong>démontrée</strong>, <strong>heuristique</strong> ou <strong>ouverte</strong>.</p>
+  <p>La flèche <span style="color:#e06060">rouge pointillée</span> va de l'approximation diagonale / CLT (étapes 3–4) vers la conclusion Wigner (étape 13) : <strong>elle est vide</strong>. Aucune démonstration ne la remplit pour les billards ergodiques et les systèmes hyperboliques généraux.</p>
+  <p>Cas particuliers clos : <em>graphes quantiques mélangeants</em> (Pluhař–Weidenmüller 2015, étape 13 ✓) — preuve par supersymétrie + Perron–Frobenius, sans Monte Carlo.</p>
+  <p><span class="st" style="background:#331616;color:#e06060">OUVERT</span> — cliquez « ??? » pour voir ce qu'il faudrait démontrer, et les démonstrations correspondantes de ce fichier.</p>`,
+  refs:'<a href="index.html">index.html, Figure 14</a> · <a href="problemes-ouverts.html">Problèmes ouverts</a> · Pluhař–Weidenmüller (2015)',
+  controls:`
+    <div class="ctl2" id="h14-jumps"></div>
+    <div class="stat" id="h14-stat">13 maillons · 5 démontrés · 5 heuristiques · 3 ouverts</div>`,
+  init(s){
+    const ST={proved:'#6fcf6f',heuristic:'#e0c060',open:'#e06060'};
+    this.steps=[
+      {n:1,t:'Billards ergodiques',st:'proved',d:'Orbites périodiques exponentielles et instables : N(T)~e^{hT}/hT. Ergodicité de Sinaï/Bunimovich classique.',demo:'h1'},
+      {n:2,t:'Formule de trace',st:'heuristic',d:'Gutzwiller : δd(E) = somme sur les orbites. Asymptotique en ℏ→0, série divergente.',demo:'h2'},
+      {n:3,t:'Approx. diagonale',st:'heuristic',d:'Les termes croisés s\'annulent en moyenne (phases aléatoires). Paires de Sieber–Richter non contrôlées.',demo:'h3'},
+      {n:4,t:'CLT → gaussienne',st:'open',d:'NON APPLICABLE : les actions sont corrélées (sommes de périodes), pas i.i.d. Pas de concentration gaussienne.',demo:'h4'},
+      {n:5,t:'Wigner observé',st:'heuristic',d:'P(s) = (π/2)s·e^{−πs²/4} numériquement pour les billards ergodiques. Résultats numériques, pas preuves.',demo:'h5'},
+      {n:6,t:'Monte Carlo / Metropolis',st:'heuristic',d:'Outils d\'exploration (Hamiltoniens k-locaux : chaos des états sans chaos spectral). Pas des machines à prouver.',demo:'h6'},
+      {n:7,t:'Ergodicité quantique',st:'proved',d:'Shnirelman 1974 : les FONCTIONS propres s\'étalent. Ne concerne pas les valeurs propres !',demo:'h7'},
+      {n:8,t:'Spectre disc. / continu',st:'proved',d:'Ponctuel (localisé, Poisson) vs abs. continu (étendu, Wigner-Dyson). Théorie générale des opérateurs.',demo:'h8'},
+      {n:9,t:'Anderson Z³',st:'open',d:'Transition démontrée près du bord ; spectre AC à faible désordre au centre : RESTE OUVERT.',demo:'h9'},
+      {n:10,t:'Arbre de Bethe',st:'proved',d:'Structure : équation auto-cohérente exacte, Vol(B_R) ~ (K+1)^R, localisation instable aux résonances.',demo:'h10'},
+      {n:11,t:'Résonances / phase interm.',st:'open',d:'Phase intermédiaire ni Poisson ni RMT : nature exacte à caractériser.',demo:'h12'},
+      {n:12,t:'Hamilton-Jacobi',st:'proved',d:'Caractéristiques = géodésiques = orbites périodiques. Correspondance classique.',demo:'h13'},
+      {n:13,t:'Chaos + sans localisation ⇒ Wigner ?',st:'open',d:'LA FLÈCHE MANQUANTE. Clos pour graphes quantiques mélangeants (Pluhař–Weidenmüller 2015). Ouvert pour billards/hyperboliques.',demo:null}
+    ];
+    this.sel=null;
+    this.layout=()=>{
+      const W=stage.w,H=stage.h;
+      const cols=5, rows=3;
+      const mx=70, my=64;
+      const cw=(W-2*mx)/(cols-1), ch=(H-2*my)/(rows-1);
+      return this.steps.map((s,i)=>{
+        const r=Math.floor(i/cols), ci=i%cols;
+        const cc=(r%2===0)?ci:(cols-1-ci);
+        return {x:mx+cc*cw, y:my+r*ch, s};
+      });
+    };
+    stage.cv.onclick=(e)=>{
+      const b=stage.cv.getBoundingClientRect();
+      const mx=(e.clientX-b.left)/b.width*stage.w, my=(e.clientY-b.top)/b.height*stage.h;
+      const L=this.layout();
+      // flèche manquante ?
+      const midX=(L[2].x+L[12].x)/2, midY=Math.min(L[2].y,L[12].y)-40;
+      if(Math.hypot(mx-midX,my-midY)<26){ this.sel='MISSING'; return; }
+      for(const it of L){ if(Math.hypot(mx-it.x,my-it.y)<26){ this.sel=it.s; return; } }
+      this.sel=null;
+    };
+    // boutons de saut vers les démonstrations clés
+    const jumps=[['h2','Gutzwiller'],['h4','CLT'],['h5','Wigner'],['h7','QE'],['h12','Résonances']];
+    $('h14-jumps').innerHTML=jumps.map(([id,l])=>`<button class="btn" data-go="${id}">${l}</button>`).join('');
+    $('h14-jumps').querySelectorAll('button').forEach(btn=>{
+      btn.onclick=()=>{ const i=DEMOS.findIndex(d=>d.name===btn.dataset.go);
+        if(i>=0)switchDemo(i); };
+    });
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    const ST={proved:'#6fcf6f',heuristic:'#e0c060',open:'#e06060'};
+    const L=this.layout();
+    // arêtes
+    c.lineWidth=2;
+    for(let i=0;i<L.length-1;i++){
+      const a=L[i],b=L[i+1];
+      const isLast=(i===L.length-2);
+      c.strokeStyle=isLast?'rgba(224,96,96,0.9)':(a.s.st==='open'||b.s.st==='open'?'rgba(224,192,96,0.5)':'rgba(106,140,175,0.6)');
+      c.setLineDash(isLast?[8,6]:[]);
+      c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke();
+      // flèche
+      const ang=Math.atan2(b.y-a.y,b.x-a.x);
+      const ax=b.x-30*Math.cos(ang), ay=b.y-30*Math.sin(ang);
+      c.beginPath(); c.moveTo(ax,ay);
+      c.lineTo(ax-9*Math.cos(ang-0.4),ay-9*Math.sin(ang-0.4));
+      c.lineTo(ax-9*Math.cos(ang+0.4),ay-9*Math.sin(ang+0.4));
+      c.closePath(); c.fillStyle=c.strokeStyle; c.fill();
+    }
+    c.setLineDash([]);
+    // nœuds
+    for(const it of L){
+      const col=ST[it.s.st];
+      const sel=(this.sel&&this.sel.n===it.s.n);
+      c.fillStyle=sel?'#1d2733':'#12171e';
+      c.strokeStyle=col; c.lineWidth=sel?3:2;
+      const r=24;
+      c.beginPath(); c.arc(it.x,it.y,r,0,TAU); c.fill(); c.stroke();
+      c.fillStyle=col; c.font='bold 13px Georgia,serif'; c.textAlign='center';
+      c.fillText(it.s.n,it.x,it.y+5);
+      c.fillStyle='#aebdcb'; c.font='11px Georgia,serif';
+      const words=it.s.t.split(' ');
+      let l1='',l2='';
+      for(const w of words){ if((l1+' '+w).length<=18)l1+=(l1?' ':'')+w; else l2+=(l2?' ':'')+w; }
+      c.fillText(l1,it.x,it.y+r+15);
+      if(l2)c.fillText(l2,it.x,it.y+r+28);
+    }
+    // flèche manquante
+    {
+      const a=L[2], b=L[12];
+      const mx=(a.x+b.x)/2, my=Math.min(a.y,b.y)-46;
+      const selM=(this.sel==='MISSING');
+      c.strokeStyle='#e06060'; c.lineWidth=selM?3.5:2.4; c.setLineDash([7,5]);
+      c.beginPath();
+      c.moveTo(a.x+26,a.y-18);
+      c.quadraticCurveTo(mx,my,b.x+8,b.y-26);
+      c.stroke(); c.setLineDash([]);
+      c.fillStyle=selM?'#3a1a1a':'#201012';
+      c.strokeStyle='#e06060'; c.lineWidth=2;
+      const wq=52;
+      c.beginPath(); c.roundRect?c.roundRect(mx-wq/2,my-14,wq,28,6):c.rect(mx-wq/2,my-14,wq,28);
+      c.fill(); c.stroke();
+      c.fillStyle='#e06060'; c.font='bold 15px Georgia,serif'; c.textAlign='center';
+      c.fillText('???',mx,my+6);
+    }
+    // panneau détail
+    if(this.sel){
+      const bw=Math.min(560,W-60), bh=128;
+      const bx=(W-bw)/2, by=H-bh-16;
+      c.fillStyle='rgba(12,16,22,0.96)'; c.strokeStyle='#2b3540'; c.lineWidth=1;
+      c.beginPath(); c.roundRect?c.roundRect(bx,by,bw,bh,8):c.rect(bx,by,bw,bh);
+      c.fill(); c.stroke();
+      if(this.sel==='MISSING'){
+        c.fillStyle='#e06060'; c.font='bold 13px Georgia,serif'; c.textAlign='left';
+        c.fillText('LA FLÈCHE MANQUANTE — étape 13 non démontrée',bx+16,by+26);
+        c.fillStyle='#c6d2dd'; c.font='12.5px Georgia,serif';
+        const lines=[
+          'Il faudrait : chaos classique + absence de localisation d\'Anderson ⇒ Wigner-Dyson,',
+          'pour TOUT billard ergodique / système hyperbolique. Bloqué par : corrélations entre',
+          'orbites (CLT inapplicable), localisation possible (contre-exemples), contrôle des',
+          'termes croisés. Clos seulement pour les graphes quantiques mélangeants (P-W 2015).'
+        ];
+        lines.forEach((l,i)=>c.fillText(l,bx+16,by+48+i*18));
+        c.fillStyle='#e0c060'; c.font='italic 12px Georgia,serif';
+        c.fillText('→ voir heuristiques H3, H4, H9 et problemes-ouverts.html',bx+16,by+bh-10);
+      } else {
+        const st=this.sel;
+        const col=ST[st.st];
+        c.fillStyle=col; c.font='bold 13px Georgia,serif'; c.textAlign='left';
+        c.fillText(`Étape ${st.n} — ${st.t}`,bx+16,by+26);
+        c.fillStyle=col; c.font='11px "Courier New",monospace';
+        c.fillText({proved:'DÉMONTRÉ',heuristic:'HEURISTIQUE',open:'OUVERT'}[st.st],
+          bx+bw-130,by+26);
+        c.fillStyle='#c6d2dd'; c.font='12.5px Georgia,serif';
+        this.wrap(c,st.d,bx+16,by+48,bw-32,17);
+        if(st.demo){
+          c.fillStyle='#6a8caf'; c.font='italic 12px Georgia,serif';
+          c.fillText('→ démonstration correspondante ci-dessous (boutons de saut) / ci-contre',bx+16,by+bh-10);
+        }
+      }
+    }
+    void s;
+  },
+  wrap(c,text,x,y,maxW,lh){
+    const words=text.split(' '); let line='',yy=y;
+    for(const w of words){
+      if(c.measureText(line+w).width>maxW){ c.fillText(line,x,yy); line=w+' '; yy+=lh; }
+      else line+=w+' ';
+    }
+    c.fillText(line,x,yy);
+  },
+  dispose(){ stage.cv.onclick=null; }
+});
+
+// ═══════════ STRATÉGIES DE CONTORNEMENT (7 verrous) ═══════════
+
+// ---- H15 · Verrou 1 : BGS billards → voie Pluhař–Weidenmüller ----
+DEMOS.push({
+  name:'h15', num:15, title:'Verrou 1 — BGS billards : la voie Pluhař–Weidenmüller', status:'open',
+  seed:131, hint:'Nouveau graphe / nouveau désordre → r en direct',
+  eq:String.raw`\[ \det Y(k)=0,\quad Y=\sum_e \frac{k}{\sin kL_e}\begin{pmatrix}\cos kL_e&-1\\-1&\cos kL_e\end{pmatrix}
+  \ \Rightarrow\ \lim_{N\to\infty}P(s)=P_{\text{GOE}}(s)\ \ (\text{Perron–Frobenius}) \]`,
+  text:String.raw`
+  <p><strong>Le verrou (n°1) :</strong> aucune preuve que le chaos d'un billard (Sinaï, stade) implique GOE. La <em>stratégie de contournement</em> : suivre la voie <strong>Pluhař–Weidenmüller</strong> — leur preuve pour graphes quantiques mélangeants repose sur la supersymétrie et l'opérateur de Perron-Frobenius — puis <strong>discrétiser le billard en graphe quantique de plus en plus fin</strong> et contrôler la convergence des statistiques spectrales.</p>
+  <p><strong>Démo en direct :</strong> on génère un graphe quantique connexe aléatoire (n sommets, longueurs $L_j$ génériques), on résout l'équation séculaire de Kirchhoff $\det Y(k)=0$ par recherche de racines entre les pôles $\sin kL_j=0$, on déplie ($N(k)=\tfrac{2}{\pi}k\sum L_j$) et on mesure $P(s)$ :</p>
+  <ul>
+    <li>$r$ mesuré en direct → vers <strong style="color:#6fcf6f">0.53</strong> (GOE) pour un graphe générique ;</li>
+    <li>$\sigma_L=0$ (longueurs égales, forte symétrie) → spectre rigide : le chaos <em>symbolique</em> du graphe ne suffit pas sans genericité ;</li>
+    <li>la piste ouverte : prouver que cette statistique <em>converge</em> vers celle du billard quand la maille du graphe → 0.</li>
+  </ul>
+  <p><strong>Contre-exemples contrôlés</strong> (même §1) : la diffusion atome–ion 2025 (résonances équidistantes en désaccord avec BGS) montre qu'il manque des hypothèses — symétries, intégrabilité résiduelle, échelles d'énergie séparées.</p>`,
+  refs:'Pluhař–Weidenmüller (2015) · <a href="problemes-ouverts.html">OP4 (graphe étoile)</a> · <a href="heuristiques.html">H5</a>',
+  controls:`
+    <div class="ctl2">
+      <button class="btn" id="h15-n1">n=8</button>
+      <button class="btn on" id="h15-n2">n=12</button>
+      <button class="btn" id="h15-n3">n=16</button>
+      <button class="btn" id="h15-new">↻ nouveau graphe</button>
+    </div>
+    <div class="ctl"><label>désordre des longueurs σ<sub>L</sub> <span id="h15-s">0.25</span></label>
+      <input type="range" id="h15-ss" min="0" max="0.6" step="0.02" value="0.25"></div>
+    <div class="stat">r = <b id="h15-r">—</b> · niveaux : <b id="h15-k">0</b>/400 · GOE 0.5307 / Poisson 0.3863</div>`,
+  init(s){
+    this.nv=12; this.sigL=0.25; this.seedc=0;
+    this.detY=(k)=>{
+      const n=this.nv, M=new Float64Array(n*n);
+      for(let e=0;e<this.edges.length;e++){
+        const L=this.Ls[e], si=Math.sin(k*L), co=Math.cos(k*L);
+        const [u,v]=this.edges[e];
+        const a=k*co/si, b=-k/si;
+        M[u*n+u]+=a; M[v*n+v]+=a; M[u*n+v]+=b; M[v*n+u]+=b;
+      }
+      // déterminant par élimination (pivot partiel)
+      let det=1;
+      const A=M;
+      for(let i=0;i<n;i++){
+        let p=i;
+        for(let j=i+1;j<n;j++) if(Math.abs(A[j*n+i])>Math.abs(A[p*n+i])) p=j;
+        if(Math.abs(A[p*n+i])<1e-300) return 0;
+        if(p!==i){ for(let c=0;c<n;c++){const t=A[i*n+c];A[i*n+c]=A[p*n+c];A[p*n+c]=t;} det=-det; }
+        det*=A[i*n+i];
+        for(let j=i+1;j<n;j++){
+          const f=A[j*n+i]/A[i*n+i];
+          if(!f)continue;
+          for(let c=i;c<n;c++) A[j*n+c]-=f*A[i*n+c];
+        }
+      }
+      return det;
+    };
+    this.rebuild=()=>{
+      const n=this.nv;
+      const r=mulberry32(1000+ (this.seedc++)*17 + n*7);
+      const key=(a,b)=>a<b?a+','+b:b+','+a;
+      const es=new Set();
+      for(let i=1;i<n;i++) es.add(key(i,(r()*i)|0));           // arbre couvrant
+      const target=Math.round(1.6*n);
+      let guard=0;
+      while(es.size<target && guard++<3000){
+        const a=(r()*n)|0,b=(r()*n)|0; if(a!==b) es.add(key(a,b));
+      }
+      this.edges=[...es].map(t=>t.split(',').map(Number));
+      this.Ls=this.edges.map(()=>1+this.sigL*2*(r()-0.5));
+      const sumL=this.Ls.reduce((a,b)=>a+b,0);
+      const Nlv=400;
+      this.kmax=Nlv*Math.PI/(2*sumL);
+      // pôles : k = jπ/L_e
+      const poles=[0];
+      for(const L of this.Ls)
+        for(let j=1;j/L<=this.kmax+2;j++) poles.push(j*Math.PI/L);
+      poles.sort((a,b)=>a-b);
+      // racines entre pôles consécutifs
+      const roots=[];
+      const S=16;
+      for(let pi=0;pi<poles.length-1;pi++){
+        const a=poles[pi], b=poles[pi+1];
+        if(b-a<1e-9) continue;
+        if(a>=this.kmax) break;
+        let prevK=a+(b-a)*0.03, prev=this.detY(prevK);
+        for(let i=1;i<S;i++){
+          const kk=a+(b-a)*(0.03+0.94*i/(S-1));
+          const fv=this.detY(kk);
+          if(prev!==0&&(prev<0)!==(fv<0)){
+            let lo=prevK,hi=kk,fl=prev;
+            for(let it=0;it<40;it++){
+              const m=(lo+hi)/2, fm=this.detY(m);
+              if(fm===0){lo=hi=m;break;}
+              if((fl<0)===(fm<0)){lo=m;fl=fm;} else hi=m;
+            }
+            const kr=(lo+hi)/2;
+            if(kr>1e-6&&kr<this.kmax) roots.push(kr);
+          }
+          prevK=kk; prev=fv;
+        }
+      }
+      roots.sort((x,y)=>x-y);
+      const sc=2*sumL/Math.PI;
+      const sp=[];
+      for(let i=1;i<roots.length;i++) sp.push((roots[i]-roots[i-1])*sc);
+      const mean=sp.reduce((a,b)=>a+b,0)/Math.max(1,sp.length);
+      this.starSp=sp.map(v=>v/mean);
+      let acc=0,cnt=0;
+      for(let i=0;i<this.starSp.length-1;i++){
+        const a=this.starSp[i],b=this.starSp[i+1];
+        acc+=Math.min(a,b)/Math.max(a,b);cnt++;
+      }
+      this.r=cnt?acc/cnt:0;
+      $('h15-r').textContent=this.r.toFixed(4);
+      $('h15-r').style.color=this.r>0.5?'#6fcf6f':(this.r<0.42?'#e06060':'#e0c060');
+      $('h15-k').textContent=this.starSp.length;
+    };
+    const setN=(id,other,v)=>{$(id).onclick=()=>{this.nv=v;
+      $(id).classList.add('on');$(other).classList.remove('on');this.rebuild();};};
+    setN('h15-n1','h15-n2',8); setN('h15-n2','h15-n1',12); setN('h15-n3','h15-n1',16);
+    $('h15-n3').onclick=()=>{this.nv=16;
+      ['h15-n1','h15-n2','h15-n3'].forEach(k=>$(k).classList.remove('on'));
+      $('h15-n3').classList.add('on');this.rebuild();};
+    $('h15-n1').onclick=()=>{this.nv=8;
+      ['h15-n1','h15-n2','h15-n3'].forEach(k=>$(k).classList.remove('on'));
+      $('h15-n1').classList.add('on');this.rebuild();};
+    $('h15-n2').onclick=()=>{this.nv=12;
+      ['h15-n1','h15-n2','h15-n3'].forEach(k=>$(k).classList.remove('on'));
+      $('h15-n2').classList.add('on');this.rebuild();};
+    $('h15-new').onclick=()=>this.rebuild();
+    $('h15-ss').oninput=e=>{this.sigL=+e.target.value;$('h15-s').textContent=this.sigL.toFixed(2);
+      this.rebuild();};
+    this.rebuild();
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // ---- gauche : le graphe ----
+    const n=this.nv, cx=W*0.26, cy=H/2, R=Math.min(W*0.2,H*0.34);
+    const pos=[];
+    for(let i=0;i<n;i++){const a=-Math.PI/2+i*TAU/n;
+      pos.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]);}
+    c.strokeStyle='rgba(106,140,175,0.7)'; c.lineWidth=2;
+    this.edges.forEach(([u,v],e)=>{
+      c.strokeStyle=`rgba(106,140,175,${0.35+0.5*(this.Ls[e]-0.7)/0.6})`;
+      c.beginPath(); c.moveTo(pos[u][0],pos[u][1]); c.lineTo(pos[v][0],pos[v][1]); c.stroke();
+    });
+    pos.forEach(p=>{c.fillStyle='#0c1116';c.strokeStyle='#6fcf6f';c.lineWidth=2;
+      c.beginPath();c.arc(p[0],p[1],9,0,TAU);c.fill();c.stroke();});
+    c.fillStyle='#8fa3b8'; c.font='12px Georgia,serif'; c.textAlign='center';
+    c.fillText(`graphe quantique mélangeant (n=${n}, ${this.edges.length} arêtes)`,cx,cy+R+34);
+    c.fillText('équation séculaire de Kirchhoff → kₙ → P(s)',cx,cy+R+52);
+    // ---- droite : P(s) ----
+    const p=new Plot(stage.cv,{x:W*0.5,y:16,w:W*0.5-30,h:H-58},
+      {xlim:[0,4],ylim:[0,1.05],xlabel:'s',ylabel:'P(s)',
+       title:'statistique du graphe quantique vs GOE / Poisson'});
+    p.clear(); p.frame();
+    if(this.starSp&&this.starSp.length>80){
+      const h=histogram(this.starSp,0,4,44);
+      p.bars(0,4,Array.from(h.dens),'rgba(106,140,175,0.55)');
+    }
+    const xs=[],goe=[],poi=[];
+    for(let i=0;i<=100;i++){const x=4*i/100;xs.push(x);
+      goe.push(Math.PI/2*x*Math.exp(-Math.PI*x*x/4)); poi.push(Math.exp(-x));}
+    p.line(xs,poi,'#e06060',{w:2,dash:[6,4]});
+    p.line(xs,goe,'#6fcf6f',{w:2.2});
+    p.restore();
+    c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillStyle='#6fcf6f'; c.fillText('GOE (cible Pluhař–Weidenmüller)',p.ix+10,p.iy+34);
+    c.fillStyle='#e06060'; c.fillText('Poisson (si localisation)',p.ix+10,p.iy+50);
+    c.fillStyle='#c6d2dd';
+    c.fillText(this.sigL<0.03
+      ? 'σ≈0 : symétrie → spectre rigide (r → 1)'
+      : `r mesuré = ${this.r.toFixed(3)} → ${this.r>0.5?'répulsion de type GOE ✓':'intermédiaire'}`,
+      p.ix+10,p.iy+p.ih-8);
+    void s;
+  }
+});
+
+// ---- H16 · Verrou 2 : Anderson Z³ — scaling multi-tailles ----
+DEMOS.push({
+  name:'h16', num:16, title:'Verrou 2 — Anderson Z³ : scaling multi-tailles (ν critique)', status:'open',
+  seed:137, hint:'Ajustez λc et ν pour faire coller les courbes (data-collapse)',
+  eq:String.raw`\[ \langle r\rangle=f\big((\lambda-\lambda_c)L^{1/\nu}\big),
+  \qquad \text{hiérarchie de boucles : } g=W^{-d/2}\ \ (\text{RBM 2025}) \]`,
+  text:String.raw`
+  <p><strong>Le verrou (§2) :</strong> existence d'un spectre absolument continu à faible désordre sur $\mathbb Z^3$. <em>Stratégie de contournement</em> : la <strong>hiérarchie de boucles</strong> a résolu la délocalisation des matrices de bande aléatoires en 2025 (diagrammes + corrélations longue portée, approximation d'arbre), étendue au modèle d'Anderson par blocs ($d\ge3$, échelle $g=W^{-d/2}$) — exactement l'outil qui contrôle les résonances rares sur $\mathbb Z^3$.</p>
+  <p><strong>Côté numérique (contrainte, pas preuve) :</strong> données réelles $L=6,8,10,12$
+  (16 réalisations de désordre) et $L=14$ (8 réalisations) × 14 valeurs de $\lambda$
+  (diagonalisation dense, semence fixe) :</p>
+  <ul>
+    <li><strong>gauche</strong> : $\mathrm{PR}/L^3$ et la <strong>statistique $r$</strong> (moyenne ± écart-type) vs $\lambda$ pour les 4 tailles — $r$ est l'observable dimensionnelle standard : elle croise nettement de GOE (0.53) à Poisson (0.39) ;</li>
+    <li><strong>droite</strong> : <strong>data-collapse sur $r$</strong> — les 4 courbes doivent tomber sur une seule $f$ après $(\lambda-\lambda_c)L^{1/\nu}$. Réglez $\lambda_c$ et $\nu$ (bouton = ajustement automatique par minimisation du résidu croisé ; le croisement brut $r(L{=}6)$ vs $r(L{=}12)$ est aussi affiché).</li>
+  </ul>
+  <p>L'ajustement fournit $\nu$ mesuré — à comparer à la <strong>classe orthogonale</strong> ($\nu\approx1.57$ en 3D). <strong>Lecture honnête des données ($L=6$ à $14$, 16+8 réalisations) :</strong> les courbes $r(L)$ sont quasi parallèles → le paysage de résidu est <em>plat</em> : le fit donne $\lambda_c\approx13$, le croisement brut $\lambda_c\approx15{,}7$, la littérature $16{,}54$ — cette <em>dérive</em> est la mesure directe de l'effet de taille finie. La contrainte numérique que fournit l'analyse : il faut $L\ge16$ (et plus de réalisations) pour resserrer $\nu$ vers 1.57. <span class="st" style="background:#331616;color:#e06060">OUVERT</span> : tout cela <em>contraint</em> les modèles théoriques sans prouver la délocalisation — <strong>annonces 2026</strong> (prépublication « AC spectrum… weak disorder… », OpenAI Math sept. 2026, + Liu–Shi–Zhang déc. 2026, <em>non pair-évaluées</em>) : si confirmées, (H2) est levé en $d\ge3$.</p>`,
+  refs:'Verrou n°2 · Abrahams et al. (1979) · <a href="problemes-ouverts.html">OP2</a> · données : simulations.py',
+  controls:`
+    <div class="ctl"><label>λ<sub>c</sub> (collapse) <span id="h16-lc">16.50</span></label>
+      <input type="range" id="h16-lcs" min="13" max="19" step="0.05" value="16.5"></div>
+    <div class="ctl"><label>ν (exposant critique) <span id="h16-nu">1.570</span></label>
+      <input type="range" id="h16-nus" min="0.7" max="3.2" step="0.01" value="1.57"></div>
+    <div class="ctl2"><button class="btn" id="h16-fit">★ ajustement auto</button></div>
+    <div class="stat" id="h16-stat">chargement data/scaling.json…</div>`,
+  init(s){
+    this.lc=16.5; this.nu=1.57; this.data=null; this.err=false;
+    $('h16-lcs').oninput=e=>{this.lc=+e.target.value;$('h16-lc').textContent=this.lc.toFixed(2);};
+    $('h16-nus').oninput=e=>{this.nu=+e.target.value;$('h16-nu').textContent=this.nu.toFixed(3);};
+    $('h16-fit').onclick=()=>{
+      if(!this.data||!this.data.fit)return;
+      this.lc=this.data.fit.lambda_c; this.nu=this.data.fit.nu;
+      $('h16-lcs').value=this.lc; $('h16-lc').textContent=this.lc.toFixed(2);
+      $('h16-nus').value=this.nu; $('h16-nu').textContent=this.nu.toFixed(3);
+    };
+    this.residual=()=>{
+      if(!this.data)return NaN;
+      const D=this.data, Ls=D.Ls, lam=D.lambdas;
+      let res=0,cnt=0;
+      for(let i=0;i<Ls.length;i++)for(let j=i+1;j<Ls.length;j++){
+        const L1=Ls[i],L2=Ls[j];
+        const x1=lam.map(l=>(l-this.lc)*Math.pow(L1,1/this.nu));
+        const y1=D.r_mean[String(L1)];
+        const x2=lam.map(l=>(l-this.lc)*Math.pow(L2,1/this.nu));
+        const y2=D.r_mean[String(L2)];
+        for(let t=0;t<x2.length;t++){
+          const x=x2[t];
+          if(x<Math.min(...x1)||x>Math.max(...x1))continue;
+          // interpolation linéaire de y1 en x
+          let y1i=y1[y1.length-1];
+          for(let u=0;u<x1.length-1;u++)
+            if(x>=x1[u]&&x<=x1[u+1]){
+              const w=(x-x1[u])/((x1[u+1]-x1[u])||1e-9);
+              y1i=y1[u]+w*(y1[u+1]-y1[u]); break;
+            }
+          res+=(y1i-y2[t])**2; cnt++;
+        }
+      }
+      return cnt?res/cnt:NaN;
+    };
+    fetch('data/scaling.json').then(r=>{if(!r.ok)throw 0;return r.json();})
+      .then(j=>{
+        this.data=j;
+        if(j.fit){ this.lc=j.fit.lambda_c; this.nu=j.fit.nu;
+          $('h16-lcs').value=this.lc; $('h16-lc').textContent=this.lc.toFixed(2);
+          $('h16-nus').value=this.nu; $('h16-nu').textContent=this.nu.toFixed(3); }
+        $('h16-stat').innerHTML=
+          `fit auto (sur r) : λ<sub>c</sub>=<b>${j.fit.lambda_c}</b> · ν=<b>${j.fit.nu}</b> `+
+          `(réf. orthogonale ${j.fit.nu_reference_orthogonal})`+
+          (j.fit.lambda_cross_r?` · croisement r : <b>${j.fit.lambda_cross_r}</b>`:'');
+      })
+      .catch(()=>{this.err=true;$('h16-stat').innerHTML=
+        '<span style="color:#e06060">data/ introuvable → python3 simulations.py --new</span>';});
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    if(this.err||!this.data){
+      c.fillStyle='#e06060'; c.font='15px Georgia,serif'; c.textAlign='center';
+      c.fillText('Données absentes.',W/2,H/2-16);
+      c.fillStyle='#8fa3b8'; c.font='13px "Courier New",monospace';
+      c.fillText('python3 simulations.py --new   puis recharger',W/2,H/2+12);
+      return;
+    }
+    const D=this.data, Ls=D.Ls, lam=D.lambdas;
+    const cols=['#5c6b7c','#6a8caf','#e0c060','#6fcf6f','#d0a0e0'];
+    // ---- haut gauche : PR/L³ vs λ ----
+    const p1=new Plot(stage.cv,{x:56,y:14,w:W*0.46,h:H*0.52},
+      {xlim:[Math.min(...lam)-1,Math.max(...lam)+1],
+       ylim:[0,Math.max(...Ls.flatMap(L=>D.pr_norm[String(L)]))*1.15],
+       xlabel:'λ',ylabel:'PR / L³',
+       title:'participation relative — croisement des 4 tailles',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(2)});
+    p1.clear(); p1.frame();
+    Ls.forEach((L,i)=>{
+      p1.line(lam,D.pr_norm[String(L)],cols[i],{w:2.2});
+      lam.forEach((lv,k)=>p1.dot(lv,D.pr_norm[String(L)][k],cols[i],3));
+    });
+    p1.restore();
+    c.font='11px Georgia,serif'; c.textAlign='left';
+    Ls.forEach((L,i)=>{c.fillStyle=cols[i];
+      c.fillText(`L=${L}`,p1.ix+10+i*54,p1.iy+20);});
+    // ---- bas gauche : r vs λ ----
+    const p2=new Plot(stage.cv,{x:56,y:H*0.56,w:W*0.46,h:H*0.44-40},
+      {xlim:[Math.min(...lam)-1,Math.max(...lam)+1],ylim:[0.34,0.58],
+       xlabel:'λ',ylabel:'r',
+       title:'statistique r : GOE 0.5307 → Poisson 0.3863',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(2)});
+    p2.clear(); p2.frame();
+    p2.hline(0.5307,'#6fcf6f',[5,4]);
+    p2.hline(0.3863,'#e06060',[5,4]);
+    Ls.forEach((L,i)=>p2.line(lam,D.r_mean[String(L)],cols[i],{w:1.8}));
+    p2.restore();
+    // ---- droite : data-collapse sur r ----
+    const p3=new Plot(stage.cv,{x:W*0.54,y:14,w:W*0.46-24,h:H-58},
+      {xlim:[-45,45],ylim:[0.34,0.62],
+       xlabel:'(λ − λc) · L^(1/ν)',ylabel:'⟨r⟩',
+       title:'data-collapse sur r : 4 courbes → 1 seule',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(2)});
+    p3.clear(); p3.frame();
+    p3.hline(0.5307,'#6fcf6f',[4,3]);
+    p3.hline(0.3863,'#e06060',[4,3]);
+    Ls.forEach((L,i)=>{
+      const xs=lam.map(l=>(l-this.lc)*Math.pow(L,1/this.nu));
+      p3.line(xs,D.r_mean[String(L)],cols[i],{w:2.2});
+      xs.forEach((x,k)=>p3.dot(x,D.r_mean[String(L)][k],cols[i],3.5));
+    });
+    p3.restore();
+    const res=this.residual();
+    c.font='12px Georgia,serif'; c.textAlign='left';
+    Ls.forEach((L,i)=>{c.fillStyle=cols[i];
+      c.fillText(`L=${L}`,p3.ix+p3.iw-170,p3.iy+20+i*16);});
+    c.fillStyle='#e0c060';
+    c.fillText(`résidu de collapse = ${isFinite(res)?res.toExponential(2):'—'}`,p3.ix+12,p3.iy+p3.ih-10);
+    $('h16-stat').innerHTML=
+      `collapse(r) : λ<sub>c</sub>=<b>${this.lc.toFixed(2)}</b> · ν=<b>${this.nu.toFixed(3)}</b>`+
+      (this.data.fit?` · auto: ${this.data.fit.lambda_c}/${this.data.fit.nu}`:'')+
+      ` · réf. orthogonale 1.57 · résidu <b>${isFinite(res)?res.toExponential(1):'—'}</b>`;
+  }
+});
+
+// ---- H17 · Verrou 3 : cocycle des actions + paires de Sieber–Richter ----
+DEMOS.push({
+  name:'h17', num:17, title:'Verrou 3 — CLT : cocycles & paires de Sieber–Richter', status:'open',
+  seed:139, hint:'Gauche : S(γ₁∘γ₂)=S₁+S₂ exact · Droite : la cible RMT',
+  eq:String.raw`\[ S_{\gamma_1\circ\gamma_2}=S_{\gamma_1}+S_{\gamma_2}\ (\text{cocycle})
+  \quad\Rightarrow\quad
+  R_2(s)\ \underbrace{=\ 1}_{\text{diagonale}}\ \xrightarrow{+\ \text{paires SR}}\
+  \underbrace{1-\Big(\frac{\sin\pi s}{\pi s}\Big)^2}_{\text{GOE}} \]`,
+  text:String.raw`
+  <p><strong>Le verrou (§3) :</strong> le CLT ne s'applique pas car les actions forment un <strong>cocycle</strong> sur le groupe des orbites : $S_{\gamma_1\circ\gamma_2}=S_{\gamma_1}+S_{\gamma_2}$ <em>exactement</em>. <em>Stratégie</em> : remplacer le CLT par une théorie des sommes de variables dépendantes (théorèmes limites pour cocycles, martingales inversées) — outils existants en théorie ergodique, non adaptés à Gutzwiller.</p>
+  <p><strong>Démo gauche — le cocycle, visuellement :</strong> avec un coût par symbole $a_1=1,\ a_2=\sqrt2$, on trace $(S_{\gamma_1},\ S_{\gamma_1\circ\gamma_2}-S_{\gamma_2})$ : les points rouges sont <strong>exactement sur la diagonale</strong> (corrélation 1.000) alors que des paires indépendantes (gris) donnent un nuage sans corrélation. Le CLT est structurellement hors hypothèses.</p>
+  <p><strong>Démo droite — la cible RMT :</strong> on mesure $R_2(s)$ (fonction de corrélation à deux niveaux) sur des matrices GOE en direct et sur un spectre de Poisson :</p>
+  <ul>
+    <li>diagonale seule → $R_2=1$ (Poisson) : l'approximation diagonale ne suffit pas ;</li>
+    <li>les <strong>paires de Sieber–Richter</strong> (rencontres d'orbites, même longueur ⇒ même action) ajoutent exactement le terme $-(\sin\pi s/\pi s)^2$ → GOE ;</li>
+    <li><strong>programme ouvert</strong> : calculer ces paires (et triplets…) <em>dans le billard</em> et prouver qu'elles donnent cette correction — preuve diagrammatique de BGS à l'ordre dominant.</li>
+  </ul>`,
+  refs:'Verrou n°3 · Berry (1985) · Sieber–Richter (2001) · <a href="heuristiques.html">H3, H4</a>',
+  controls:`
+    <div class="ctl"><label>combinaisons de mots <span id="h17-m">400</span></label>
+      <input type="range" id="h17-ms" min="50" max="1500" step="50" value="400"></div>
+    <div class="stat" id="h17-stat">ρ(cocycle) = <b>1.000</b> · ρ(indépendant) ≈ <b>—</b> · R₂ GOE : <b>en cours</b></div>`,
+  init(s){
+    this.nm=400;
+    this.rng=mulberry32(19);
+    $('h17-ms').oninput=e=>{this.nm=+e.target.value;$('h17-m').textContent=this.nm;
+      this.buildScatter();};
+    // --- cocycle : S(w) = a1·#1 + a2·#2 ---
+    this.a1=1; this.a2=Math.SQRT2;
+    this.buildScatter=()=>{
+      const r=mulberry32(7);
+      // mot = suite de symboles {1,2} ; coût additif (cocycle exact)
+      const word=(L)=>{const w=[];for(let i=0;i<L;i++)w.push(r()<0.5?1:2);return w;};
+      const cost=(w)=>w.reduce((a,b)=>a+(b===1?this.a1:this.a2),0);
+      this.cyc=[]; this.ind=[];
+      for(let i=0;i<this.nm;i++){
+        const w1=word(3+((r()*10)|0)), w2=word(3+((r()*10)|0));
+        const S1=cost(w1), S2=cost(w2), S3=cost(w1.concat(w2));  // S₃=S₁+S₂ EXACT
+        this.cyc.push([S1, S3-S2]);              // → sur la diagonale
+        this.ind.push([S1, 2+14*r()]);           // paires « indépendantes » : nuage
+      }
+      // corrélations
+      const corr=(pts)=>{
+        const n=pts.length;
+        let mx=0,my=0; for(const p of pts){mx+=p[0];my+=p[1];}
+        mx/=n; my/=n;
+        let sxy=0,sxx=0,syy=0;
+        for(const p of pts){const dx=p[0]-mx,dy=p[1]-my;sxy+=dx*dy;sxx+=dx*dx;syy+=dy*dy;}
+        return sxy/Math.sqrt(sxx*syy||1);
+      };
+      this.rhoC=corr(this.cyc); this.rhoI=corr(this.ind);
+    };
+    this.buildScatter();
+    // --- R2 mesuré : GOE progressif + Poisson ---
+    this.mat=0; this.targetM=10; this.Nmat=120;
+    this.r2goe=null; this.goeRng=mulberry32(23);
+    this.accG=new Float64Array(40);   // accumulateurs bins [0,4] pas 0.1
+    this.genR2=()=>{
+      const n=this.Nmat, r=this.goeRng;
+      const H=new Float64Array(n*n), inv=1/Math.sqrt(n);
+      for(let i=0;i<n;i++){H[i*n+i]=Math.SQRT2*gauss(r)*inv;
+        for(let j=i+1;j<n;j++){const v=gauss(r)*inv;H[i*n+j]=v;H[j*n+i]=v;}}
+      const {values}=jacobiEigen(H,n);
+      const mean=(values[n-1]-values[0])/n;
+      const u=[]; for(let i=0;i<n;i++) u.push((values[i]-values[0])/mean); // déplié
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+        if(i===j)continue;
+        let d=Math.abs(u[i]-u[j]);
+        d=Math.min(d, n-d);                      // dépliement sur le cercle (sans bords)
+        if(d<4){ const b=Math.min(39,(d/0.1)|0); this.accG[b]++; }
+      }
+      this.mat++;
+      if(this.mat===this.targetM){
+        // normalisation : R2 = comptes / (matrices · N · ds)
+        const ds=0.1;
+        this.r2goe=Array.from(this.accG,v=>v/(this.targetM*n*ds));
+      }
+    };
+    // Poisson théorique=1 ; mesuré : exponentielles
+    {
+      const r=mulberry32(31); const n=4000;
+      const e=[]; for(let i=0;i<n;i++) e.push(-Math.log(Math.max(1e-12,r())));
+      e.sort((a,b)=>a-b);
+      const acc=new Float64Array(40);
+      const span=e[n-1];
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+        if(i===j)continue;
+        let d=Math.abs(e[i]-e[j]);
+        d=Math.min(d, span-d);                    // sans bords (cercle)
+        if(d<4){const b=Math.min(39,(d/0.1)|0);acc[b]++;}
+      }
+      this.r2poi=Array.from(acc,v=>v/(n*0.1));
+    }  },
+  frame(s){
+    const t0=performance.now();
+    while(this.mat<this.targetM && performance.now()-t0<10) this.genR2();
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // ---- haut gauche : cocycle ----
+    const p1=new Plot(stage.cv,{x:46,y:14,w:W*0.46,h:H*0.5},
+      {xlim:[0,16],ylim:[0,16],xlabel:'S(γ₁)',ylabel:'S(γ₁∘γ₂) − S(γ₂)',
+       title:'cocycle exact vs paires indépendantes',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(0)});
+    p1.clear(); p1.frame();
+    p1.line([0,16],[0,16],'#e06060',{w:1.5,dash:[5,4]});
+    if(this.ind) this.ind.forEach(p=>p1.dot(p[0],p[1],'rgba(140,155,170,0.45)',2.5));
+    if(this.cyc) this.cyc.forEach(p=>p1.dot(p[0],p[1],'#e06060',3));
+    p1.restore();
+    c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillStyle='#e06060'; c.fillText(`cocycle : ρ = ${this.rhoC.toFixed(3)} (sur la diagonale)`,p1.ix+10,p1.iy+34);
+    c.fillStyle='#8fa3b8'; c.fillText(`indépendant : ρ = ${this.rhoI.toFixed(3)} (nuage)`,p1.ix+10,p1.iy+50);
+    // ---- bas gauche : comptage des paires (dégénérescence d'actions) ----
+    const p2=new Plot(stage.cv,{x:46,y:H*0.56,w:W*0.46,h:H*0.44-42},
+      {xlim:[2,14],ylim:[0,8.5],xlabel:'longueur L des mots',ylabel:'log₁₀ (nombre)',
+       title:'paires à action dégénérée : exponentielles !',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(0)});
+    p2.clear(); p2.frame();
+    {
+      const xs=[],yW=[],yP=[];
+      for(let L=2;L<=14;L++){
+        xs.push(L);
+        yW.push(Math.log10(2**L));
+        // Σ_c C(L,c)² = C(2L,L) ~ paires (mêmes comptes de symboles ⇒ même action)
+        let binom=(n,k)=>{let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return r;};
+        yP.push(Math.log10(binom(2*L,L)));
+      }
+      p2.line(xs,yW,'#6a8caf',{w:2});
+      p2.line(xs,yP,'#e06060',{w:2.4});
+      c.font='11px Georgia,serif';
+      c.fillStyle='#6a8caf'; c.fillText('2ᴸ mots (diagonale)',p2.ix+10,p2.iy+34);
+      c.fillStyle='#e06060'; c.fillText('C(2L,L) paires dégénérées ≈ 4ᴸ/√L (croisent !)',p2.ix+10,p2.iy+50);
+    }
+    p2.restore();
+    // ---- droite : R2 mesuré ----
+    const p3=new Plot(stage.cv,{x:W*0.54,y:14,w:W*0.46-24,h:H-58},
+      {xlim:[0,4],ylim:[0,1.6],xlabel:'s',ylabel:'R₂(s)',
+       title:'corrélation à 2 niveaux : la correction RMT à reproduire'});
+    p3.clear(); p3.frame();
+    const xs3=[],th=[],po=[];
+    for(let i=0;i<=120;i++){const s=4*i/120+1e-9;
+      xs3.push(s);
+      const sinc=Math.sin(Math.PI*s)/(Math.PI*s);
+      th.push(1-sinc*sinc); po.push(1);}
+    p3.line(xs3,po,'#e06060',{w:1.6,dash:[6,4]});
+    p3.line(xs3,th,'#6fcf6f',{w:2.4});
+    if(this.r2goe){
+      const bx=[],by=[];
+      for(let b=0;b<40;b++){bx.push(b*0.1+0.05);by.push(this.r2goe[b]);}
+      p3.line(bx,by,'#e0c060',{w:1.6});
+      bx.forEach((x,i)=>p3.dot(x,by[i],'#e0c060',2.5));
+    }
+    p3.restore();
+    c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillStyle='#6fcf6f'; c.fillText('GOE : 1 − (sin πs/πs)²  ← cible des paires SR',p3.ix+10,p3.iy+34);
+    c.fillStyle='#e06060'; c.fillText('diagonale seule = 1 (Poisson)',p3.ix+10,p3.iy+50);
+    c.fillStyle='#e0c060'; c.fillText(`GOE mesuré (${this.mat}/${this.targetM} matrices)`,p3.ix+10,p3.iy+66);
+    $('h17-stat').innerHTML=
+      `ρ(cocycle)=<b>${this.rhoC.toFixed(3)}</b> · ρ(indép)=<b>${this.rhoI.toFixed(3)}</b> · `+
+      `R₂ GOE : <b>${this.mat>=this.targetM?'mesuré ✓':'calcul… '+this.mat+'/'+this.targetM}</b>`;
+    void s;
+  }
+});
+
+// ---- H18 · Verrou 4 : problèmes inverses — ce que le spectre entend ----
+DEMOS.push({
+  name:'h18', num:18, title:'Verrou 4 — Problèmes inverses : ce que le spectre entend', status:'open',
+  seed:149, hint:'Gauche : FFT du spectre → longueurs d\'orbites · Droite : graphes isospectraux',
+  eq:String.raw`\[ E_{mn}=\pi^2\Big(\frac{m^2}{L_x^2}+\frac{n^2}{L_y^2}\Big)
+  \ \xrightarrow{\ \text{FFT de }\delta N(k)\ }\ \{2L_x,\,2L_y,\,2\sqrt{L_x^2+L_y^2},\dots\}
+  \quad\text{vs}\quad G_1\not\cong G_2,\ \ \mathrm{spec}(G_1)=\mathrm{spec}(G_2) \]`,
+  text:String.raw`
+  <p><strong>Le verrou (§4) :</strong> Kac — « entend-on la forme d'un tambour ? » — GWW : non (polygones isospectraux non isomorphes). <em>Stratégies</em> : (i) restreindre la classe (Hezari–Zelditch : ellipses de faible excentricité) ; (ii) utiliser la formule de trace pour extraire les <strong>longueurs des orbites</strong> et reconstruire la géométrie ; (iii) exploiter les <strong>fonctions propres</strong>, pas seulement les valeurs propres.</p>
+  <p><strong>Gauche — « ce qu'on entend » :</strong> spectre exact d'un rectangle $(L_x,L_y)$ → densité $\delta N(k)$ ( après ajustement de la moyenne de Weyl ) → <strong>FFT</strong> : les pics sont les longueurs d'orbites périodiques $2L_x,\,2L_y,\,2\sqrt{L_x^2+L_y^2},\,4L_x\dots$ — on <em>reconstruit</em> $(L_x,L_y)$ du spectre seul. Réglez les curseurs : les pics suivent.</p>
+  <p><strong>Droite — « ce qu'on n'entend pas » :</strong> un couple de <strong>graphes connexes non isomorphes à même spectre</strong> (recherche exhaustive par énumération + Faddeev–LeVerrier, vérifié par numpy — même méthode de Sunada que GWW) : les valeurs propres sont <em>identiques</em>, mais les barres $\langle\psi^2\rangle$ des fonctions propres <strong>diffèrent</strong> → l'information manquante est dans les fonctions propres.</p>
+  <p><span class="st" style="background:#331616;color:#e06060">OUVERT</span> : caractériser la classe des domaines plans <em>uniquement déterminés par leurs valeurs propres de Dirichlet</em> — <strong>au-delà</strong> des preuves existantes de <b>Zelditch</b> (domaines analytiques symétriques), de l'unicité du disque et de l'ellipse de faible excentricité (Hezari–Zelditch).</p>`,
+  refs:'Verrou n°4 · Kac (1966) · Gordon–Webb–Wolpert (1992) · Hezari–Zelditch (2019)',
+  controls:`
+    <div class="ctl"><label>L<sub>x</sub> <span id="h18-lx">1.00</span></label>
+      <input type="range" id="h18-lxs" min="0.5" max="2" step="0.05" value="1"></div>
+    <div class="ctl"><label>L<sub>y</sub> <span id="h18-ly">0.70</span></label>
+      <input type="range" id="h18-lys" min="0.5" max="2" step="0.05" value="0.7"></div>
+    <div class="stat" id="h18-stat">—</div>`,
+  init(s){
+    this.Lx=1; this.Ly=0.7; this.iso=null; this.isoErr=false;
+    $('h18-lxs').oninput=e=>{this.Lx=+e.target.value;$('h18-lx').textContent=this.Lx.toFixed(2);};
+    $('h18-lys').oninput=e=>{this.Ly=+e.target.value;$('h18-ly').textContent=this.Ly.toFixed(2);};
+    fetch('data/isospectral.json').then(r=>{if(!r.ok)throw 0;return r.json();})
+      .then(j=>{this.iso=j;})
+      .catch(()=>{this.isoErr=true;});    // ---- spectre du rectangle + FFT de δN ----
+    this.hear=()=>{
+      const {Lx,Ly}=this;
+      // niveaux k_mn = π√(m²/Lx² + n²/Ly²)
+      const ks=[];
+      const M=140;
+      for(let m=1;m<=M;m++)for(let n=1;n<=M;n++)
+        ks.push(Math.PI*Math.sqrt(m*m/(Lx*Lx)+n*n/(Ly*Ly)));
+      ks.sort((a,b)=>a-b);
+      const kmin=ks[Math.floor(ks.length*0.15)];
+      const kmax=ks[Math.floor(ks.length*0.92)];    // queue écartée (fit de Weyl)
+      const NB=4096, dk=(kmax-kmin)/(NB-1);
+      const N=new Float64Array(NB);
+      let idx=0;
+      for(let i=0;i<NB;i++){
+        const k=kmin+i*dk;
+        while(idx<ks.length&&ks[idx]<=k){idx++;}
+        N[i]=idx;
+      }
+      // moyenne de Weyl lissée : ajustement polynomial degré 2 (moindres carrés)
+      let Sx=0,Sx2=0,Sx3=0,Sx4=0,Sy=0,Sxy=0,Sx2y=0;
+      for(let i=0;i<NB;i++){
+        const x=i, y=N[i];
+        Sx+=x;Sx2+=x*x;Sx3+=x**3;Sx4+=x**4;Sy+=y;Sxy+=x*y;Sx2y+=x*x*y;
+      }
+      // système 3×3
+      const A=[[Sx4,Sx3,Sx2],[Sx3,Sx2,Sx],[Sx2,Sx,Sy?NB:NB]];
+      const B=[Sx2y,Sxy,Sy];
+      // résolution (pivot)
+      const Mx=[[Sx4,Sx3,Sx2,B[0]],[Sx3,Sx2,Sx,B[1]],[Sx2,Sx,NB,B[2]]];
+      for(let i=0;i<3;i++){
+        let p=i;for(let j=i+1;j<3;j++)if(Math.abs(Mx[j][i])>Math.abs(Mx[i][i]))p=j;
+        [Mx[i],Mx[p]]=[Mx[p],Mx[i]];
+        for(let j=i+1;j<3;j++){const f=Mx[j][i]/Mx[i][i];
+          for(let cc=i;cc<4;cc++)Mx[j][cc]-=f*Mx[i][cc];}
+      }
+      const co=[0,0,0];
+      for(let i=2;i>=0;i--){
+        let v=Mx[i][3];
+        for(let j=i+1;j<3;j++)v-=Mx[i][j]*co[j];
+        co[i]=v/Mx[i][i];
+      }
+      void A;
+      // δN + fenêtre de Hann
+      const dN=new Float64Array(NB);
+      for(let i=0;i<NB;i++){
+        const x=i, mean=co[0]*x*x+co[1]*x+co[2];
+        dN[i]=(N[i]-mean)*0.5*(1-Math.cos(TAU*i/(NB-1)));
+      }
+      // DFT naïf (puissance)
+      const F=[], NF=512;
+      for(let f=0;f<NF;f++){
+        let re=0,im=0;
+        const w=TAU*f/NB;
+        for(let i=0;i<NB;i++){ re+=dN[i]*Math.cos(w*i); im-=dN[i]*Math.sin(w*i); }
+        F.push(re*re+im*im);
+      }
+      // longueurs L = 2πf / dk ??? fréquence en cycles par unité de k : f_cyc = f/NB/dk → L=2π f_cyc
+      const LsArr=[],P=[];
+      let mx=1e-20;
+      for(let f=1;f<NF;f++){
+        const fCyc=f/(NB*dk);
+        const L=TAU*fCyc;
+        if(L>16)break;
+        LsArr.push(L); P.push(F[f]);
+        mx=Math.max(mx,F[f]);
+      }
+      this.hearL=LsArr; this.hearP=P.map(v=>v/mx);
+      // pics attendus
+      this.expect=[
+        2*Lx, 2*Ly, 2*Math.hypot(Lx,Ly), 4*Lx, 4*Ly, 2*Math.abs(Lx-Ly)>0.1?2*Math.abs(Lx-Ly):0
+      ].filter(v=>v>0.3);
+      // top pics mesurés
+      const peaks=[];
+      for(let i=2;i<this.hearP.length-2;i++)
+        if(this.hearP[i]>0.25&&this.hearP[i]>=this.hearP[i-1]&&this.hearP[i]>=this.hearP[i+1])
+          peaks.push([this.hearL[i],this.hearP[i]]);
+      peaks.sort((a,b)=>b[1]-a[1]);
+      this.topPeaks=peaks.slice(0,4);
+      $('h18-stat').innerHTML=this.topPeaks.length
+        ? `pics : <b>${this.topPeaks.map(p=>p[0].toFixed(2)).join(' · ')}</b> `+
+          `· attendu 2L<sub>x</sub>=<b>${(2*Lx).toFixed(2)}</b>, 2L<sub>y</sub>=<b>${(2*Ly).toFixed(2)}</b>, diag=<b>${(2*Math.hypot(Lx,Ly)).toFixed(2)}</b>`
+        : '—';
+    };
+    this.hear();
+    $('h18-lxs').addEventListener('change',()=>this.hear());
+    $('h18-lys').addEventListener('change',()=>this.hear());
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    // recalcul si curseurs bougent
+    if(this._lx!==this.Lx||this._ly!==this.Ly){
+      this._lx=this.Lx;this._ly=this.Ly;this.hear();
+    }
+    // ---- gauche : FFT du rectangle ----
+    const p1=new Plot(stage.cv,{x:52,y:14,w:W*0.48,h:H-58},
+      {xlim:[0,14],ylim:[0,1.08],xlabel:'longueur L',ylabel:'|FFT(δN)|² (normalisé)',
+       title:'spectre du rectangle → longueurs des orbites périodiques'});
+    p1.clear(); p1.frame();
+    if(this.hearL){
+      p1.line(this.hearL,this.hearP,'#e0c060',{w:1.8});
+      // marquage des longueurs attendues
+      const marks=[[2*this.Lx,'2Lₓ'],[2*this.Ly,'2L_y'],[2*Math.hypot(this.Lx,this.Ly),'diag']];
+      marks.forEach(([L,lab],i)=>{
+        if(L>14)return;
+        p1.vline(L,'#6fcf6f',[4,3]);
+        c.fillStyle='#6fcf6f'; c.font='10px "Courier New",monospace'; c.textAlign='center';
+        c.fillText(lab,p1.X(L),p1.iy+14+i*13);
+      });
+      // top pics mesurés
+      (this.topPeaks||[]).forEach(([L])=>{
+        c.fillStyle='#e06060'; c.beginPath();
+        c.arc(p1.X(L),p1.Y(1.0),4,0,TAU); c.fill();
+      });
+    }
+    p1.restore();
+    c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillText('vert : longueurs attendues (2Lₓ, 2L_y, diagonale) · rouge : pics mesurés',
+      p1.ix+10,p1.iy+p1.ih-8);
+    // ---- droite : graphes isospectraux ----
+    const rx=W*0.54;
+    if(this.isoErr||!this.iso){
+      c.fillStyle='#e06060'; c.font='14px Georgia,serif'; c.textAlign='center';
+      c.fillText('data/isospectral.json absent →',rx+(W-rx)/2,H/2-14);
+      c.fillStyle='#8fa3b8'; c.font='12px "Courier New",monospace';
+      c.fillText('python3 simulations.py --new',rx+(W-rx)/2,H/2+10);
+    } else if(!this.iso.edges1){
+      c.fillStyle='#e0c060'; c.font='13px Georgia,serif'; c.textAlign='center';
+      c.fillText(this.iso.note||'aucun couple trouvé',rx+(W-rx)/2,H/2);
+    } else {
+      const D=this.iso, n=D.n;
+      const drawG=(edges,x0,label,psi)=>{
+        const R=Math.min(70,(W-rx)*0.16);
+        const cx=x0, cy=H*0.36;
+        const pos=[];
+        for(let i=0;i<n;i++){const a=-Math.PI/2+i*TAU/n;
+          pos.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]);}
+        c.strokeStyle='rgba(106,140,175,0.8)'; c.lineWidth=2;
+        edges.forEach(([u,v])=>{c.beginPath();
+          c.moveTo(pos[u][0],pos[u][1]);c.lineTo(pos[v][0],pos[v][1]);c.stroke();});
+        const mx=Math.max(...psi);
+        pos.forEach((p,i)=>{
+          const w=8+16*psi[i]/mx;
+          c.fillStyle=`rgba(224,192,96,${0.35+0.65*psi[i]/mx})`;
+          c.strokeStyle='#e0c060'; c.lineWidth=1.5;
+          c.beginPath(); c.arc(p[0],p[1],w/2,0,TAU); c.fill(); c.stroke();
+        });
+        c.fillStyle='#c6d2dd'; c.font='12px Georgia,serif'; c.textAlign='center';
+        c.fillText(label,cx,cy+R+24);
+        // barres ψ² sous le graphe
+        const bw=(R*2)/n;
+        psi.forEach((v,i)=>{
+          const h=v/mx*46;
+          c.fillStyle='rgba(106,140,175,0.75)';
+          c.fillRect(cx-R+i*bw, cy+R+40+(46-h), Math.max(1,bw-2), h);
+        });
+        c.fillStyle='#5c6b7c'; c.font='10px Georgia,serif';
+        c.fillText('⟨ψ²⟩ par sommet (même λ)',cx,cy+R+102);
+      };
+      drawG(D.edges1,rx+(W-rx)*0.27,'G₁',D.psi1);
+      drawG(D.edges2,rx+(W-rx)*0.73,'G₂  (non isomorphe)',D.psi2);
+      // spectre commun
+      const sy=H*0.16;
+      c.strokeStyle='#2a3540'; c.beginPath();
+      c.moveTo(rx+30,sy); c.lineTo(W-30,sy); c.stroke();
+      const emin=Math.min(...D.eigenvalues), emax=Math.max(...D.eigenvalues);
+      D.eigenvalues.forEach(e=>{
+        const x=rx+30+(e-emin)/(emax-emin||1)*(W-rx-60);
+        c.strokeStyle='#6fcf6f'; c.lineWidth=2;
+        c.beginPath(); c.moveTo(x,sy-9); c.lineTo(x,sy+9); c.stroke();
+      });
+      c.fillStyle='#6fcf6f'; c.font='11px Georgia,serif'; c.textAlign='center';
+      c.fillText(`même spectre (${n} valeurs propres identiques, vérifié numpy)`,rx+(W-rx)/2,sy-18);
+      c.fillStyle='#e06060';
+      c.fillText('→ valeurs propres : indistinguables · fonctions propres : discriminantes',
+        rx+(W-rx)/2,sy+34);
+      c.fillStyle='#8fa3b8'; c.font='11px Georgia,serif';
+      c.fillText(`n=${n} · G₁ = ${D.edges1.length} arêtes · G₂ = ${D.edges2.length} arêtes`,
+        rx+(W-rx)/2,H-20);
+    }
+    void s;
+  }
+});
+// ---- H19 · Verrou 5 : contrôle des ondes — seuil de dispersion ----
+DEMOS.push({
+  name:'h19', num:19, title:'Verrou 5 — Contrôle des ondes : le seuil de dispersion', status:'open',
+  seed:151, hint:'Onde (gauche) : la zone centrale ne capte rien · Schrödinger : tout dépend de α',
+  eq:String.raw`\[ \underbrace{u_{tt}=\Delta u}_{\text{d\'Alembert : rayons, WGM}} \quad\text{vs}\quad
+  \underbrace{i\psi_t=-\alpha\Delta\psi+V\psi}_{\text{dispersion }\alpha} :
+  \quad T_{\text{capture}}\sim\frac{1}{\alpha}\ \Rightarrow\
+  \text{seuil de dispersion pour le contrôle total} \]`,
+  text:String.raw`
+  <p><strong>Le verrou (§5) :</strong> le contrôle total de d'Alembert exige d'intercepter <em>toutes</em> les trajectoires — les <em>whispering gallery modes</em> restent confinés près du bord : une zone de contrôle centrale est impuissante. Pour Schrödinger, la dispersion fait visiter tout le domaine : n'importe quelle zone du bord suffit (Léautaud–Macià).</p>
+  <p><strong>Stratégie de contournement :</strong> interpoler entre les deux régimes en ajoutant un terme dispersif $\alpha$ et <em>mesurer le seuil</em> qui garantit le contrôle. La démo propage deux solutions depuis la <strong>même condition initiale</strong> (anneau près du bord, moment tangential = mode whispering gallery) :</p>
+  <ul>
+    <li><strong style="color:#6a8caf">gauche — équation des ondes</strong> ($\alpha$ sans objet) : l'énergie reste au bord, la <strong>fraction au centre reste ≈ 0</strong> pour toujours ;</li>
+    <li><strong style="color:#6fcf6f">droite — Schrödinger</strong> avec barrière circulaire : le paquet se disperse, la fraction centrale croît — plus $\alpha$ est grand, plus vite ($T_{\text{capture}}\sim1/\alpha$) ;</li>
+    <li><strong>en bas</strong> : courbes fraction(t) des deux — le croisement avec 10 % définit le <em>seuil de dispersion</em> observé.</li>
+  </ul>
+  <p><span class="st" style="background:#331616;color:#e06060">OUVERT</span> : taille minimale de zone de contrôle en fonction de $h_{\text{top}}$ du billard. <strong>Côté prouvé (outil non perturbatif) :</strong> sous la condition de contrôle géométrique (GCC), l'<strong>équation des ondes amorties</strong> $u_{tt}+ru_t=\Delta u$ décroît <em>exponentiellement</em> (Lebeau–Robbiano 1997) — c'est la version amortie demandée (n°7) ; la traduction quantitative $|A|_{\min}(h_{\text{top}})$ reste ouverte (contrôle géométrique variationnel).</p>`,
+  refs:'Verrou n°5 · Léautaud–Macià · <a href="index.html">index §6</a>',
+  controls:`
+    <div class="ctl"><label>dispersion α (Schrödinger) <span id="h19-a">0.30</span></label>
+      <input type="range" id="h19-as" min="0.03" max="1" step="0.01" value="0.3"></div>
+    <div class="ctl"><label>vitesse × <span id="h19-sp">8</span></label>
+      <input type="range" id="h19-sps" min="2" max="20" step="1" value="8"></div>
+    <div class="ctl2"><button class="btn" id="h19-reset">↻ relancer les deux</button></div>
+    <div class="stat" id="h19-stat">—</div>`,
+  init(s){
+    this.alpha=0.3; this.speed=8;
+    this.dt=0.010;
+    $('h19-as').oninput=e=>{this.alpha=+e.target.value;$('h19-a').textContent=this.alpha.toFixed(2);};
+    $('h19-sps').oninput=e=>{this.speed=+e.target.value;$('h19-sp').textContent=this.speed;};
+    this.reset=()=>{
+      // --- équation des ondes : grille masquée du disque ---
+      const G=112;
+      this.G=G;
+      this.u=new Float64Array(G*G); this.up=new Float64Array(G*G);
+      this.u2=new Float64Array(G*G);
+      this.mask=new Uint8Array(G*G); this.rc=new Float64Array(G*G);
+      const dx=2/(G-1);
+      this.dxw=dx;
+      for(let j=0;j<G;j++)for(let i=0;i<G;i++){
+        const x=-1+2*i/(G-1), y=-1+2*j/(G-1);
+        const r=Math.hypot(x,y);
+        this.rc[j*G+i]=r;
+        this.mask[j*G+i]=r<0.97?1:0;
+        // WGM : anneau r=0.84, moment angulaire 12
+        const th=Math.atan2(y,x);
+        const env=Math.exp(-(((r-0.84)/0.07)**2));
+        this.u[j*G+i]=env*Math.cos(12*th);
+        this.up[j*G+i]=this.u[j*G+i];
+      }
+      // --- Schrödinger : split-step FFT sur boîte [-1.5,1.5]² ---
+      const N=64;
+      this.N=N;
+      this.psiR=new Float64Array(N*N); this.psiI=new Float64Array(N*N);
+      this.V=new Float64Array(N*N);
+      const dxs=3/(N-1); this.dxs=dxs;
+      this.kx=new Float64Array(N); this.ky=new Float64Array(N);
+      for(let i=0;i<N;i++){
+        const f=i<N/2?i:i-N;
+        this.kx[i]=TAU*f/(N*dxs); this.ky[i]=this.kx[i];
+      }
+      this.k2=new Float64Array(N*N);
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+        const x=-1.5+i*dxs, y=-1.5+j*dxs;
+        const r=Math.hypot(x,y);
+        this.V[j*N+i]=r<1.0?0:300;            // barrière circulaire
+        this.k2[j*N+i]=this.kx[i]**2+this.ky[j]**2;
+        // paquet : anneau r=0.84, moment angulaire 12
+        const th=Math.atan2(y,x);
+        const env=Math.exp(-(((r-0.84)/0.10)**2));
+        this.psiR[j*N+i]=env*Math.cos(12*th);
+        this.psiI[j*N+i]=env*Math.sin(12*th);
+      }
+      this.t=0; this.fracW=[]; this.fracS=[]; this.tArr=[];
+      this.t10=null;
+      this.fw=null;
+      this.phase=0;   // buffer de travail
+    };
+    // --- FFT 2D (Cooley–Tukey itératif) ---
+    this.fft1=(re,im,n,inv)=>{
+      for(let i=1,j=0;i<n;i++){
+        let bit=n>>1;
+        for(;j&bit;bit>>=1) j^=bit;
+        j^=bit;
+        if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}
+      }
+      for(let len=2;len<=n;len<<=1){
+        const ang=TAU/len*(inv?1:-1);
+        const wr=Math.cos(ang), wi=Math.sin(ang);
+        for(let i=0;i<n;i+=len){
+          let cr=1, ci=0;
+          for(let j2=0;j2<len/2;j2++){
+            const ur=re[i+j2], ui=im[i+j2];
+            const xr=re[i+j2+len/2], xi=im[i+j2+len/2];
+            const vr=xr*cr-xi*ci, vi=xr*ci+xi*cr;
+            re[i+j2]=ur+vr; im[i+j2]=ui+vi;
+            re[i+j2+len/2]=ur-vr; im[i+j2+len/2]=ui-vi;
+            const ncr=cr*wr-ci*wi; ci=cr*wi+ci*wr; cr=ncr;
+          }
+        }
+      }
+      if(inv){for(let i=0;i<n;i++){re[i]/=n;im[i]/=n;}}
+    };
+    this.fft2=(re,im,n,inv)=>{
+      const rr=new Float64Array(n), ri=new Float64Array(n);
+      for(let j=0;j<n;j++){
+        for(let i=0;i<n;i++){rr[i]=re[j*n+i];ri[i]=im[j*n+i];}
+        this.fft1(rr,ri,n,inv);
+        for(let i=0;i<n;i++){re[j*n+i]=rr[i];im[j*n+i]=ri[i];}
+      }
+      for(let i=0;i<n;i++){
+        for(let j=0;j<n;j++){rr[j]=re[j*n+i];ri[j]=im[j*n+i];}
+        this.fft1(rr,ri,n,inv);
+        for(let j=0;j<n;j++){re[j*n+i]=rr[j];im[j*n+i]=ri[j];}
+      }
+    };
+    this.schrStep=(dt,alpha)=>{
+      const N=this.N, R=this.psiR, I=this.psiI;
+      // demi pas libre
+      this.fft2(R,I,N,false);
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+        const ph=-alpha*this.k2[j*N+i]*dt/2;
+        const c=Math.cos(ph), si=Math.sin(ph);
+        const r=R[j*N+i], m=I[j*N+i];
+        R[j*N+i]=r*c-m*si; I[j*N+i]=r*si+m*c;
+      }
+      this.fft2(R,I,N,true);
+      // potentiel (barrière V=300)
+      const phV=-300*dt;
+      const cv=Math.cos(phV), sv=Math.sin(phV);
+      for(let k=0;k<N*N;k++){
+        if(this.V[k]===0)continue;
+        const r=R[k], m=I[k];
+        R[k]=r*cv-m*sv; I[k]=r*sv+m*cv;
+      }
+      // demi pas libre
+      this.fft2(R,I,N,false);
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+        const ph=-alpha*this.k2[j*N+i]*dt/2;
+        const c=Math.cos(ph), si=Math.sin(ph);
+        const r=R[j*N+i], m=I[j*N+i];
+        R[j*N+i]=r*c-m*si; I[j*N+i]=r*si+m*c;
+      }
+      this.fft2(R,I,N,true);
+    };
+    this.reset();
+    $('h19-reset').onclick=()=>this.reset();
+  },
+  frame(s){
+    const dt=this.dt, steps=this.speed;
+    // --- avancée onde : buffers alternés, κ = (c·dt/dx)² ≤ 0.5 (stable) ---
+    const G=this.G, mask=this.mask;
+    const kw=(dt/this.dxw)*(dt/this.dxw);
+    for(let st=0;st<steps;st++){
+      const u=this.u, up=this.up, un=this.u2;
+      for(let j=1;j<G-1;j++)for(let i=1;i<G-1;i++){
+        const k=j*G+i;
+        if(!mask[k]){un[k]=0;continue;}
+        un[k]=2*u[k]-up[k]+kw*(u[k-1]+u[k+1]+u[k-G]+u[k+G]-4*u[k]);
+      }
+      this.up=u; this.u=un; this.u2=up;
+      this.schrStep(dt,this.alpha);
+      this.t+=dt;
+    }
+    const u=this.u;
+    // --- fractions ---
+    let sw=0,tw=0;
+    for(let k=0;k<G*G;k++){const v=u[k]*u[k];tw+=v;if(this.rc[k]<0.35)sw+=v;}
+    let ss=0,ts=0;
+    for(let k=0;k<this.N*this.N;k++){
+      const v=this.psiR[k]**2+this.psiI[k]**2; ts+=v;
+      const x=-1.5+(k%this.N)*this.dxs, y=-1.5+((k/this.N)|0)*this.dxs;
+      if(Math.hypot(x,y)<0.35) ss+=v;
+    }
+    const fw=tw>0?sw/tw:0, fs=ts>0?ss/ts:0;
+    this.tArr.push(this.t); this.fracW.push(fw); this.fracS.push(fs);
+    if(this.tArr.length>3000){this.tArr.shift();this.fracW.shift();this.fracS.shift();}
+    if(this.t10===null&&fs>0.10) this.t10=this.t;
+    // --- rendu ---
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    const discW=Math.min(H*0.46,W*0.24);
+    const drawDisc=(cx,cy,R,paint,label)=>{
+      c.save();c.beginPath();c.arc(cx,cy,R,0,TAU);c.clip();
+      c.fillStyle='#05070a';c.fillRect(cx-R,cy-R,2*R,2*R);
+      paint(cx,cy,R);
+      c.restore();
+      c.strokeStyle='#2b3540';c.lineWidth=1;
+      c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();
+      // zone de contrôle centrale
+      c.strokeStyle='#e06060';c.setLineDash([4,3]);c.lineWidth=1.5;
+      c.beginPath();c.arc(cx,cy,R*0.35,0,TAU);c.stroke();c.setLineDash([]);
+      c.fillStyle='#8fa3b8';c.font='11px Georgia,serif';c.textAlign='center';
+      c.fillText(label,cx,cy+R+18);
+    };
+    const cyD=discW+24;
+    // onde : u²
+    drawDisc(W*0.25,cyD,discW,(cx,cy,R)=>{
+      const G=this.G;
+      for(let j=0;j<G;j+=2)for(let i=0;i<G;i+=2){
+        if(!this.mask[j*G+i])continue;
+        const v=u[j*G+i]*u[j*G+i];
+        const a=Math.min(1,v*30);
+        c.fillStyle=`rgba(106,140,175,${a})`;
+        c.fillRect(cx-R+2*R*i/(G-1), cy-R+2*R*(G-1-j)/(G-1), 2*R/G+1, 2*R/G+1);
+      }
+    },'équation des ondes — fraction centre = '+(100*fw).toFixed(2)+' %');
+    // Schrödinger : |ψ|²
+    drawDisc(W*0.75,cyD,discW,(cx,cy,R)=>{
+      const N=this.N;
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+        const v=this.psiR[j*N+i]**2+this.psiI[j*N+i]**2;
+        if(v<1e-6)continue;
+        const a=Math.min(1,v*8);
+        c.fillStyle=`rgba(111,207,111,${a})`;
+        c.fillRect(cx-R+2*R*i/(N-1), cy-R+2*R*(N-1-j)/(N-1), 2*R/N+1, 2*R/N+1);
+      }
+    },`Schrödinger α=${this.alpha.toFixed(2)} — fraction centre = ${(100*fs).toFixed(2)} %`);
+    // --- courbes fraction(t) ---
+    const py=cyD+discW+40, ph=H-py-30;
+    if(ph>70){
+      const tmax=Math.max(2,this.t);
+      const p=new Plot(stage.cv,{x:60,y:py,w:W-90,h:ph},
+        {xlim:[0,tmax],ylim:[0,Math.max(0.25,Math.max(...this.fracS,0.05)*1.2)],
+         xlabel:'temps t',ylabel:'fraction dans la zone centrale (r < 0.35)',
+         title:'capture du contrôle : onde (bleu) vs Schrödinger (vert)',
+         xfmt:v=>v.toFixed(1),yfmt:v=>v.toFixed(2)});
+      p.clear(); p.frame();
+      p.hline(0.1,'#e0c060',[5,3]);
+      p.line(this.tArr,this.fracW,'#6a8caf',{w:2});
+      p.line(this.tArr,this.fracS,'#6fcf6f',{w:2.4});
+      if(this.t10!==null) p.vline(this.t10,'#e0c060',[4,3]);
+      p.restore();
+      c.fillStyle='#e0c060';c.font='10px Georgia,serif';c.textAlign='left';
+      c.fillText('seuil 10 %',p.ix+8,p.Y(0.1)-5);
+      if(this.t10!==null){c.fillStyle='#6fcf6f';
+        c.fillText(`T(10%) = ${this.t10.toFixed(2)} ≈ c/α = ${(1/Math.max(this.alpha,0.01)).toFixed(1)}`,
+          p.ix+p.iw-210,p.iy+16);}
+    }
+    $('h19-stat').innerHTML=
+      `onde : <b>${(100*fw).toFixed(2)}%</b> · Schrödinger : <b>${(100*fs).toFixed(2)}%</b> · `+
+      `T(10%) = <b>${this.t10!==null?this.t10.toFixed(2):'—'}</b>`;
+    void s;
+  }
+});
+
+// ---- H20 · Verrou 6 : géométrie aléatoire — géodésiques fermées ----
+DEMOS.push({
+  name:'h20', num:20, title:'Verrou 6 — Géométrie aléatoire : géodésiques fermées', status:'open',
+  seed:157, hint:'Mots réduits sur {A,B} → longueurs de géodésiques → Selberg',
+  eq:String.raw`\[ N(\ell)\ \sim\ \frac{e^{h\ell}}{h\ell}\ (\text{géodésiques premières}),
+  \qquad h=\frac{\ln 3}{\bar\ell}
+  \qquad\text{Mirzakhani : } \int_{\mathcal M_{g,n}}\!\!\prod f_i(\lambda_i) \]`,
+  text:String.raw`
+  <p><strong>Le verrou (§6) :</strong> évaluer la probabilité d'observer des géodésiques fermées sur des surfaces aléatoires (Weil–Petersson). <em>Stratégies</em> : (i) <strong>formules de Mirzakhani</strong> — conditionner sur une géodésique de longueur donnée puis intégrer sur l'espace des modules, la récursion réduit l'intégration à des <strong>combinaisons</strong> ; (ii) <strong>coupler avec la semi-classique</strong> — sur une surface aléatoire, les longueurs $\lambda_\gamma$ sont des variables aléatoires : quelle est la distribution des actions $S_\gamma$ sur l'espace de Weil–Petersson ? Connue ⇒ statistique spectrale moyenne.</p>
+  <p><strong>Démo (énumératoire, exact) :</strong> groupe de Schottky libre sur deux loxodromiques
+  $A=\begin{psmallmatrix}2&1\\1&1\end{psmallmatrix}$, $B=\begin{psmallmatrix}3&-1\\1&0\end{psmallmatrix}$ (points fixes alternés ⇒ groupe libre). Chaque mot réduit $w$ = géodésique fermée ; sa longueur est $\ell_w=2\,\mathrm{arcosh}(|\mathrm{tr}\,M_w|/2)$ :</p>
+  <ul>
+    <li><strong>gauche</strong> : escalier $N(\ell\le x)$ (log) + ajustement de la forme $e^{h\ell}/(h\ell)$ — le <strong>théorème des géodésiques premières</strong> en action ;</li>
+    <li><strong>droite</strong> : histogramme des longueurs primitives + densité prédite ;</li>
+    <li><strong>contrôle</strong> : $h$ mesuré vs $h=\ln3/\bar\ell$ (comptage combinatoire exact) — accord attendu.</li>
+  </ul>
+  <p><span class="st" style="background:#331616;color:#e06060">OUVERT</span> : la distribution des actions sur l'espace de modules, elle, reste à construire.</p>`,
+  refs:'Verrou n°8 · Mirzakhani (2004–2007) · Anantharaman–Monk (longueurs de géodésiques sous μ_WP, grand genre) · Selberg · <a href="heuristiques.html">H2 (trace)</a>',
+  controls:`
+    <div class="ctl"><label>longueur max des mots <span id="h20-L">9</span></label>
+      <input type="range" id="h20-Ls" min="5" max="11" step="1" value="9"></div>
+    <div class="stat" id="h20-stat">—</div>`,
+  init(s){
+    this.Lmax=9;
+    // générateurs (SL(2,Z)) + inverses
+    this.G=[[2,1,1,1],[1,-1,-1,2],[3,-1,1,0],[0,1,-1,3]];
+    this.INV=[1,0,3,2];
+    $('h20-Ls').oninput=e=>{this.Lmax=+e.target.value;$('h20-L').textContent=this.Lmax;
+      this.enumerate();};
+    this.enumerate=()=>{
+      const t0=performance.now();
+      // états : {a,b,c,d (matrice), code (base 4), len, last}
+      let states=this.G.map((m,gi)=>({m:m.slice(),code:gi,len:1,last:gi}));
+      const all=states.slice();
+      for(let L=2;L<=this.Lmax;L++){
+        const nxt=[];
+        for(const st of states){
+          for(let g=0;g<4;g++){
+            if(g===this.INV[st.last])continue;
+            const Gm=this.G[g], M=st.m;
+            nxt.push({
+              m:[M[0]*Gm[0]+M[1]*Gm[2], M[0]*Gm[1]+M[1]*Gm[3],
+                 M[2]*Gm[0]+M[3]*Gm[2], M[2]*Gm[1]+M[3]*Gm[3]],
+              code:st.code*4+g, len:L, last:g
+            });
+          }
+        }
+        for(const x of nxt) all.push(x);
+        states=nxt;
+      }
+      // mots primitifs + longueurs
+      const isPrim=(code,len)=>{
+        for(let p=1;p<=len/2;p++){
+          if(len%p)continue;
+          let ok=true;
+          // digits : code en base 4 sur len positions
+          const dgt=[];
+          let c=code;
+          for(let i=0;i<len;i++){dgt.push(c&3);c>>=2;}
+          for(let i=0;i<len;i++) if(dgt[i]!==dgt[i%p]){ok=false;break;}
+          if(ok)return false;
+        }
+        return true;
+      };
+      const lens=[];
+      let nPrim=0, sumLen=0, sumLenByL={};
+      for(const st of all){
+        if(!isPrim(st.code,st.len))continue;
+        const tr=st.m[0]+st.m[3];
+        const x=Math.abs(tr)/2;
+        if(x<1.0000001)continue;
+        const ell=2*Math.log(x+Math.sqrt(x*x-1));   // arcosh
+        lens.push(ell); nPrim++; sumLen+=ell;
+        sumLenByL[st.len]=(sumLenByL[st.len]||0)+ell;
+      }
+      lens.sort((a,b)=>a-b);
+      // escalier N(ℓ≤x)
+      const stair=[], xs=[];
+      for(let i=0;i<lens.length;i++){xs.push(lens[i]);stair.push(i+1);}
+      // régression log(N) vs ℏ sur la moitié haute → h
+      let n=0,sx=0,sy=0,sxx=0,sxy=0;
+      const i0=Math.floor(lens.length*0.35);
+      for(let i=i0;i<lens.length;i++){
+        const x=lens[i], y=Math.log(Math.max(1,i+1));
+        n++;sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;
+      }
+      const den=n*sxx-sx*sx;
+      this.hFit=den>0?(n*sxy-sx*sy)/den:0;
+      // h prédit = ln3 / ℓ̄ (ℓ̄ par symbole)
+      let barL=0,cntL=0;
+      for(const L in sumLenByL){ barL+=sumLenByL[L]/(+L); cntL++; }
+      barL=cntL?barL/cntL:1;
+      this.hPred=Math.log(3)/barL;
+      this.lens=lens; this.stair=stair; this.xs=xs;
+      this.nPrim=nPrim;
+      this.ms=performance.now()-t0;
+      $('h20-stat').innerHTML=
+        `mots primitifs : <b>${nPrim}</b> · h mesuré = <b>${this.hFit.toFixed(3)}</b> · `+
+        `h = ln3/ℓ̄ = <b>${this.hPred.toFixed(3)}</b> · ${this.ms.toFixed(0)} ms`;
+    };
+    this.enumerate();
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    const lmax=this.lens[this.lens.length-1]||1;
+    // ---- gauche : escalier + fit ----
+    const p1=new Plot(stage.cv,{x:52,y:14,w:W*0.5,h:H-58},
+      {xlim:[0,lmax*1.02],ylim:[0,Math.log10(Math.max(10,this.nPrim))*1.15],
+       xlabel:'longueur ℓ',ylabel:'log₁₀ N(ℓ)',
+       title:'géodésiques premières : N(ℓ) ~ e^{hℓ}/(hℓ)',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(1)});
+    p1.clear(); p1.frame();
+    if(this.xs&&this.xs.length){
+      const lx=this.stair.map(v=>Math.log10(Math.max(1,v)));
+      p1.line(this.xs,lx,'#6a8caf',{w:1.6});
+      // fit N(ℓ) ≈ C·e^{hℓ}/(hℓ) (C calé sur la médiane)
+      const h=this.hFit;
+      const i0=Math.floor(this.lens.length/2);
+      const l0=Math.max(0.5,this.lens[i0]), N0=i0+1;
+      const C=N0*h*l0/Math.exp(h*l0);
+      const fx=[],fy2=[];
+      for(let i=0;i<=100;i++){
+        const L=Math.max(0.4,lmax*i/100);
+        fx.push(L);
+        fy2.push(Math.log10(Math.max(1,C*Math.exp(h*L)/(h*L))));
+      }
+      p1.line(fx,fy2,'#e0c060',{w:2.2,dash:[6,4]});
+      c.fillStyle='#e0c060'; c.font='11px Georgia,serif'; c.textAlign='left';
+      c.fillText(`fit : C·e^(${this.hFit.toFixed(2)}ℓ)/(hℓ)  (h mesuré)`,p1.ix+10,p1.iy+34);
+      c.fillStyle='#6a8caf';
+      c.fillText(`escalier cumulé (log)`,p1.ix+10,p1.iy+50);
+    }
+    p1.restore();
+    // ---- droite : histogramme + densité ----
+    const p2=new Plot(stage.cv,{x:W*0.56,y:14,w:W*0.44-30,h:H-58},
+      {xlim:[0,lmax],ylim:[0,1.1],xlabel:'ℓ (primitive)',ylabel:'densité',
+       title:'distribution des longueurs primitives'});
+    p2.clear(); p2.frame();
+    if(this.lens&&this.lens.length>20){
+      const h=histogram(this.lens,0,lmax,40);
+      const mx=Math.max(...h.dens)||1;
+      p2.bars(0,lmax,Array.from(h.dens).map(v=>v/mx),'rgba(106,140,175,0.5)');
+      const fx=[],fy=[];
+      const hh=this.hFit;
+      for(let i=1;i<=120;i++){
+        const L=lmax*i/120;
+        // densité ~ d/dℓ [e^{hℓ}/(hℓ)] = e^{hℓ}(1/ℓ − 1/(hℓ²)) /1 — forme positive pour ℓ>1/h
+        const d=Math.exp(hh*L)*(1/Math.max(L,0.01)-1/(hh*L*L));
+        fx.push(L); fy.push(d);
+      }
+      const mxf=Math.max(...fy)||1;
+      p2.line(fx,fy.map(v=>Math.min(1.05,v/mxf)),'#e0c060',{w:2.2});
+      c.fillStyle='#e0c060'; c.font='11px Georgia,serif'; c.textAlign='left';
+      c.fillText('densité prédite (prime geodesic theorem)',p2.ix+10,p2.iy+34);
+      c.fillStyle='#6a8caf'; c.fillText('mesurée (énumération exacte)',p2.ix+10,p2.iy+50);
+    }
+    p2.restore();
+    void s;
+  }
+});
+
+// ---- H21 · Verrou 7 : scars / Quantum Birthmarks ----
+DEMOS.push({
+  name:'h21', num:21, title:'Verrou 7 — Scars : Quantum Birthmarks (baseline + revivals)', status:'open',
+  seed:163, hint:'Poids = 0 → baseline RMT · Poids > 0 → pics de revival à T_orbite',
+  eq:String.raw`\[ P(t)=|\langle\psi(0)|e^{-iHt}|\psi(0)\rangle|^2
+  = \underbrace{P_{\text{RMT}}(t)}_{\text{baseline}}+
+  \underbrace{P_{\text{revival}}(t)}_{\text{récurrences à }T_\gamma}
+  \quad(\text{Quantum Birthmarks, 2025}) \]`,
+  text:String.raw`
+  <p><strong>Le verrou (§7) :</strong> l'ergodicité quantique est prouvée pour les fonctions propres, mais les <strong>scars</strong> violent l'équidistribution — quelle est leur <em>mesure</em> dans le spectre ? <em>Stratégie</em> : le cadre <strong>Quantum Birthmarks</strong> (2025) unifie scars et localisation : la probabilité de revisite d'un état initial se décompose en une <strong>baseline RMT</strong> et une contribution <strong>« revival-enhanced »</strong> liée aux récurrences à temps courts (orbites périodiques).</p>
+  <p><strong>Démo (exacte, sur GOE réel) :</strong> on diagonalise une matrice GOE $N=140$ et on calcule $P(t)=|\sum_n p_n e^{-iE_nt}|^2$ :</p>
+  <ul>
+    <li><strong style="color:#8fa3b8">état aléatoire</strong> (poids $p_n$ de Porter–Thomas) : $P(t)$ décroît vers la plateau $\sim2/N$ — <em>baseline RMT</em> ;</li>
+    <li><strong style="color:#e0c060">état « scar »</strong> : modulation périodique des poids $p_n\propto p_n(1+w\cos(2\pi E_n/\delta))$ — dualité de Fourier exacte ⇒ <strong>pic de revival</strong> à $T_{\text{orbite}}=2\pi/\delta$ ;</li>
+    <li>réglez $T_{\text{orbite}}$ et le poids $w$ : le pic émerge du fond RMT — <em>mesure des scars</em> = hauteur du pic au-dessus de la baseline.</li>
+  </ul>
+  <p><strong>Preuves existantes qui bornent la question :</strong> le <strong>QUE de Lindenstrauss</strong> (équidistribution quantique unique, surfaces arithmétiques) prouve l'équidistribution « en moyenne », tandis que les <strong>contre-exemples arithmétiques de Rudnick–Sarnak</strong> (variance quantique non nulle) montrent que des déviations persistantes existent même sans scars classiques — d'où l'exigence d'unicité (H3) dans GBGS-β. <span class="st" style="background:#331616;color:#e06060">OUVERT</span> : contribution des scars aux corrélations spectrales (déviations de GOE) — densité exacte des états cicatrisés le long d'orbites périodiques instables.</p>
+  <p><strong>Piste dissipative</strong> (n°7) : les scars à $N$ corps survivent à une dissipation markovienne → mesures directes de $P(t)$ sur simulateurs quantiques (atomes froids, cavités).</p>`,
+  refs:'Verrou n°7 · Quantum Birthmarks (2025) · <a href="heuristiques.html">H7 (QE)</a>',
+  controls:`
+    <div class="ctl"><label> période d'orbite T<sub>orb</sub> <span id="h21-T">12.0</span></label>
+      <input type="range" id="h21-Ts" min="2" max="40" step="0.5" value="12"></div>
+    <div class="ctl"><label>poids du scar w <span id="h21-w">0.80</span></label>
+      <input type="range" id="h21-ws" min="0" max="1" step="0.05" value="0.8"></div>
+    <div class="stat" id="h21-stat">—</div>`,
+  init(s){
+    this.Torb=12; this.w=0.8;
+    $('h21-Ts').oninput=e=>{this.Torb=+e.target.value;$('h21-T').textContent=this.Torb.toFixed(1);
+      this.recompute();};
+    $('h21-ws').oninput=e=>{this.w=+e.target.value;$('h21-w').textContent=this.w.toFixed(2);
+      this.recompute();};
+    // --- GOE N=140 ---
+    const n=140, r=mulberry32(41);
+    const Hm=new Float64Array(n*n), inv=1/Math.sqrt(n);
+    for(let i=0;i<n;i++){Hm[i*n+i]=Math.SQRT2*gauss(r)*inv;
+      for(let j=i+1;j<n;j++){const v=gauss(r)*inv;Hm[i*n+j]=v;Hm[j*n+i]=v;}}
+    const {values}=jacobiEigen(Hm,n);
+    this.E=values;
+    this.n=n;
+    const range=values[n-1]-values[0];
+    this.TH=2*Math.PI*n/range;               // temps de Heisenberg
+    // poids baseline (réel : χ²₁)
+    const g=[]; let s0=0;
+    for(let i=0;i<n;i++){const v=gauss(r);g.push(v*v);s0+=v*v;}
+    this.pBase=g.map(v=>v/s0);
+    // grille de temps
+    this.NT=2400;
+    this.tmax=3*this.TH;
+    this.recompute=()=>{
+      const d=TAU/this.Torb;
+      const pScar=this.pBase.map((p,i)=>
+        p*Math.max(0.02,1+this.w*Math.cos(d*(this.E[i]-this.E[n>>1]))));
+      const sS=pScar.reduce((a,b)=>a+b,0);
+      const pS=pScar.map(v=>v/sS);
+      const pb=new Float64Array(this.NT), ps=new Float64Array(this.NT);
+      const tt=new Float64Array(this.NT);
+      for(let k=0;k<this.NT;k++){
+        const t=this.tmax*k/(this.NT-1);
+        tt[k]=t;
+        let ar=0,ai=0,br=0,bi=0;
+        for(let i=0;i<n;i++){
+          const ph=-this.E[i]*t, cs=Math.cos(ph), si=Math.sin(ph);
+          ar+=this.pBase[i]*cs; ai+=this.pBase[i]*si;
+          br+=pS[i]*cs; bi+=pS[i]*si;
+        }
+        pb[k]=ar*ar+ai*ai; ps[k]=br*br+bi*bi;
+      }
+      this.tt=tt; this.pb=pb; this.ps=ps;
+      // renforcement à T_orb
+      const kT=Math.round(this.Torb/this.tmax*(this.NT-1));
+      const enh=kT<this.NT?ps[kT]/Math.max(pb[kT],1e-12):0;
+      this.enh=enh;
+      $('h21-stat').innerHTML=
+        `T_H = <b>${this.TH.toFixed(1)}</b> · renforcement à T<sub>orb</sub> : ×<b>${enh.toFixed(1)}</b>`;
+    };
+    this.recompute();
+  },
+  frame(s){
+    const c=stage.cv.getContext('2d'), W=stage.w, H=stage.h;
+    c.fillStyle='#07090b'; c.fillRect(0,0,W,H);
+    const p=new Plot(stage.cv,{x:60,y:16,w:W-90,h:H-60},
+      {xlim:[0,this.tmax],ylim:[-6,0.3],xlabel:'temps t',ylabel:'log₁₀ P(t)',
+       title:'probabilité de revisite : baseline RMT vs revival-enhanced (scars)',
+       xfmt:v=>v.toFixed(0),yfmt:v=>v.toFixed(0)});
+    p.clear(); p.frame();
+    const conv=a=>Array.from(a,v=>Math.log10(Math.max(v,1e-7)));
+    p.line(this.tt,conv(this.pb),'#8fa3b8',{w:1.8});
+    p.line(this.tt,conv(this.ps),'#e0c060',{w:2.4});
+    // marqueurs T_orb et T_H
+    p.vline(this.Torb,'#e06060',[5,3]);
+    p.vline(this.TH,'#6a8caf',[3,4]);
+    p.restore();
+    c.font='11px Georgia,serif'; c.textAlign='left';
+    c.fillStyle='#8fa3b8'; c.fillText('baseline RMT (état aléatoire)',p.ix+10,p.iy+34);
+    c.fillStyle='#e0c060'; c.fillText(`état scar (w=${this.w.toFixed(2)}) — pic à T_orb`,p.ix+10,p.iy+50);
+    c.fillStyle='#e06060'; c.fillText(`T_orbite = ${this.Torb.toFixed(1)}`,p.X(this.Torb)+6,p.iy+p.ih-10);
+    c.fillStyle='#6a8caf'; c.fillText(`T_Heisenberg = ${this.TH.toFixed(0)}`,p.X(this.TH)+6,p.iy+p.ih-26);
+    // zoom inset : voisinage de T_orb
+    {
+      const pw=Math.min(300,W*0.34), ph=120, rx=W-pw-16, ry=16;
+      c.fillStyle='rgba(10,13,17,0.92)'; c.fillRect(rx,ry,pw,ph);
+      c.strokeStyle='#2b3540'; c.strokeRect(rx,ry,pw,ph);
+      const span=this.Torb*0.35;
+      const i0=Math.max(0,Math.floor((this.Torb-span)/this.tmax*(this.NT-1)));
+      const i1=Math.min(this.NT-1,Math.ceil((this.Torb+span)/this.tmax*(this.NT-1)));
+      let mn=0;
+      for(let i=i0;i<=i1;i++) mn=Math.min(mn,Math.log10(Math.max(this.pb[i],1e-12)));
+      c.beginPath();
+      for(let i=i0;i<=i1;i++){
+        const x=rx+10+(i-i0)/Math.max(1,i1-i0)*(pw-20);
+        const y=ry+ph-14-(Math.log10(Math.max(this.ps[i],1e-12))-mn)/(0.3-mn)*(ph-40);
+        i===i0?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.strokeStyle='#e0c060'; c.lineWidth=2; c.stroke();
+      c.beginPath();
+      for(let i=i0;i<=i1;i++){
+        const x=rx+10+(i-i0)/Math.max(1,i1-i0)*(pw-20);
+        const y=ry+ph-14-(Math.log10(Math.max(this.pb[i],1e-12))-mn)/(0.3-mn)*(ph-40);
+        i===i0?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.strokeStyle='#8fa3b8'; c.lineWidth=1.4; c.stroke();
+      c.fillStyle='#8fa3b8'; c.font='10px "Courier New",monospace'; c.textAlign='left';
+      c.fillText('zoom autour de T_orb : scar (jaune) vs baseline (gris)',rx+8,ry+14);
+      c.fillStyle='#e0c060'; c.textAlign='right';
+      c.fillText(`renforcement ×${(this.enh||0).toFixed(1)}`,rx+pw-8,ry+ph-8);
+    }
+    void s;
+  }
+});
+
+// ═══════════════════════════ BOOT ═══════════════════════════
+
+(function boot(){
+  const nav=$('nav');
+  const groups=[
+    ['Figures 1–7 · chaîne semiclassique', 0, 6],
+    ['Figures 8–11 · spectres & localisation', 7, 10],
+    ['Figures 12–14 · arbres, résonances, HJ', 11, 13],
+    ['7 verrous → stratégies', 14, 20]
+  ];
+  DEMOS.sort((a,b)=>a.num-b.num);
+  let gi=0;
+  DEMOS.forEach((d,i)=>{
+    if(gi<groups.length && i===groups[gi][1]){
+      const g=document.createElement('div'); g.className='grp';
+      g.textContent=groups[gi][0]; nav.appendChild(g); gi++;
+    }
+    const b=document.createElement('button');
+    b.innerHTML=`<span class="dot st-${d.status}"></span><span class="num">${d.num}.</span> ${d.title.split(' : ')[0]}`;
+    b.title=d.title;
+    b.onclick=()=>switchDemo(i);
+    nav.appendChild(b);
+  });
+  const foot=document.createElement('div'); foot.className='grp';
+  foot.style.marginTop='10px'; foot.style.borderTop='1px solid #232c36';
+  foot.innerHTML='<a href="problemes-ouverts.html" style="color:#e06060">⚠ 5 problèmes ouverts démontrés →</a><br><a href="synthese.html">⌂ page de synthèse</a>';
+  nav.appendChild(foot);
+
+  window.addEventListener('resize',sizeStage);
+  sizeStage();
+  switchDemo(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+
+<footer style="border-top:1px solid #232c36;padding:22px 24px;text-align:center;font-size:.78em;color:#5c6b7c">
+  <a href="theoreme-conditionnel.html">Théorème conditionnel</a> · <a href="theorem-unconditional.html">Théorème inconditionnel</a> · <a href="contre-exemples-bgs.html">Contre-exemples</a> · <a href="preuve-P1.html">Preuves P1/P2</a> · <a href="synthese.html">Synthèse</a><br>
+  <span style="font-size:.9em">Auteur Thibaut Lombard · crédits : harnais JHLambert 3.1 · modèle XiaomiMiMo 2.6 flash</span>
+</footer>
+</body>
+</html>

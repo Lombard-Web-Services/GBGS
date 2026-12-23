@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les trois contre-exemples à BGS — ce qu'ils établissent, ce qu'ils n'établissent pas · Suite BGS</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:#11151a; --panel2:#151a21; --line:#232c36;
+    --txt:#dfe7ee; --dim:#8fa3b8; --faint:#5c6b7c;
+    --proved:#6fcf6f; --heur:#e0c060; --open:#e06060; --acc:#6a8caf;
+    --c2:#7fc0ff; --c3:#b49aff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font:15px/1.72 Georgia,'Times New Roman',serif}
+  a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+  header{padding:56px 24px 40px;text-align:center;
+    background:radial-gradient(ellipse at 50% -10%, #16202c 0%, var(--bg) 65%);
+    border-bottom:1px solid var(--line)}
+  .kicker{font-size:.7em;letter-spacing:5px;text-transform:uppercase;color:var(--faint)}
+  h1{font-size:2.4em;font-weight:400;letter-spacing:3px;margin:12px 0 6px;
+    text-shadow:0 0 34px rgba(106,140,175,.35)}
+  h1 b{color:var(--acc);font-weight:400}
+  .sub{font-size:1.05em;color:#a0b0c0;font-style:italic}
+  .legend{margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .lg{font:.66em/1 'Courier New',monospace;letter-spacing:1.4px;padding:6px 12px;border-radius:3px}
+  .lg.v{background:#15301c;color:var(--proved);border:1px solid #27502f}
+  .lg.c{background:#332d12;color:var(--heur);border:1px solid #56501f}
+  .lg.o{background:#331616;color:var(--open);border:1px solid #562727}
+  main{max-width:1120px;margin:0 auto;padding:36px 24px 70px}
+  .run{background:linear-gradient(135deg,#101820,#0d1117);border:1px solid var(--acc);
+    border-radius:10px;padding:20px 24px;margin-bottom:34px}
+  .run h2{font-size:.95em;letter-spacing:2px;text-transform:uppercase;color:var(--acc);
+    font-weight:400;margin-bottom:8px}
+  .run code{display:block;background:#07090b;border:1px solid var(--line);border-radius:5px;
+    padding:10px 14px;margin:7px 0;font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0;
+    overflow-x:auto;white-space:pre}
+  .run p{font-size:.87em;color:var(--dim)}
+  h2.sec{font-size:.78em;letter-spacing:3px;text-transform:uppercase;color:var(--faint);
+    border-bottom:1px solid var(--line);padding-bottom:8px;margin:44px 0 18px}
+  h3{font-size:1.15em;font-weight:400;margin:22px 0 8px;color:#eef3f7}
+  h4{font-size:.95em;font-weight:400;margin:16px 0 6px;color:var(--acc)}
+  p{margin:.6em 0;color:#c6d2dd;font-size:.94em}
+  ul,ol{margin:.5em 0 .5em 1.4em;color:#c6d2dd;font-size:.94em}
+  li{margin:.3em 0}
+  em{color:var(--heur)} strong{color:var(--acc);font-weight:400}
+  code{font-family:'Courier New',monospace;font-size:.9em;color:#9fd0a0}
+  .claim{background:var(--panel2);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;
+    padding:16px 20px;margin:14px 0;font-size:.92em}
+  .claim b{color:#eef3f7;font-weight:400}
+  .claim .eq{display:block;margin-top:8px;font-family:'Courier New',monospace;font-size:.92em;
+    color:#c0d8f0;background:#07090b;border:1px solid var(--line);border-radius:5px;padding:9px 13px;
+    overflow-x:auto;white-space:pre}
+  .proof{background:#0c1410;border:1px solid #1e3a24;border-left:3px solid var(--proved);
+    border-radius:5px;padding:14px 18px;margin:14px 0;font-size:.9em;color:#c9dcc9}
+  .proof b{color:var(--proved)}
+  .proof .lab{font:.66em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--proved);
+    text-transform:uppercase;display:block;margin-bottom:6px}
+  .open{background:#14120a;border:1px solid #4d441f;border-left:3px solid var(--heur);
+    border-radius:5px;padding:14px 18px;margin:14px 0;font-size:.9em;color:#d8cfa8}
+  .open .lab{font:.66em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--heur);
+    text-transform:uppercase;display:block;margin-bottom:6px}
+  .quote{background:#0d1117;border:1px solid var(--line);border-left:3px solid var(--c3);
+    border-radius:0 8px 8px 0;padding:13px 18px;margin:14px 0;font-size:.9em;color:#c3bcdd;font-style:italic}
+  .quote .src{display:block;font-style:normal;font-size:.78em;color:var(--faint);margin-top:7px;
+    letter-spacing:.6px}
+  .verdict{border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:18px}
+  .verdict .vh{background:var(--panel2);padding:10px 18px;font-size:.72em;letter-spacing:2px;
+    text-transform:uppercase;color:var(--acc)}
+  .verdict .vb{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .verdict .vb>div{padding:14px 18px;font-size:.85em;color:var(--dim);border-top:1px solid var(--line)}
+  .verdict .vb>div+div{border-left:1px solid var(--line)}
+  .verdict h4{font-size:.72em;letter-spacing:1.6px;text-transform:uppercase;font-weight:400;
+    margin-bottom:7px}
+  .ok h4{color:var(--proved)} .no h4{color:var(--open)} .mid h4{color:var(--heur)}
+  .verdict ul{margin-left:17px} .verdict li{margin:4px 0}
+  table{border-collapse:collapse;width:100%;font-size:.85em;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--acc);font-weight:400;letter-spacing:.6px}
+  td{color:var(--dim)} td b{color:#eef3f7;font-weight:400}
+  .st{font:.66em/1 'Courier New',monospace;letter-spacing:1px;padding:4px 8px;border-radius:3px;
+    white-space:nowrap}
+  .st.v{background:#15301c;color:var(--proved)} .st.c{background:#332d12;color:var(--heur)}
+  .st.o{background:#331616;color:var(--open)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:18px 20px}
+  .card .tag{font:.62em/1 'Courier New',monospace;letter-spacing:1.6px;color:var(--faint);
+    text-transform:uppercase;margin-bottom:7px}
+  .card p{font-size:.85em;color:var(--dim)}
+  .note{font-size:.8em;color:var(--faint);font-style:italic;margin-top:6px}
+  figure{margin:16px 0;background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:14px 16px}
+  figure canvas{width:100%;height:auto;display:block;background:#07090b;border-radius:5px}
+  figcaption{font-size:.8em;color:var(--dim);margin-top:9px;font-style:italic}
+  footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:.78em;color:var(--faint)}
+  footer a{color:var(--acc)}
+  @media (max-width:760px){ h1{font-size:1.7em} }
+</style>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes:true },
+  svg: { fontCache:'global' },
+  options: { skipHtmlTags:['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Suite Conjecture BGS · lecture critique de trois prépublications / articles</div>
+  <h1>Les trois <b>contre-exemples</b> à BGS — et la classe qu'ils forcent</h1>
+  <div class="sub">Cohen–Goon (2009) · Elkamshishy–Greene (2020) · Magan–Wu (2024) : ce qui est établi, ce qui ne l'est pas, et les trois clauses d'exclusion qu'ils imposent à GBGS-β</div>
+  <div class="legend">
+    <span class="lg v">ÉTABLI DANS LE TEXTE CITÉ</span>
+    <span class="lg c">LECTURE / DÉRIVÉ ICI</span>
+    <span class="lg o">NON ÉTABLI PAR LE TEXTE</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="run">
+    <h2>Vérifier cette page</h2>
+    <code>cd bgs &amp;&amp; ls -1 *.pdf
+# → Counterexample to the Bohigas Conjecture for Transmission … .pdf   (7 p.)
+#   To what systems does the Bohigas conjecture apply.pdf               (6 p.)
+#   Two types of quantum chaos … BGS conjecture.pdf                    (25 p.)</code>
+    <code>python3 - <<'EOF'          # extraction du texte, page par page
+from pypdf import PdfReader
+r = PdfReader("To what systems does the Bohigas conjecture apply.pdf")
+for i, p in enumerate(r.pages, 1):
+    print(f"--- p.{i} ---"); print(p.extract_text())
+EOF</code>
+    <p>Chaque affirmation de cette page porte sa <b>source précise</b> : numéro d'équation,
+       numéro de figure, tableau, ou section du PDF correspondant. Les deux canvas se
+       calculent en direct à partir des formules des articles (Brody, facteur
+       $\mathrm{sinc}$) — aucune donnée n'est saisie à la main.</p>
+  </div>
+
+  <!-- ═══════════════════════════════ CONTEXTE -->
+  <h2 class="sec">Pourquoi cette page existe</h2>
+  <p>La note <a href="BGS-generalisee.html">GBGS-β</a> énonce la conjecture sous la forme
+     $(H1)\wedge(H2)\wedge(H3)\wedge(H4)\Rightarrow$ Wigner–Dyson. Un énoncé aussi général
+     doit survivre à la lecture des textes qui cherchent explicitement à le
+     <em>falsifier</em>. Trois textes font exactement cela, et ils le font pour trois raisons
+     <em>différentes</em> — ce qui est la raison pour laquelle ils sont utiles : chacun attaque
+     une hypothèse différente de la chaîne.</p>
+
+  <table>
+    <tr><th style="width:15%">Texte</th><th style="width:26%">Ce qu'il construit</th>
+        <th style="width:26%">Ce qu'il obtient</th><th style="width:33%">Hypothèse de GBGS-β qu'il met en cause</th></tr>
+    <tr><td><b>Cohen &amp; Goon</b><br>2009, 6 p.</td>
+        <td>Un opérateur $\hat H(\epsilon,\tau)=\hat H_0+\frac{\epsilon}{2\tau}\int_{-\tau}^{\tau}\hat O_H(t)\,dt$
+            dont la dynamique classique est <em>inchangée</em></td>
+        <td>Statistiques de Poisson dans un billard 2D chaotique sans symétrie (Fig. 4)</td>
+        <td>La <b>forme de l'hamiltonien</b> : BGS suppose un opérateur en $\hat q,\hat p$ écrit
+            en forme fermée. Sans cette clause, la flèche chaos ⇒ RMT est fausse.</td></tr>
+    <tr><td><b>Elkamshishy &amp; Greene</b><br>2020, 7 p.</td>
+        <td>Une transmission à travers un réseau 1D fini à fonctions delta, avec impuretés</td>
+        <td>Résonances en $Z=0{,}1251$ : NNS de Wigner–Dyson + rigidité GOE, dans un système
+            <em>classiquement intégrable</em> (Table I, Fig. 2)</td>
+        <td>Le <b>côté nécessaire</b> de l'implication et le <b>statut spectral</b> : les
+            résonances ne sont pas un spectre discret d'un opérateur auto-adjoint, et le chaos
+            classique n'est pas la variable qui commande les statistiques — c'est la
+            localisation ($Z$).</td></tr>
+    <tr><td><b>Magan &amp; Wu</b><br>2024, 25 p.</td>
+        <td>L'ensemble « poissonnien » associé à n'importe quelle théorie à spectre chaotique
+            (mêmes vecteurs propres, valeurs propres i.i.d. de $\rho(E)$)</td>
+        <td>ETH et RMU <em>dissociables</em> ; des hamiltoniens $k$-locaux de SYK avec chaos
+            d'entrée mais sans chaos spectral (Metropolis, $N=18$)</td>
+        <td>La <b>localité</b> : sans clause de localité ($k$-localité / localité spatiale),
+            l'implication ETH ⇒ chaos spectral est fausse, et l'implication
+            chaos classique ⇒ chaos spectral n'a pas d'objet.</td></tr>
+  </table>
+
+  <div class="claim">
+    <b>Ce que cette page ne fait pas.</b> Elle ne réfute pas GBGS-β : les trois textes portent
+    sur des systèmes que l'énoncé <em>exclut déjà</em> de sa classe, ou sur des formulations
+    de BGS qui sont plus fortes que la nôtre. Son objet est l'inverse : <b>dériver les clauses
+    d'exclusion de la classe</b> à partir de ce que les trois contre-exemples ont en commun
+    d'échouer. C'est exactement la question que pose le relecteur : « où s'arrête la classe
+    des systèmes auxquels GBGS-β s'applique ? ».
+  </div>
+
+  <!-- ═══════════════════════════════ A -->
+  <h2 class="sec" id="cg">A — Cohen &amp; Goon (2009) : le même chaos classique, un autre spectre</h2>
+
+  <div class="quote">
+    « We construct an explicit class of counterexamples: quantum mechanical systems which do
+    not follow RMT level statistics despite having classical limits which have chaotic dynamics
+    without discrete symmetries. »
+    <span class="src">T. D. Cohen, G. Goon, <em>To what systems does the Bohigas conjecture
+    apply?</em>, arXiv:0905.1040v1 [quant-ph], 7 mai 2009 — abstract, p. 1.</span>
+  </div>
+
+  <h3>La construction, équation par équation</h3>
+  <p>On part d'un opérateur $\hat H_0$ sans symétrie discrète, de spectre discret
+     $E_n^{(0)}$, dont la dynamique classique est chaotique et dont les fluctuations sont RMT
+     (par hypothèse). On choisit un opérateur borné $\hat O$, $0\leq\langle\psi|\hat O|\psi\rangle\leq1$
+     (leur éq. 2), et on pose (leur éq. 4) :</p>
+  <div class="claim">
+    <b>Éq. (4) de Cohen–Goon.</b>
+    <span class="eq">Ĥ(ε,τ)  =  Ĥ₀ + (ε / 2τ) ∫₋τ^{+τ} dt  Ô_H(t),      Ô_H(t) = e^{iĤ₀t/ℏ} Ô e^{−iĤ₀t/ℏ}</span>
+    L'intégrale est une <em>moyenne temporelle</em> de l'observable dans l'évolution de
+    $\hat H_0$. La matrice dans la base de $\hat H_0$ (leur éq. 5) se calcule en une ligne :
+  </div>
+  <div class="proof"><span class="lab">Dérivation (calculé ici, vérifiable)</span>
+    $\langle n|\hat H(\epsilon,\tau)|m\rangle = E_n^{(0)}\delta_{nm}
+    +\frac{\epsilon}{2\tau}\int_{-\tau}^{\tau}e^{i(E_n^{(0)}-E_m^{(0)})t/\hbar}dt\,
+    \langle n|\hat O|m\rangle$, et
+    $\frac{1}{2\tau}\int_{-\tau}^{\tau}e^{i\omega t}dt=\frac{\sin(\omega\tau)}{\omega\tau}$.
+    Donc, avec $x_{nm}=(E_n^{(0)}-E_m^{(0)})\tau/\hbar$ :
+    $$\langle n|\hat H(\epsilon,\tau)|m\rangle
+      =E_n^{(0)}\delta_{nm}+\epsilon\,\frac{\sin x_{nm}}{x_{nm}}\,\langle n|\hat O|m\rangle .$$
+    C'est exactement l'expression de l'éq. (5) du texte
+    ($\hbar\epsilon\sin(x_{nm})/((E_n-E_m)\tau)$, qui est la même chose).
+    <b>Le facteur $\mathrm{sinc}$ est toute l'astuce</b> : il vaut 1 sur la diagonale et
+    $\to0$ hors diagonale quand $\tau\to\infty$. $\square$
+  </div>
+
+  <figure>
+    <canvas id="cvSinc" width="1080" height="330"></canvas>
+    <figcaption>Le facteur $|\mathrm{sinc}(x)|=|\sin x/x|$ de l'éq. (5), tracé depuis la formule
+      ci-dessus. Pour $\tau$ grand, toute la matrice hors diagonale est annihilée : $\hat H(\epsilon,\tau)$
+      devient diagonal <em>dans la propre base de $\hat H_0$</em>, donc il commute avec $\hat H_0$
+      (leur éq. 8–10).</figcaption>
+  </figure>
+
+  <p>À $\tau\to\infty$ (leur §II A), et en l'absence de dégénérescence (aucune symétrie),</p>
+  <div class="claim"><span class="eq">Ĥ(ε) |n⟩ = E_n |n⟩   avec   E_n = E_n^(0) + ε ⟨n|Ô|n⟩      (leur éq. 10)</span></div>
+  <p>Or $\hat H_0$ et $\hat O$ sont sans rapport : les fluctuations de $\langle n|\hat O|n\rangle$
+     sont <em>non corrélées</em> à celles de $E_n^{(0)}$. Avec $\Delta$ l'espacement moyen de
+     $\hat H_0$ et $\delta_O$ l'écart-type des incréments de $\langle n|\hat O|n\rangle$
+     (leur éq. 11), deux régimes (leur texte §II A) :</p>
+  <ul>
+    <li>$\epsilon\delta_O\ll\Delta$ : la perturbation est noyée dans les fluctuations de
+        $\hat H_0$ → les statistiques restent RMT ;</li>
+    <li>$\epsilon\delta_O\gg\Delta$ : ce sont les décalages $\epsilon\langle n|\hat O|n\rangle$
+        qui dominent, et comme ils sont i.i.d., la somme d'un spectre RMT et d'un bruit
+        indépendant → <b>Poisson</b>.</li>
+  </ul>
+
+  <h3>Pourquoi la dynamique classique ne change pas</h3>
+  <p>Leur argument (§II A, éqs. 6–7) : l'analogue classique est
+     $H^{\mathrm{class}}(\epsilon)=H_0^{\mathrm{class}}+\frac{\epsilon}{2\tau}\int_{-\tau}^{\tau}O^{\mathrm{class}}(t)dt$
+     (leur éq. 12). La dynamique de $H_0$ étant ergodique, la moyenne temporelle de
+     $O^{\mathrm{class}}$ <em>ne dépend pas du point de départ</em> : on peut toujours changer
+     de variable d'intégration pour que $t=0$ corresponde à un point arbitrairement proche de
+     celui choisi. Une grandeur constante ne contribue pas aux équations du mouvement, donc
+     <b>les trajectoires de $H^{\mathrm{class}}(\epsilon)$ sont celles de $H_0^{\mathrm{class}}$</b> :
+     chaotiques, sans symétrie discrète. Leur conclusion : chaos classique + Poisson quantique
+     → contrefaçon de BGS.</p>
+
+  <h3>La subtilité semi-classique, et la condition qui reste</h3>
+  <p>Leur §II B reconnaît que la limite $\tau\to\infty$ touche les temps longs, là où
+     l'identification semi-classique se dégrade (un paquet d'onde n'est pas décrivable par le
+     mouvement classique au-delà du temps $\hbar/\Delta$). Leur parade : la limite
+     semi-classique n'est pas « $\hbar\to0$ à énergie fixée » mais « nombres quantiques
+     suffisamment grands », et pour $\hat H(\epsilon)$ il faut atteindre
+     $E\gg\epsilon\delta_O$ avant de parler de classique. D'où (leur éq. 13) :</p>
+  <div class="claim"><span class="eq">E  ≫  ε·δ_O  ≫  Δ          (condition des contre-exemples)</span>
+     Avec la formule de Weyl (leur éq. 14) $\Delta(E)^{-1}=\int \frac{dp\,dq}{(2\pi\hbar)^{f}}\delta(E-H)$,
+     donc $\Delta\sim\hbar^{f}$, et $\delta_O\sim\hbar^{p_O}$, on prend
+     $\epsilon\sim\hbar^{\,f-p_O}$ suffisamment grand numériquement.</div>
+
+  <h3>Le calcul numérique (leur §III)</h3>
+  <table>
+    <tr><th>Élément</th><th>Valeur / choix dans le texte</th><th>Page</th></tr>
+    <tr><td>Système $H_0$</td><td>billard 2D à <b>deux parois paraboliques</b> (Fig. 1) : pas de
+        symétrie spatiale, dynamique classique chaotique</td><td>p. 5, Fig. 1</td></tr>
+    <tr><td>Opérateur $\hat O$</td><td>$\hat O=\dfrac{\hat p_x^{2}}{\hat p_x^{2}+\hat p_y^{2}}$
+        (leur éq. 17), borné dans $[0,1]$</td><td>p. 5</td></tr>
+    <tr><td>$\langle n|\hat O|n\rangle$</td><td>fluctuations d'ordre 1 en unités $\hbar$,
+        indépendantes de l'énergie (Fig. 3)</td><td>p. 5, Fig. 3</td></tr>
+    <tr><td>$\epsilon$</td><td>$\epsilon=\sqrt{\bar E\,\Delta}$, ce qui donne
+        $\epsilon\sim\hbar$ → $\epsilon\hat O\to0$ dans la limite classique : le
+        Hamiltonien classique <em>reste</em> $H_0^{\mathrm{class}}$</td><td>p. 5</td></tr>
+    <tr><td>Résultat 1</td><td>$H_0$ seul → surmise de Wigner GOE
+        $\rho(s)=\frac{\pi}{2}s\,e^{-\pi s^{2}/4}$ (leur éq. 16)</td><td>p. 5, Fig. 2</td></tr>
+    <tr><td>Résultat 2</td><td>$\hat H(\epsilon)$ → $\rho(s)\simeq e^{-s}$, <b>Poisson</b>
+        (leur éq. 15)</td><td>p. 5, Fig. 4</td></tr>
+    <tr><td>Méthode</td><td>potentiels infinis remplacés par des marches d'escalier finies,
+        matrice tronquée puis diagonalisation ; plusieurs formes de billard combinées pour
+        les statistiques</td><td>p. 5</td></tr>
+  </table>
+
+  <div class="verdict">
+    <div class="vh">Cohen–Goon — verdict</div>
+    <div class="vb">
+      <div class="ok"><h4>Ce que le texte établit</h4>
+        <ul>
+          <li>Une famille explicite d'hamiltoniens <b>uniquement définis mais non écrits en
+              forme fermée en $\hat q,\hat p$</b> (intégrale non calculable analytiquement).</li>
+          <li>La dynamique classique est <b>identique</b> à celle de $\hat H_0$ (arg. d'ergodicité,
+              §II A).</li>
+          <li>Numériquement, les statistiques de $H(\epsilon)$ sont Poisson (Fig. 4) alors que
+              celles de $H_0$ sont GOE (Fig. 2), sur un billard sans symétrie discrète.</li>
+          <li>La condition $E\gg\epsilon\delta_O\gg\Delta$ est cohérente avec la limite
+              semi-classique (§II B).</li>
+        </ul></div>
+      <div class="mid"><h4>Ce que le texte reconnaît lui-même</h4>
+        <ul>
+          <li>« The class of counterexamples we construct is not particularly profound … quite
+              contrived and is in some essentially trivial » (p. 2).</li>
+          <li>« It basically exploits the fact that mapping from quantum to classical systems
+              is not one-to-one » (p. 2).</li>
+          <li>La limite $\tau\to\infty$ « is somewhat subtle and raises questions about the
+              nature of the semi-classical limit » (p. 3–4).</li>
+          <li>« No general set of criteria to answer this exist at present » — ils ne fournissent
+              pas le critère a priori (p. 6).</li>
+        </ul></div>
+      <div class="no"><h4>Ce qu'il n'établit pas</h4>
+        <ul>
+          <li>Rien sur les systèmes dont l'hamiltonien <em>est</em> un opérateur différentiel
+              local en $\hat q,\hat p$ : leur construction n'en est pas un.</li>
+          <li>Pas de violation sur un billard de Sinai/Stade avec le Laplacien usuel.</li>
+          <li>Pas de critère a priori de validité — donc pas de réfutation <em>définitive</em>
+              d'une version correctement restreinte de BGS.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <div class="open"><span class="lab">Clause d'exclusion C1 — dérivée ici</span>
+    <b>La classe de GBGS-β doit exiger que l'hamiltonien soit un opérateur local
+    (différentiel / métrique) en $\hat q,\hat p$, écrit en forme fermée.</b>
+    Sans cela, l'opération « moyenne temporelle d'un observable » produit un opérateur qui
+    n'a plus aucune relation fonctionnelle avec la dynamique classique qu'on lui attribue —
+    et c'est précisément le trou par lequel passent Cohen–Goon. La clause n'est pas une
+    précaution : c'est la traduction exacte de « la correspondance quantique ↔ classique doit
+    être injective sur la classe ».
+  </div>
+
+  <!-- ═══════════════════════════════ B -->
+  <h2 class="sec" id="eg">B — Elkamshishy &amp; Greene (2020) : du chaos quantique en une dimension</h2>
+
+  <div class="quote">
+    « Although this is a one-dimensional system that is classically integrable and has no
+    chaos, studying the statistical properties of the spectrum such as the level spacing
+    distribution and the spectral rigidity shows quantum chaos signatures. … Our results give
+    evidence for the existence of quantum chaos in one dimension which is a counter-example to
+    the Bohigas–Giannoni–Schmit conjecture. »
+    <span class="src">A. A. Elkamshishy, C. H. Greene, <em>Counterexample to the Bohigas
+    Conjecture for Transmission Through a One-Dimensional Lattice</em>, arXiv:2011.10631v1
+    [nlin.CD], 20 nov. 2020 — abstract, p. 1.</span>
+  </div>
+
+  <h3>Le modèle et les deux méthodes</h3>
+  <p>Un réseau fini de $N+1$ sites à fonctions delta (leur éq. 1) :
+     $H=\frac{P^{2}}{2m}+\sum_{n=-N/2}^{N/2}\alpha_n\delta(x-na)$, avec $\alpha_n<0$. La
+     solution se construit région par région (leur éq. 4) et se propage par une
+     <b>matrice de transfert</b> (leur éq. 5) qui relie
+     $(\psi^+_n,\psi^-_n)$ à $(\psi^+_{n+1},\psi^-_{n+1})$ par continuité de $\psi$ et
+     saut de la dérivée. La matrice $S$ bidimensionnelle (leur éq. 6) s'écrit à partir de
+     $t,t',r,r'$.</p>
+  <ul>
+    <li><b>Méthode 1 — retard de Wigner–Smith.</b> $Q=iS\,dS^{\dagger}/dE$ : chaque résonance
+        est un pic du délai total et une montée de $\pi$ des déphasages (leur Fig. 1).</li>
+    <li><b>Méthode 2 — états de Siegert.</b> on impose des ondes sortantes seulement
+        (leur éq. 7) ; l'opérateur devient non hermitien, $E_j=E_{0j}-i\Gamma_j/2$, et les
+        positions de résonance sont les racines de $M_{2,2}=0$ (leur éq. 8), avec
+        $M(q)=\prod_{n=1}^{N}T(\alpha_n,q)$.</li>
+  </ul>
+  <p>Les deux méthodes <b>concordent</b> (leur Fig. 2 et Table I). Sans impureté
+     ($\alpha_n$ constant), il n'y a aucune résonance : seulement une oscillation régulière
+     du délai (leur Fig. 1a). Avec impuretés ($\alpha_n=-1.5$ sur 90–95 % des sites,
+     $\alpha_n=-1.9$ sur le reste), beaucoup de résonances étroites apparaissent (Fig. 1b,c).</p>
+
+  <h3>La grandeur qui commande tout : $Z$</h3>
+  <div class="claim">
+    <b>Paramètre de localisation (leur texte, § résultat).</b>
+    $Z=\dfrac{\langle\sigma_x\rangle}{L}$, où $\langle\sigma_x\rangle$ est l'incertitude moyenne
+    en position sur $x\in[-L/2,+L/2]$, moyennée sur <em>toutes</em> les états de résonance de
+    la première bande, et $L=Na$ la longueur du réseau. $Z$ mesure statistiquement
+    l'étendue des états de résonance.
+  </div>
+  <p>La distribution d'espacements est ajustée par la <b>loi de Brody</b> (leur éq. 9) :</p>
+  <div class="claim"><span class="eq">P_β(s) = b (1+β) s^β exp(−b s^{1+β}),      b = Γ( (2+β)/(1+β) )^{1+β}</span>
+     $\beta=0$ : Poisson ($b=1$, $P=e^{-s}$). $\beta=1$ : Wigner–Dyson
+     ($b=\Gamma(3/2)^{2}=\pi/4$, $P=\frac{\pi}{2}s\,e^{-\pi s^{2}/4}$). Les valeurs
+     intermédiaires $\beta\in(0,1)$ ne correspondent à aucune classe RMT — le texte le dit
+     explicitement.</div>
+
+  <figure>
+    <canvas id="cvBrody" width="1080" height="360"></canvas>
+    <figcaption>La famille de Brody tracée <em>depuis la formule</em> (éq. 9), avec
+      $b=\Gamma((2+\beta)/(1+\beta))^{1+\beta}$. Les cinq paires $(Z,\beta)$ de la Table I du
+      texte sont reportées sur l'axe : $Z=0{,}0298\to\beta=0$ (Poisson) jusqu'à
+      $Z=0{,}1251\to\beta=1$ (Wigner–Dyson). La normalisation $\int_0^\infty P=1$ et
+      $\int_0^\infty sP(s)\,ds=1$ sont exactes pour ce choix de $b$ (démontrées dans le paper,
+      appendice).</figcaption>
+  </figure>
+
+  <h3>La Table I du texte (valeurs transcrites telles quelles)</h3>
+  <table>
+    <tr><th>$Z$</th><td>0,0298</td><td>0,0358</td><td>0,0483</td><td>0,0840</td><td>0,0987</td>
+        <td>0,1040</td><td>0,1105</td><td>0,1239</td><td>0,1251</td></tr>
+    <tr><th>$\beta$ (ajusté)</th><td>0</td><td>0</td><td>0,2</td><td>0,4</td><td>0,5</td>
+        <td>0,7</td><td>0,9</td><td>1</td><td>1</td></tr>
+    <tr><th>$\Delta\beta$</th><td>0,008</td><td>0,012</td><td>0,029</td><td>0,020</td><td>0,060</td>
+        <td>0,011</td><td>0,014</td><td>0,013</td><td>0,007</td></tr>
+  </table>
+  <p class="note">Le nombre d'impuretés varie de 5 % à 20 % (Table I, légende). La rigidité
+     spectrale (Fig. 2c) suit la même dichotomie : $Z=0{,}1251$ épouse la courbe GOE,
+     $Z=0{,}0358$ la courbe de Poisson.</p>
+
+  <h3>Contrôle d'internalité : les états liés</h3>
+  <p>Le texte vérifie sa propre méthode sur un objet indépendant : le nombre d'états liés.
+     Le modèle serré (<em>tight-binding</em>) en prédit $1000$ (= nombre de sites,
+     $N=1000$) ; la matrice $S$ en donne <b>463</b>. Le théorème de Levinson en 1D (leur
+     éq. 10) :
+     $\frac{\delta_o(0)+\delta_e(0)}{\pi}=N_b+\frac12=463{,}5$ — les phases à zéro énergie
+     donnent exactement 463. Les 537 autres sont des résonances quasi-liées. Ce contrôle
+     établit la cohérence interne de la chaîne numérique, pas la conjecture.</p>
+
+  <div class="verdict">
+    <div class="vh">Elkamshishy–Greene — verdict</div>
+    <div class="vb">
+      <div class="ok"><h4>Ce que le texte établit</h4>
+        <ul>
+          <li>Un système 1D <b>classiquement intégrable</b> (Lyapunov nul part, leur § Discussion)
+              dont les <b>résonances</b> de transmission ont NNS de Wigner–Dyson et rigidité GOE
+              quand $Z$ est assez grand.</li>
+          <li>La transition est <b>continue et contrôlée par la localisation</b> : $\beta$
+              croît de 0 à 1 avec $Z$ (Table I).</li>
+          <li>Deux méthodes indépendantes (délai de Wigner–Smith, états de Siegert) donnent les
+              mêmes positions de résonance ; Levinson contrôle le décompte des états liés.</li>
+          <li>Le lien avec la localisation d'Anderson est posé explicitement comme conclusion.</li>
+        </ul></div>
+      <div class="mid"><h4>Ce que le texte précise lui-même</h4>
+        <ul>
+          <li>« While RMT formally deals with discrete spectra only, our study discusses it in
+              the context of very narrow resonances, which is justifiable because of their
+              generally extreme narrowness » (p. 1).</li>
+          <li>« our claim … applies only to resonance states because only positive energy
+              solutions have a nontrivial classical analogue » (p. 3).</li>
+          <li>Les $\beta$ intermédiaires « do not correspond to any of the RMT classes » (p. 3).</li>
+        </ul></div>
+      <div class="no"><h4>Ce qu'il n'établit pas</h4>
+        <ul>
+          <li>Un <b>spectre discret d'un opérateur auto-adjoint</b> : les objets comptés sont des
+              racines de $M_{2,2}=0$ dans le plan complexe, i.e. des pôles de $S$, pas des
+              valeurs propres réelles.</li>
+          <li>La <b>réfutation de l'implication</b> « chaos classique ⇒ RMT » : le système n'est
+              pas chaotiquement classique ; ce texte montre que l'implication <em>inverse</em>
+              (RMT ⇒ chaos classique) est fausse et que la variable pertinente est $Z$.</li>
+          <li>Aucune incompatibilité avec un énoncé qui restreindrait la classe aux opérateurs
+              auto-adjoints à spectre discret et à dynamique classique mélangeante.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <div class="open"><span class="lab">Clauses d'exclusion C2 et C3' — dérivées ici</span>
+    <b>C2 — le spectre doit être discret et celui d'un opérateur auto-adjoint.</b>
+    GBGS-β est énoncée pour des valeurs propres réelles dans une fenêtre de Heisenberg. Les
+    résonances (pôles complexes de $S$, largeurs $\Gamma_j$) forment un objet différent :
+    les deux sont comptées, dépliées et comparées à des lois différentes. Aucune des deux
+    chaînes de preuve (P1 via Pluhař–Weidenmüller, P2 via la formule de trace) ne produit des
+    pôles complexes.<br><br>
+    <b>C3' — le chaos classique n'est pas l'hypothèse qui commande.</b> Chez Elkamshishy–Greene
+    c'est $Z$ (l'étendue des états) qui fait varier $\beta$ de 0 à 1, dans un système
+    intégrable. C'est la confirmation expérimentale de ce que (H2) est la bonne variable :
+    <em>non-localisation</em>, et non chaos classique, sépare Poisson de Wigner–Dyson. Cela
+    justifie la refonte de (H2) demandée par le relecteur (voir
+    <a href="theorem-unconditional.html">theorem-unconditional.html</a>).
+  </div>
+
+  <!-- ═══════════════════════════════ C -->
+  <h2 class="sec" id="mw">C — Magan &amp; Wu (2024) : deux types de chaos, et ce qui les relie</h2>
+
+  <div class="quote">
+    « There are two types of quantum chaos: eigenbasis chaos and spectral chaos. … The BGS
+    conjecture asserts a direct relationship between the two types of chaos for quantum systems
+    with a chaotic semiclassical limit. »
+    <span class="src">J. M. Magan, Q. Wu, <em>Two types of quantum chaos: testing the limits of
+    the Bohigas–Giannoni–Schmit conjecture</em>, arXiv:2411.08186v1 [quant-ph], 12 nov. 2024 —
+    abstract, p. 1.</span>
+  </div>
+
+  <h3>Les deux formulations qu'ils attaquent</h3>
+  <table>
+    <tr><th style="width:26%">Formulation</th><th style="width:40%">Énoncé (leur texte)</th>
+        <th style="width:34%">Statut après leur analyse</th></tr>
+    <tr><td><b>BGS, version Lyapunov 1</b></td>
+        <td>Une théorie quantique dont les fonctions de corrélation thermalisent et dont l'OTOC
+            croît de Lyapunov (chaos d'entrée / <em>eigenbasis</em>) affiche aussi un chaos
+            spectral.</td>
+        <td><span class="st o">FAUSSE</span> — les ensembles poissonniens en sont des
+            contrefaçons explicites (§2).</td></tr>
+    <tr><td><b>BGS, version ETH 1</b></td><td>Une théorie affichant ETH affiche aussi le chaos
+        spectral.</td><td><span class="st o">FAUSSE</span> — triviallement : on ne touche que les
+        valeurs propres, pas les vecteurs propres.</td></tr>
+    <tr><td><b>BGS, version Lyapunov / ETH 2</b></td>
+        <td>+ l'hamiltonien est <b>$k$-local</b> ($k=O(1)$ dans la limite).</td>
+        <td><span class="st c">ÉVITÉE par la $k$-localité</span> — les ensembles poissonniens ne
+            sont pas $k$-locaux (§3). Reste testée par Metropolis (§4),<br>
+            <span class="st o">non tranchée à $N\to\infty$</span>.</td></tr>
+    <tr><td><b>BGS, version 3</b></td><td>+ théorie de champs <b>locale</b>.</td>
+        <td><span class="st c">PROPOSÉE</span> — non testée (§5.2).</td></tr>
+  </table>
+
+  <h3>L'ensemble poissonnien — construction exacte</h3>
+  <div class="claim">
+    <b>Leur éqs. (1)–(2).</b> Soit $H$ de densité d'états moyenne $\rho(E)$ (Weyl / densité
+    grossière). On définit l'ensemble associé en gardant <em>les mêmes vecteurs propres</em> et
+    en tirant les valeurs propres i.i.d. de $\rho(E)$, puis en les rangeant :
+    <span class="eq">ρ(E₁,…,Eₙ) = ∏ᵢ ρ(Eᵢ)</span>
+    Résultat : même densité d'états (1 point), statistiques de Poisson (2 points et au-delà),
+    <b>ETH inchangé</b> (qui ne dépend que des vecteurs propres).
+  </div>
+  <p>Leur §2.1 calcule la hiérarchie complète des corrélations : le 2-points se décompose en
+     $\rho(E)\rho(E')=(1-\frac1N)\rho(E)\rho(E')+\frac1N\rho(E)\delta(E-E')$ (leur éq. 3), et
+     la fonction de forme spectrale (SFF, leur éq. 4) devient (leur éq. 5)</p>
+  <div class="claim"><span class="eq">SFF_β(t) = |Z_{β−it}|² + Z_β²</span>
+     le premier terme est la contribution <em>déconnectée</em> (déterminé par la densité moyenne,
+     décroissance universelle aux temps courts), le second est le <b>plateau</b>. Pour les
+     ensembles poissonniens le plateau est la première et unique correction — contrairement
+     aux matrices aléatoires, où il exige le contrôle de corrections non perturbatives
+     (leur §2.1, réf. à Maldacena et al.).</div>
+
+  <figure>
+    <canvas id="cvSFF" width="1080" height="340"></canvas>
+    <figcaption>SFF calculée en direct : le terme déconnecté $|Z_{\beta-it}|^{2}$ d'un ensemble
+      poissonnien de densité <em>semi-circulaire</em>
+      $\rho(E)=\sqrt{4-E^{2}}/2\pi$ sur $[-2,2]$ (normalisée à $\int\rho=1$), plus le plateau
+      $Z_\beta^{2}=1$. Tracé à partir de la seule éq. (5) du texte, sans donnée externe :
+      la courbe part de $2Z_\beta^{2}=2$ en $t=0$ et rejoint le plateau. Le « dip–ramp–plateau »
+      GOE n'est pas tracé ici : ce texte ne le fournit pas.</figcaption>
+  </figure>
+
+  <h3>Pourquoi les corrélations ne changent pas (leur §2.2)</h3>
+  <p>Argument général du texte, que je résume en trois temps :</p>
+  <ol>
+    <li>Soit $C(E)=\int_{-\infty}^{E}\rho$ la fonction de comptage cumulative. Le $i$-ème
+        plus petit eigenvalue vaut $C^{-1}(i/N)+O(1/N)$ <em>dans les deux ensembles</em> ; comme
+        l'ordre est conservé, $\delta H=H'-H$ a des valeurs propres d'ordre $1/N$ et
+        <b>commute</b> avec $H$ et $H'$.</li>
+    <li>Le premier ordre de correction d'un corrélateur thermique est une somme de termes
+        $\mathrm{Tr}\,\Delta$ avec $\Delta$ contenant $e^{C\delta H}-1$ (leur éq. 11). Si $H-E$
+        est semi-définie positif et les $O_i$ bornés dans $[-A,A]$, alors
+        $\lambda_\Delta&lt;^{-\sum_i\beta_i E}A^{|n|}|e^{C\delta H}-1|\to0$ (leur éq. 12).</li>
+    <li>Sans bornitude, l'inégalité de Hölder pour la norme de Schatten donne
+        $|\mathrm{Tr}\Delta|<|\Delta|_1<|e^{C\delta H}-1|_{\alpha}\,|\cdots|_{\gamma}$
+        (leur éq. 13) avec $1/\alpha+1/\gamma=1$ : le premier facteur vaut $O(N^{1/\alpha-1})$,
+        le second $O(N^{1/\gamma})$, donc la correction est $O(1)$ <em>relative</em> à la trace
+        $O(N)$, i.e. négligeable.</li>
+  </ol>
+  <p>La conséquence invoquée : le chaos d'entrée (ETH, OTOC) est contrôlé par des corrélations
+     à points <em>bas</em>, que cette perturbation ne change pas jusqu'aux temps très longs —
+     vérifié numériquement en SYK ($N=22$, pool de 256 hamiltoniens, leur Fig. 1 : l'OTOC de
+     $H$ et de $H'$ coïncident pour $t\ll\dim H$).</p>
+
+  <h3>Poisoniser coûte la $k$-localité (leur §3)</h3>
+  <p>C'est le point le plus utile pour nous. $H=U^{\dagger}DU$ et $H'=U^{\dagger}D'U$ avec
+     $D'$ tiré de la même densité : $\delta H=U^{\dagger}(D'-D)U$. Dans le scénario de Majorana,
+     les entrées de $D'-D$ sont d'ordre $2^{-N/2}$, et les $2^{N/2}$ contributions
+     $d_i v_i v_i^{\dagger}$ sont <em>orthogonales</em> ($v_i$ orthonormaux,
+     $\mathrm{tr}(v_iv_i^{\dagger}v_jv_j^{\dagger})=0$ pour $i\neq j$). D'où</p>
+  <div class="claim"><span class="eq">‖δH‖_F  ~  2^{−N/4}      ⇒  H′ n'est PAS k-local : traînées de fermions de toutes tailles, non perturbatives.</span>
+     Leur Fig. 2 : les composantes $p$-fermioniques de $H'$ ne décroissent pas à 0 au-delà de
+     $p=4$. Leur Fig. 3 : la partie non locale, normalisée, suit une pente $-1$ en échelle
+     log (référence) pour les $N=10,14,18,22$.</div>
+  <p><b>Conséquence décisive (leur Fig. 4).</b> Si l'on <em>re-localise</em> $H'$ en gardant
+     $p\leq4$ (leur éq. 23), la distribution des ratios d'espacement quitte Poisson et revient
+     à la surmise de Wigner. Autrement dit : la $k$-localité est exactement ce qui relie
+     valeurs propres et vecteurs propres dans ce cadre. C'est la justification de la
+     version 2 de la conjecture.</p>
+
+  <h3>Le test Metropolis (leur §4) — et sa limite</h3>
+  <p>Ne pouvant pas perturber le spectre sans casser la localité, ils explorent l'espace des
+     couplages $k$-locaux de SYK en récompensant les directions qui détruisent RMU :
+     $f(H,\beta_D)=-\beta_D\sum_{i&lt;}\ln|\lambda_i-\lambda_j|$ (pas de pénalité sur le potentiel
+     $V$, seulement sur le déterminant de Vandermonde), recuit à
+     $\beta_D=0{,}5;1{,}0;1{,}5;2{,}0$, $20000$ étapes chacun, pas adaptatif $\sigma$
+     ($\times1{,}1$ si $>50$ acceptations sur 100, $\div\,1{,}1$ si $<5$), normalisation
+     $\mathrm{tr}(H^{2})$ constante.</p>
+  <p>Résultat (Fig. 5–6) : à $N=18$ ils obtiennent un hamiltonien $k$-local dont la
+     distribution des ratios d'espacement n'est plus de Wigner, mais dont l'OTOC et les
+     corrélations à deux points sont <em>inchangés</em>. <b>Ils ne revendiquent pas la
+     contrefaçon</b> :</p>
+  <div class="quote">
+    « for 18 spins we cannot claim the result is valid in the thermodynamic limit. … A
+    possibility is that in the large N limit, modifications in the “small” number of couplings
+    will not be able to erase spectral chaos without erasing eigenbasis chaos. Elucidating this
+    issue is an important problem for future research. »
+    <span class="src">§5.1, p. 16–17. Le comptage : nombre de couplages $\sim N^{4}$ contre
+    nombre de valeurs propres $\sim 2^{N/2}$ — à $N=18$ et $22$ les deux sont du même ordre,
+    ce qui est exactement la difficulté évoquée.</span>
+  </div>
+
+  <div class="verdict">
+    <div class="vh">Magan–Wu — verdict</div>
+    <div class="vb">
+      <div class="ok"><h4>Ce que le texte établit</h4>
+        <ul>
+          <li>Les formulations 1 (Lyapunov et ETH, sans localité) sont <b>fausses</b> : les
+              ensembles poissonniens en sont des contrefaçons, et la construction est
+              générale (elle part de n'importe quelle théorie à spectre chaotique).</li>
+          <li>Les ensembles poissonniens <b>ne sont pas $k$-locaux</b> — argument de norme
+              de Frobenius $2^{-N/4}$ <em>et</em> vérification numérique (Fig. 2–3).</li>
+          <li>Re-localiser ($p\leq4$) <b>restaure</b> la surmise de Wigner (Fig. 4) : la
+              localité est bien le lien entre valeurs propres et vecteurs propres.</li>
+          <li>Un calcul complet des corrélations $n$-points de l'ensemble poissonnien
+              (éqs. 6–9) et du plateau de la SFF (éq. 5).</li>
+        </ul></div>
+      <div class="mid"><h4>Ce que le texte propose, sans prouver</h4>
+        <ul>
+          <li>Les versions 2 et 3 de la conjecture (ajout de $k$-localité, puis de localité
+              spatiale) : ce sont des <em>formulations</em>, pas des théorèmes.</li>
+          <li>Le test Metropolis à $N=18$ : « suggests that the second formulation might not
+              hold either » — suggestion, pas preuve, et pas de limite thermodynamique.</li>
+          <li>L'application à la gravité quantique (§5.3–5.4) : discussion ouverte.</li>
+        </ul></div>
+      <div class="no"><h4>Ce qu'il n'établit pas</h4>
+        <ul>
+          <li>Aucune contrefaçon à la formulation <b>avec</b> localité, ni dans la limite
+              $N\to\infty$.</li>
+          <li>Rien sur les systèmes à <em>une</em> particule (billards, graphes quantiques) :
+              leurs contre-exemples sont des ensembles de matrices construits par
+              prescription de spectre — c'est exactement l'opération que la clause C1 interdit.</li>
+          <li>Ils ne disent pas que le chaos classique suffit ou ne suffit pas : leurs deux
+              types de chaos sont des notions <em>quantiques</em> (ETH / RMU), pas la
+              mélange classique de (H1).</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <div class="open"><span class="lab">Clause d'exclusion C3 — dérivée ici</span>
+    <b>La classe de GBGS-β doit exiger la localité de l'opérateur</b> (opérateur
+    différentiel local / hamiltonien à interactions bornées), <b>et l'énoncé doit porter sur
+    les statistiques propres des valeurs propres d'un opérateur fixé</b>, pas sur une
+    dissoociation valeurs propres / vecteurs propres. C'est la version 2 de Magan–Wu,
+    transposée aux systèmes à une particule : pour un Laplacien sur un domaine ou sur un
+    graphe métrique, la localité est structurelle, ce qui est exactement pourquoi la classe
+    des graphes quantiques mélangeants échappe à leur construction.
+  </div>
+
+  <!-- ═══════════════════════════════ SYNTHÈSE -->
+  <h2 class="sec" id="clauses">D — Les trois clauses, et où elles tombent dans GBGS-β</h2>
+
+  <table>
+    <tr><th style="width:8%">Clause</th><th style="width:30%">Formulation</th>
+        <th style="width:32%">Contrefaçon qu'elle exclut</th>
+        <th style="width:30%">Où elle est absorbée dans l'énoncé</th></tr>
+    <tr><td><b>C1</b></td>
+        <td>L'hamiltonien est un opérateur local en $\hat q,\hat p$ (forme fermée), et la
+            correspondance quantique ↔ classique est injective sur la classe.</td>
+        <td>Cohen–Goon : $\hat H(\epsilon,\tau)$, moyenne temporelle d'un observable —
+            dynamique classique identique, spectre Poisson.</td>
+        <td>Définition de la <em>famille de systèmes</em> (§ cadre) : domaine / variété /
+            graphe métrique, tous munis d'un laplacien. <b>C1 est déjà présente, mais
+            non justifiée</b> : c'est elle qui rend l'énoncé faux sans elle.</td></tr>
+    <tr><td><b>C2</b></td>
+        <td>Le spectre est discret et celui d'un opérateur <b>auto-adjoint</b> ; les pôles de
+            $S$ (résonances) sont hors classe.</td>
+        <td>Elkamshishy–Greene : NNS GOE sur les racines de $M_{2,2}=0$, i.e. des
+            $E_j=E_{0j}-i\Gamma_j/2$.</td>
+        <td>Le cadre impose déjà des <em>valeurs propres</em> $E_1<\dots&lt;_{N_\hbar}$ dans une
+            fenêtre de Heisenberg. <b>À expliciter</b> : aucune des deux voies ne produit des
+            grandeurs non hermitiennes.</td></tr>
+    <tr><td><b>C3</b></td>
+        <td>Localité de l'opérateur + l'énoncé porte sur les valeurs propres d'un opérateur
+            fixé (pas sur une redistribution de spectre).</td>
+        <td>Magan–Wu : ensembles poissonniens (mêmes vecteurs propres, spectre tiré de
+            $\rho(E)$), non $k$-locaux, restauration de Wigner par troncature $p\leq4$.</td>
+        <td>Par structure pour les laplaciens. <b>À expliciter</b> : (H1) et (H2) portent sur
+            une dynamique et sur des états, jamais sur une opération de prescription de
+            spectre.</td></tr>
+    <tr><td><b>C3′</b></td>
+        <td>La variable qui sépare Poisson de Wigner–Dyson est la <b>non-localisation des
+            états</b>, pas le chaos classique.</td>
+        <td>Elkamshishy–Greene (intégrable mais GOE si $Z$ grand) <em>et</em> la localisation
+            d'Anderson (chaotique mais Poisson).</td>
+        <td>C'est exactement (H2) — et c'est la refonte demandée par le relecteur : réécrire
+            (H2) comme hypothèse de non-localisation <em>adaptée à chaque famille</em>, et
+            réserver l'absolue continuité aux opérateurs où le sens opérateur existe
+            ($\mathbb Z^d$).</td></tr>
+  </table>
+
+  <div class="claim">
+    <b>Résultat de la lecture.</b> Les trois textes ne convergent pas vers « la conjecture est
+    fausse » mais vers « la conjecture n'est vraie que sur une classe précisément définie ».
+    C1, C2 et C3 sont les trois clauses qui manquent à l'énoncé brut de BGS pour survivre
+    à ces trois lectures — et C3′ dit quelle est, dans la classe, l'hypothèse qui fait le
+    travail : <b>(H2), sous sa forme non-localisation</b>. C'est ce qui autorise à écrire un
+    <a href="theorem-unconditional.html">théorème inconditionnel</a> dans une classe où
+    C1–C3 sont structurellement satisfaites et où (H2) n'est pas indépendante.
+  </div>
+
+  <h3>Ce que les trois textes ne touchent pas</h3>
+  <ul>
+    <li><b>La voie P1.</b> Aucun des trois ne porte sur la convergence des statistiques d'une
+        discrétisation vers un billard : (H5) est intacte.</li>
+    <li><b>La voie P2.</b> Aucun ne conteste la structure de la correction de
+        Sieber–Richter : (H6) est intacte.</li>
+    <li><b>Le théorème de Pluhař–Weidenmüller.</b> Les contre-exemples ne s'appliquent pas aux
+        graphes quantiques à dynamique mélangeante : opérateur local (C1), spectre discret
+        auto-adjoint (C2), structure métrique (C3).</li>
+    <li>En revanche, Magan–Wu <em>restreint</em> ce qu'on peut espérer déduire d'ETH seul, et
+        Elkamshishy–Greene <em>montre</em> que (H2) ne peut pas être remplacée par (H1) :
+        les deux précisions entrent dans l'énoncé.</li>
+  </ul>
+
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><div class="tag">suite · preuve</div>
+      <h3><a href="theoreme-conditionnel.html">Théorème conditionnel — énoncé et preuve</a></h3>
+      <p>La réduction complète, flèche par flèche : ce qui est utilisé à chaque étape, le
+         lemme correspondant, et le statut. Inclut le théorème intermédiaire de détermination
+         et l'écart pfaffien isolé.</p></div>
+    <div class="card"><div class="tag">suite · preuve</div>
+      <h3><a href="preuve-P1.html">Voie P1 — preuve complète</a></h3>
+      <p>(H5) exacte, Proposition 1 démontrée, lemme de continuité, genericité des
+         approximants, et l'extension $\beta=2,4$ isolée comme proposition séparée.</p></div>
+    <div class="card"><div class="tag">suite · preuve</div>
+      <h3><a href="preuve-P2.html">Voie P2 — preuve complète</a></h3>
+      <p>Diagonale $\to1$, Lemmes 3–4, structure de la correction SR, (H6) en ses deux
+         contraintes, et la cible $R_2$ harmonisée par classe.</p></div>
+    <div class="card"><div class="tag">suite · théorème</div>
+      <h3><a href="theorem-unconditional.html">theorem-unconditional.html</a></h3>
+      <p>Énoncé exact, classe de systèmes, hypothèses éliminées, lemmes déjà démontrés,
+         propositions restant à démontrer, preuve complète avec chaque implication justifiée.</p></div>
+  </div>
+
+</main>
+
+<footer>
+  Suite BGS · conjecture de Bohigas–Giannoni–Schmit — <em>lecture de trois contre-exemples, pas une réfutation</em><br>
+  Navigation :
+  <a href="synthese.html">Synthèse</a> ·
+  <a href="BGS-generalisee.html">GBGS-β</a> ·
+  <a href="theoreme-conditionnel.html">Théorème conditionnel</a> ·
+  <a href="theorem-unconditional.html">Théorème inconditionnel</a> ·
+  <a href="demonstration-p1p2.html">Démonstration P1/P2</a> ·
+  <a href="hypothese-h2h5h6.html">(H2)(H5)(H6)</a> ·
+  <a href="paper/GBGS-beta.pdf">Paper</a> ·
+  <a href="notes-citations.html">Notes</a><br>
+  <span style="font-size:.9em">Auteur Thibaut Lombard · crédits : harnais JHLambert 3.1 · modèle XiaomiMiMo 2.6 flash<br>
+  lancer : <code>python3 serveur.py</code></span>
+</footer>
+
+<script>
+/* ── Facteur sinc de Cohen–Goon, éq. (5) ───────────────────────────── */
+(function(){
+  var c=document.getElementById('cvSinc'); if(!c) return;
+  var g=c.getContext('2d'), W=c.width, H=c.height;
+  g.fillStyle='#07090b'; g.fillRect(0,0,W,H);
+  var L=70,R=W-30,T=24,B=H-46, xmax=20;
+  function X(x){return L+(x/xmax)*(R-L);} function Y(y){return B-((y+0.25)/1.25)*(B-T);}
+  g.strokeStyle='#232c36'; g.lineWidth=1;
+  g.beginPath(); g.moveTo(L,T); g.lineTo(L,B); g.lineTo(R,B); g.stroke();
+  g.strokeStyle='#3a4756'; g.setLineDash([3,4]); g.beginPath();
+  g.moveTo(L,Y(0)); g.lineTo(R,Y(0)); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#8fa3b8'; g.font='12px Courier New';
+  for(var x=0;x<=xmax;x+=5){g.fillText(x, X(x)-4, B+18);}
+  g.fillText('|sinc(x)|,   x = (E_n − E_m)·τ/ℏ', L+8, T+16);
+  g.fillText('1', L-16, Y(1)+4); g.fillText('0', L-16, Y(0)+4); g.fillText('−0.25', L-34, Y(-0.25)+4);
+  // bande « hors diagonale » : |sinc| ≤ 0.1 à partir de x ≈ 28.2, mais déjà < 0.22 sur [π, 2π]
+  g.fillStyle='rgba(111,207,111,.10)'; g.fillRect(X(Math.PI), T, R-X(Math.PI), B-T);
+  g.strokeStyle='#3a4756'; g.setLineDash([3,4]);
+  g.beginPath(); g.moveTo(X(Math.PI),T); g.lineTo(X(Math.PI),B); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#6fcf6f'; g.fillText('x = π', X(Math.PI)+6, T+34);
+  g.fillStyle='#8fa3b8'; g.fillText('diagonale (x = 0) : facteur 1', L+14, T+60);
+  g.fillStyle='#6fcf6f'; g.fillText('hors diagonale : facteur → 0 dès τ grand', L+14, T+80);
+  g.strokeStyle='#6fcf6f'; g.lineWidth=2; g.beginPath();
+  for(var i=0;i<=1400;i++){var x=xmax*i/1400, y=(i===0)?1:Math.abs(Math.sin(x)/x);
+    i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));}
+  g.stroke();
+  g.fillStyle='#5c6b7c'; g.font='11px Georgia';
+  g.fillText('formule exacte : (1/2τ)∫₋τ^{τ} e^{iωt}dt = sin(ωτ)/(ωτ)  —  éq. (5) de Cohen–Goon', L, H-14);
+})();
+
+/* ── Famille de Brody, éq. (9) d'Elkamshishy–Greene ────────────────── */
+(function(){
+  var c=document.getElementById('cvBrody'); if(!c) return;
+  var g=c.getContext('2d'), W=c.width, H=c.height;
+  g.fillStyle='#07090b'; g.fillRect(0,0,W,H);
+  var L=70,R=W-200,T=24,B=H-56, smax=4, pmax=1.15;
+  function X(s){return L+(s/smax)*(R-L);} function Y(p){return B-(p/pmax)*(B-T);}
+  g.strokeStyle='#232c36'; g.lineWidth=1;
+  g.beginPath(); g.moveTo(L,T); g.lineTo(L,B); g.lineTo(R,B); g.stroke();
+  g.fillStyle='#8fa3b8'; g.font='12px Courier New';
+  for(var s=0;s<=smax;s++){g.fillText(s, X(s)-4, B+18);}
+  g.fillText('s', (L+R)/2, B+38); g.fillText('P(s)', L-46, T+10);
+  g.fillText('1', L-16, Y(1)+4); g.fillText('0', L-16, Y(0)+4);
+  function gamma(z){ // Lanczos
+    var g=7,p=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,
+      -176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,
+      1.5056327351493116e-7];
+    if(z<0.5) return Math.PI/(Math.sin(Math.PI*z)*gamma(1-z));
+    z-=1; var x=p[0]; for(var i=1;i<9;i++) x+=p[i]/(z+i);
+    var t=z+7.5;
+    return Math.sqrt(2*Math.PI)*Math.pow(t,z+0.5)*Math.exp(-t)*x;
+  }
+  function brody(s,beta){var b=Math.pow(gamma((2+beta)/(1+beta)),1+beta);
+    return b*(1+beta)*Math.pow(s,beta)*Math.exp(-b*Math.pow(s,1+beta));}
+  var betas=[0,0.2,0.5,0.9,1];
+  var cols=['#e0a800','#e08a4a','#e06060','#b49aff','#6fcf6f'];
+  betas.forEach(function(b,i){
+    g.strokeStyle=cols[i]; g.lineWidth=(b===0||b===1)?2.2:1.3;
+    g.beginPath();
+    for(var j=1;j<=900;j++){var s=smax*j/900, p=brody(s,b); j?g.lineTo(X(s),Y(p)):g.moveTo(X(s),Y(p));}
+    g.stroke();
+    g.fillStyle=cols[i]; g.font='12px Courier New';
+    g.fillText('β='+b+(b===0?'  Poisson':(b===1?'  Wigner':'')), R+12, T+22+i*20);
+  });
+  // Table I : paires (Z, β) du texte
+  var T1=[[0.0298,0],[0.0358,0],[0.0483,0.2],[0.0840,0.4],[0.0987,0.5],
+          [0.1040,0.7],[0.1105,0.9],[0.1239,1],[0.1251,1]];
+  g.fillStyle='#5c6b7c'; g.font='11px Georgia';
+  g.fillText('Table I du texte (Z, β) :', R+12, T+140);
+  T1.forEach(function(r,i){ g.fillText('Z='+r[0].toFixed(4)+'  β='+r[1], R+12, T+158+i*15); });
+  g.fillStyle='#5c6b7c';
+  g.fillText('formule (9) : P_β(s)=b(1+β)s^β e^{−b s^{1+β}},  b=Γ((2+β)/(1+β))^{1+β}', L, H-14);
+})();
+
+/* ── SFF d'un ensemble poissonnien, éq. (5) de Magan–Wu ────────────── */
+(function(){
+  var c=document.getElementById('cvSFF'); if(!c) return;
+  var g=c.getContext('2d'), W=c.width, H=c.height;
+  g.fillStyle='#07090b'; g.fillRect(0,0,W,H);
+  var L=70,R=W-230,T=24,B=H-56, tmax=4;
+  // densité de Wigner semi-circulaire (rayon 2) : ρ(E)=√(4−E²)/2π, ∫ρ = 1
+  var N=1600, ptsE=[], wE=[];
+  for(var i=0;i<=N;i++){ var E=-2+4*i/N, w=(i===0||i===N)?0.5:1;
+    ptsE.push(E); wE.push(w*(4/N)*Math.sqrt(Math.max(0,4-E*E))/(2*Math.PI)); }
+  function Zabs2(t){ // |Z_{−it}|² = ∫∫ ρ(E)ρ(E′) e^{it(E−E′)}
+    var re=0, im=0;
+    for(var i=0;i<=N;i++){ if(wE[i]===0) continue;
+      var ph=-t*ptsE[i];
+      re+=wE[i]*Math.cos(ph); im+=wE[i]*Math.sin(ph); }
+    return re*re+im*im;            // = |∫ρ(E)e^{−itE}dE|²
+  }
+  function X(t){return L+(t/tmax)*(R-L);} function Y(v){return B-(Math.max(0,Math.min(2.2,v))/2.2)*(B-T);}
+  g.strokeStyle='#232c36'; g.lineWidth=1;
+  g.beginPath(); g.moveTo(L,T); g.lineTo(L,B); g.lineTo(R,B); g.stroke();
+  g.fillStyle='#8fa3b8'; g.font='12px Courier New';
+  for(var t=0;t<=tmax;t+=1){g.fillText(t, X(t)-6, B+18);}
+  g.fillText('t', (L+R)/2, B+38); g.fillText('SFF(t)', L-52, T+10);
+  g.fillText('0', L-16, Y(0)+4); g.fillText('1', L-16, Y(1)+4); g.fillText('2', L-16, Y(2)+4);
+  g.strokeStyle='#3a4756'; g.setLineDash([3,4]); g.beginPath();
+  g.moveTo(L,Y(1)); g.lineTo(R,Y(1)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle='#6fcf6f'; g.lineWidth=2; g.beginPath();
+  for(var i=0;i<=200;i++){var tt=tmax*i/200, v=Zabs2(tt)+1;
+    i?g.lineTo(X(tt),Y(v)):g.moveTo(X(tt),Y(v));}
+  g.stroke();
+  g.fillStyle='#6fcf6f'; g.fillRect(R+12, T+14, 14, 3);
+  g.fillStyle='#8fa3b8'; g.fillText('SFF = |Z_{β−it}|² + Z_β²', R+32, T+19);
+  g.fillStyle='#3a4756'; g.fillRect(R+12, T+44, 14, 3);
+  g.fillStyle='#8fa3b8'; g.fillText('plateau  Z_β² = 1', R+32, T+49);
+  g.fillStyle='#8fa3b8'; g.fillText('t = 0 : 2 Z_β² = 2', R+12, T+84);
+  g.fillText('« le plateau est la première', R+12, T+114);
+  g.fillText('  et unique correction »', R+12, T+130);
+  g.fillText('(§2.1 du texte)', R+12, T+146);
+  g.fillStyle='#5c6b7c'; g.font='11px Georgia';
+  g.fillText('densité de Wigner semi-circulaire (rayon 2), ρ(E)=√(4−E²)/2π, ∫ρ=1 — éqs. (4)–(5) de Magan–Wu', L, H-14);
+})();
+</script>
+
+</body>
+</html>

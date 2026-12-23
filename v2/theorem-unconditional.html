@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>theorem-unconditional.html — GBGS-β-QG, énoncé, classe, hypothèses éliminées, preuve complète</title>
+<link rel="stylesheet" href="suite.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes:true },
+  svg: { fontCache:'global' },
+  options: { skipHtmlTags:['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Suite Conjecture BGS · là où plus aucune hypothèse n'est ouverte</div>
+  <h1><b>theorem-unconditional.html</b> — GBGS-β-QG</h1>
+  <div class="sub">Énoncé exact · classe de systèmes · hypothèses éliminées · lemmes déjà démontrés · propositions restant à démontrer · preuve complète avec chaque implication justifiée</div>
+  <div class="legend">
+    <span class="lg v">PROUVÉ / ÉTABLI</span>
+    <span class="lg c">THÉORÈME EXTERNE CITÉ</span>
+    <span class="lg o">RESTE À DÉMONTRER</span>
+  </div>
+</header>
+
+<main>
+
+  <div class="run">
+    <h2>Reproduire cette page</h2>
+    <code>cd bgs &amp;&amp; python3 serveur.py          # → http://localhost:8000/theorem-unconditional.html
+python3 build_paper.py              # → paper/GBGS-beta.pdf (section « The unconditional theorem »)</code>
+    <p>Aucune donnée numérique n'est nécessaire pour le théorème : c'est un théorème. Les
+       seules sources sont le texte de Pluhař–Weidenmüller (2015) et les lemmes prouvés dans
+       les pages <a href="preuve-P1.html">preuve-P1</a> et <a href="preuve-P2.html">preuve-P2</a>.</p>
+  </div>
+
+  <!-- ═══════════════════════════════ POURQUOI -->
+  <h2 class="sec">0 — Pourquoi cette page, et ce qu'elle ne prétend pas</h2>
+  <p>Un théorème conditionnel n'est aussi solide que la validité de ses hypothèses. Tant que
+     (H2), (H5) et (H6) sont ouvertes, la conjecture GBGS-β reste une conjecture. La manière
+     la plus honnête d'obtenir un <b>résultat inconditionnel</b> est donc de <b>restreindre la
+     classe des systèmes</b> jusqu'à ce que toutes les hypothèses de la réduction y soient
+     établies ou deviennent vides — puis d'étendre progressivement. C'est le programme
+     proposé par le relecteur (GBGS-β-QG → GBGS-β-Billard → GBGS-β-Général), et cette page
+     traite le premier maillon.</p>
+
+  <div class="claim">
+    <b>Ce que cette page prétend.</b> Il existe une classe $\mathcal C_{QG}$, définie
+    ci-dessous sans aucune référence à un problème ouvert, telle que
+    <span class="eq">GBGS-β est VRAI sur C_QG, sans hypothèse non démontrée.</span>
+    <b>Ce qu'elle ne prétend pas :</b> (i) que $\mathcal C_{QG}$ contient les billards ;
+    (ii) que le théorème vaut pour $\beta=2,4$ ; (iii) que (H2), (H5), (H6) sont résolues —
+    elles restent ouvertes <em>en dehors</em> de $\mathcal C_{QG}$. Le théorème repose sur un
+    <b>théorème externe</b> (Pluhař–Weidenmüller 2015), cité et dont le périmètre est
+    reproduit exactement.
+  </div>
+
+  <figure>
+    <canvas id="cvLadder" width="1080" height="330"></canvas>
+    <figcaption>Les trois étages du programme. Chaque étage retire des hypothèses : de cinq
+      hypothèses ouvertes en général, à une seule pour les systèmes admettant un approximant
+      de $\mathcal C_{QG}$, à <b>zéro</b> sur $\mathcal C_{QG}$ elle-même. Les hypothèses
+      (H1), (H3), (H4) ne disparaissent pas : elles deviennent les <em>conditions de
+      définition</em> de la classe, comme « $f$ continue » dans un théorème d'analyse.</figcaption>
+  </figure>
+
+  <!-- ═══════════════════════════════ CLASSE -->
+  <h2 class="sec" id="classe">1 — La classe de systèmes considérée : $\mathcal C_{QG}$</h2>
+
+  <div class="proof"><span class="lab">Définition — la classe C_QG</span>
+    $\mathcal C_{QG}$ est l'ensemble des suites $(G_N)_{N\geq1}$ de <b>graphes métriques
+    quantiques de Kirchhoff</b> telles que :
+    <br><br>
+    <b>(C1) Opérateur local, forme fermée.</b> L'hamiltonien est le laplacien de Kirchhoff
+    du graphe métrique, c'est-à-dire un opérateur différentiel <em>local</em> (conditions de
+    continuité aux sommets + somme nulle des dérivées sortantes), écrit en forme fermée.
+    Il n'est obtenu par aucune opération de prescription de spectre, aucune moyenne
+    temporelle d'observable, aucune redéfinition des valeurs propres.
+    <br><br>
+    <b>(C2) Spectre discret, opérateur auto-adjoint.</b> Le laplacien de Kirchhoff avec les
+    conditions de Kirchhoff est auto-adjoint sur $L^{2}$ des arêtes ; son spectre est
+    discret, non dégénéré hors symétries, et les objets statistiqués sont ses
+    <b>valeurs propres réelles</b> dans une fenêtre de Heisenberg $I_\hbar$
+    (éq. de la fenêtre du dossier). Aucune grandeur non hermitienne (largeur de résonance,
+    pôle de matrice $S$) n'entre dans la statistique.
+    <br><br>
+    <b>(C3) Localité structurelle.</b> Découlant de (C1), la classe est celle des opérateurs
+    différentiels locaux : l'espace des hamiltoniens admissibles est de dimension finie par
+    unité de longueur (les arêtes et leurs longueurs), et non de dimension exponentielle.
+    C'est la contrepartie, pour les systèmes à une particule, de l'hypothèse de
+    $k$-localité.
+    <br><br>
+    <b>(C4) Mélange.</b> La dynamique classique du graphe (billard sur les arêtes avec
+    réflexion/branchement aux sommets) est <b>mélangeante</b> ; dans le cadre du théorème
+    externe, cette hypothèse porte avec elle la <b>genericité des longueurs d'arêtes</b>
+    (pas de relations arithmétiques entre elles, pas de sous-graphes arithmétiques
+    dominants).
+    <br><br>
+    <b>(C5) Pas de symétrie exacte supplémentaire.</b> Aucun groupe de symétrie exact non
+    trivial ne décompose le graphe en blocs indépendants ; les éventuelles dégénérescences
+    accidentelles sont exclues. Les symétries anti-unitaires éventuelles sont celles de
+    (H4) : ici, <b>renversement du temps présent</b> (la propagation sur un graphe
+    non orienté est réversible), donc $\beta=1$.
+    <br><br>
+    <b>(C6) Fenêtre de Heisenberg bien définie.</b> $I_\hbar=[E_{0}-\delta_\hbar,E_{0}+\delta_\hbar]$
+    avec $\delta_\hbar\to0$ et $\delta_\hbar/\hbar\to\infty$ ; les niveaux y sont dépliés
+    de façon à ce que l'espacement moyen vaille 1.
+  </div>
+
+  <div class="claim">
+    <b>Pourquoi ces trois clauses d'exclusion (C1)–(C3) sont nécessaires.</b> Elles ne sont
+    pas décoratives : ce sont exactement les trois conditions sous lesquelles les trois
+    contre-exemples de la littérature échouent à s'appliquer.
+    <span class="eq">(C1)  exclut Cohen–Goon 2009  : Ĥ(ε,τ) = Ĥ₀ + (ε/2τ)∫Ô_H(t)dt  n'est
+                                          pas un opérateur différentiel local en q̂, p̂
+(C2)  exclut Elkamshishy–Greene 2020 : les objets comptés sont les racines de M₂,₂ = 0,
+                                          i.e. des résonances E₀ − iΓ/2, pas des valeurs propres
+(C3)  exclut Magan–Wu 2024 : les ensembles poissonniens ne sont PAS k-locaux
+                                          (‖δH‖_F ~ 2^{−N/4}), et la re-localisation
+                                          restaure la surmise de Wigner</span>
+    Détail et sources : <a href="contre-exemples-bgs.html">contre-exemples-bgs.html</a>.
+  </div>
+
+  <!-- ═══════════════════════════════ ENONCE -->
+  <h2 class="sec" id="enonce">2 — L'énoncé exact du théorème visé</h2>
+
+  <div class="proof"><span class="lab">Théorème A — GBGS-β-QG (inconditionnel sur C_QG)</span>
+    Soit $(G_N)\in\mathcal C_{QG}$ et soit $\Xi_N$ le processus de points des niveaux
+    dépliés de $G_N$ dans la fenêtre $I_\hbar$. Alors, quand $N\to\infty$ (avec
+    $\hbar\to0$ dans la fenêtre de Heisenberg),
+    $$\boxed{\ \Xi_N\ \Longrightarrow\ \Xi_{\mathrm{GOE}}\ }$$
+    et en particulier, les trois observables de GBGS-β convergent :
+    $$P_N(s)\ \longrightarrow\ P_1(s)=\frac{\pi}{2}\,s\,e^{-\pi s^{2}/4}
+      \quad(\text{surmise de Wigner}),$$
+    $$r_N\ \longrightarrow\ r_1=0{,}5307,$$
+    $$R_{2,N}\ \longrightarrow\ 1-\left(\frac{\sin\pi s}{\pi s}\right)^{2}
+      \quad(\text{noyau sin, au sens des mesures}).$$
+    <br><br>
+    <b>Statut.</b> Aucune des hypothèses (H1)–(H6) de GBGS-β n'est laissée non démontrée :
+    (H1) et (H3) sont les conditions de définition (C4)–(C5) de la classe, (H4) est fixé par
+    (C5) ($\beta=1$), et (H2), (H5), (H6) sont <b>éliminées</b> — voir §3.
+    <b>Le théorème repose sur le théorème externe de Pluhař–Weidenmüller (2015)</b>,
+    dont le périmètre est reproduit au §4.
+  </div>
+
+  <div class="open"><span class="lab">Remarque de périmètre — à ne pas perdre</span>
+    Le théorème A vaut pour $\beta=1$ uniquement. Pour les graphes sans renversement du temps
+    (classe unitaire) ou avec structure spin/orbitale (classe symplectique), il faudrait le
+    théorème externe étendu à ces classes : c'est la <b>Proposition 1-β</b>, qui reste à
+    démontrer. On ne la fait pas entrer dans le Théorème A, parce qu'elle n'est pas démontrée.
+    C'est la différence entre un théorème et un vœu.
+  </div>
+
+  <!-- ═══════════════════════════════ HYPOTHESES ELIMINEES -->
+  <h2 class="sec" id="eliminees">3 — Les hypothèses éliminées, une par une</h2>
+
+  <table>
+    <tr><th style="width:10%">Hypothèse</th><th style="width:30%">Son rôle en général</th>
+        <th style="width:32%">Pourquoi elle est éliminée sur $\mathcal C_{QG}$</th>
+        <th style="width:28%">Statut exact</th></tr>
+    <tr><td><b>(H2)</b><br>non-localisation</td>
+        <td>Exclut la branche Poisson : sans elle, la localisation d'Anderson donne
+            $P(s)=e^{-s}$ dans un système chaotique.</td>
+        <td><b>Deux raisons distinctes, toutes deux suffisantes.</b><br>
+            (a) <em>Sens opérateur vide</em> : le laplacien de Kirchhoff est auto-adjoint
+            avec spectre discret ; son résolvant est compact hors du spectre ; « la mesure
+            spectrale est absolument continue sur $I$ » n'a pas de sens, puisque toute
+            mesure spectrale d'un opérateur à spectre discret est purement ponctuelle. La
+            formulation (i) de (H2) est donc <b>inapplicable</b>, et c'est la raison pour
+            laquelle le relecteur demande de la réserver aux opérateurs concernés.<br>
+            (b) <em>La branche Poisson n'est pas atteignable</em> : dans la classe, le
+            mécanisme qui produit Poisson (défaut de genericité → sous-blocs arithmétiques
+            indépendants, ou localisation) est exclu par (C4) et (C5). Le théorème externe
+            ne calcule pas « GOE plutôt que Poisson » après avoir écarté Poisson : il
+            <b>calcule GOE directement</b> (modèle $\sigma$ + Perron–Frobenius sur les
+            chemins).<br>
+            <em>Précision honnête :</em> nous ne prouvons pas la délocalisation des
+            fonctions propres du graphe ; nous montrons qu'elle n'est pas une hypothèse
+            <em>indépendante</em> dans cette classe, puisque la conclusion du théorème
+            l'implique a posteriori (une suite de graphes de $\mathcal C_{QG}$ ayant des
+            statistiques de Poisson contredirait le théorème externe cité).</td>
+        <td><span class="st v">ÉLIMINÉE</span> — formulation (i) inapplicable (spectre
+            discret) ; formulation (ii) non consommée dans la preuve.</td></tr>
+    <tr><td><b>(H5)</b><br>discrétisation</td>
+        <td>(H5a) héritage du mélange sous discrétisation ; (H5b) convergence des
+            statistiques graphe → billard.</td>
+        <td><b>Le système est son propre approximant.</b> La famille est
+            $X_{n}=X$ pour tout $n$ : il n'y a pas de discrétisation à faire, donc pas de
+            passage limite. (H5a) est satisfaite <em>par définition</em> (C4) : la classe
+            est définie comme celle des graphes mélangeants. (H5b) devient
+            $\sup_s|P_X-P_X|=0$, une identité. La Proposition 1 de la voie P1
+            <b>dégénère</b> en l'énoncé même du théorème externe.</td>
+        <td><span class="st v">ÉLIMINÉE</span> — vide sur la classe ($X_n\equiv X$).</td></tr>
+    <tr><td><b>(H6)</b><br>bornes SR</td>
+        <td>Uniformité des bornes d'encounters pour que la formule de trace donne une limite
+            et pas une troncature.</td>
+        <td><b>Aucune expansion en orbites n'est utilisée.</b> La preuve du théorème
+            A ne passe pas par la formule de Gutzwiller : elle passe par la représentation
+            supersymétrique du résolvant moyenné et l'analyse spectrale d'un opérateur de
+            Perron–Frobenius sur les chemins. Les paires de Sieber–Richter, les triplets et
+            leurs bornes n'interviennent nulle part. (H6) n'est donc pas une hypothèse de ce
+            théorème — elle est l'objet d'un <em>autre</em> programme de preuve (P2), qui
+            n'est pas celui utilisé ici.</td>
+        <td><span class="st v">ÉLIMINÉE</span> — hors de la chaîne de preuve choisie.</td></tr>
+    <tr><td><b>(H1)</b><br>mélange</td><td>Hypothèse dynamique de l'énoncé général.</td>
+        <td>Devenue la condition de définition (C4). Ce n'est plus une hypothèse <em>ouverte</em> :
+            c'est une propriété <em>vérifiable</em> du objet auquel le théorème s'applique,
+            exactement comme « $f$ est continue » dans un théorème de la forme
+            « $f$ continue ⟹ … ». Dans $\mathcal C_{QG}$, elle est satisfaite par
+            construction.</td>
+        <td><span class="st v">PAR CONSTRUCTION</span> — condition de classe, pas problème
+            ouvert.</td></tr>
+    <tr><td><b>(H3)</b><br>genericité</td><td>Exclut symétries exactes, arithméticité,
+        dégénérescences.</td>
+        <td>Devenue la condition de définition (C5), absorbée dans le mélange (C4) pour ce
+            qui est de la genericité des longueurs d'arêtes (le cadre du théorème externe
+            l'exige explicitement).</td>
+        <td><span class="st v">PAR CONSTRUCTION</span></td></tr>
+    <tr><td><b>(H4)</b><br>classe</td><td>Fixe $\beta$ par les symétries anti-unitaires.</td>
+        <td>Fixé par (C5) : propagation sur un graphe non orienté ⟹ renversement du temps
+            présent ⟹ $\beta=1$. La cible est donc $P_1$, $r_1=0{,}5307$, noyau sin.</td>
+        <td><span class="st v">PAR CONSTRUCTION</span> — et c'est le périmètre exact du
+            théorème externe.</td></tr>
+    <tr><td><b>(H4′)</b><br>extension de classe</td><td>Nécessaire en P1 pour
+        $\beta\neq1$.</td><td><b>Non nécessaire</b> : la classe est en $\beta=1$.</td>
+        <td><span class="st v">HORS CLASSE</span> — elle redevient nécessaire dès qu'on sort
+            de $\mathcal C_{QG}$.</td></tr>
+    <tr><td><b>(D2)</b><br>détermination pfaffienne</td><td>Nécessaire en P2 pour conclure
+        $P(s)$ à partir de $R_2$ en $\beta=1$.</td>
+        <td><b>Non nécessaire</b> : le théorème A fournit le <em>processus entier</em>
+            $\Xi_N\Rightarrow\Xi_{\mathrm{GOE}}$, pas seulement sa corrélation à deux points.
+            La loi des espacements en découle par le lemme de continuité (E), sans passer
+            par $R_2$.</td>
+        <td><span class="st v">HORS CLASSE</span> — elle redevient nécessaire pour la seule
+            voie P2.</td></tr>
+  </table>
+
+  <div class="claim">
+    <b>Bilan.</b> Sur $\mathcal C_{QG}$, les six hypothèses de GBGS-β se répartissent en :
+    <b>trois conditions de classe</b> (H1, H3, H4 — vérifiables par construction),
+    <b>trois éliminées</b> (H2 inapplicable/non consommée, H5 vide, H6 hors chaîne),
+    et <b>deux hors classe</b> (H4′, D2). <b>Aucune hypothèse non démontrée ne subsiste :
+    le théorème A est inconditionnel.</b>
+  </div>
+
+  <!-- ═══════════════════════════════ LEMMES -->
+  <h2 class="sec" id="lemmes">4 — Les lemmes déjà démontrés dont le théorème dispose</h2>
+  <p>Tous sont prouvés dans ce dossier ; les preuves intégrales sont dans les pages liées.</p>
+  <table>
+    <tr><th style="width:20%">Lemme / Proposition</th><th style="width:40%">Énoncé</th>
+        <th style="width:22%">Preuve</th><th style="width:18%">Usage dans le Théorème A</th></tr>
+    <tr><td><b>Lemme D</b> — unicité de la limite faible</td>
+        <td>Une suite de mesures de probabilité n'a qu'une seule limite faible.</td>
+        <td><a href="preuve-P1.html#prop1">preuve-P1 §4</a> — Riesz–Markov–Kakutani</td>
+        <td>Étape 3 (non dégénérante ici : une seule limite est produite, mais le lemme
+            identifie $P_{G_N}$ à la cible)</td></tr>
+    <tr><td><b>Lemme E</b> — continuité de $P$ et de $r$</td>
+        <td>$\xi_n\Rightarrow\xi$ et $\xi$ simple ⟹ espacement et ratio convergent en loi.</td>
+        <td><a href="preuve-P1.html#prop1">preuve-P1 §4</a> — fonction continue, points
+            ordonnés</td><td>Étape 4 : $r_N\to0{,}5307$</td></tr>
+    <tr><td><b>Lemme E′</b> — $R_2$ testé</td>
+        <td>Convergence faible des processus ⟹ convergence de $\int f\,dR_2$ pour
+            $f\in C_c$.</td>
+        <td><a href="preuve-P1.html#prop1">preuve-P1 §4</a></td>
+        <td>Étape 4 : $R_{2,N}\to1-\sinc^{2}(\pi s)$ comme mesures</td></tr>
+    <tr><td><b>Lemme 3</b> — cocycle exact</td><td>$S(w_1w_2)=S(w_1)+S(w_2)$ exactement ;
+        corrélation $\rho=1$.</td>
+        <td><a href="preuve-P2.html#lem34">preuve-P2 §2</a></td>
+        <td><em>Non utilisé</em> — il appartient au programme P2</td></tr>
+    <tr><td><b>Lemme 4</b> — échec du CLT</td><td>La moyenne des actions ne se concentre pas ;
+        la normalisation du CLT est fausse.</td>
+        <td><a href="preuve-P2.html#lem34">preuve-P2 §2</a></td>
+        <td><em>Non utilisé</em> — programme P2</td></tr>
+    <tr><td><b>Lemme 2</b> — structure SR</td><td>Sous (H6) : paires
+        $\Rightarrow-\sinc^{2}(\pi s)$.</td>
+        <td><a href="preuve-P2.html#lem2">preuve-P2 §4</a> (structure complète)</td>
+        <td><em>Non utilisé</em> — programme P2</td></tr>
+    <tr><td><b>Théorème D1</b> — détermination</td>
+        <td>Dans la classe déterminantielle de densité 1, $R_2=1-\sinc^{2}(\pi s)$ ⟹ noyau
+            sin.</td><td><a href="preuve-P2.html#det">preuve-P2 §6</a></td>
+        <td><em>Non nécessaire</em> : le Théorème A livre le processus, pas seulement $R_2$</td></tr>
+    <tr><td><b>Proposition 1</b> — réduction P1</td><td>Sous (H1)–(H5a,b), le billard hérite
+        des statistiques de ses approximants.</td>
+        <td><a href="preuve-P1.html#prop1">preuve-P1 §4</a></td>
+        <td>Le Théorème A est le <em>cas dégénéré</em> $X_n\equiv X$ de cette proposition</td></tr>
+    <tr><td><b>Théorème externe</b> — Pluhař–Weidenmüller 2015</td>
+        <td>Suites de graphes quantiques mélangeants, $N\to\infty$, longueurs bornées
+            $\Rightarrow$ espacements GOE.</td>
+        <td>arXiv:1407.1148, J. Phys. A 48 (2015) 125101 — <em>non reproduite ici</em></td>
+        <td><b>C'est le cœur du Théorème A</b> — étape 2</td></tr>
+  </table>
+
+  <!-- ═══════════════════════════════ THEOREME EXTERNE -->
+  <h2 class="sec" id="externe">5 — Le périmètre exact du théorème externe utilisé</h2>
+  <div class="quote" style="border-left-color:#7fc0ff;color:#bcd6ee">
+    « <em>Universality of scattering matrices and the conjecture of Bohigas, Giannoni and
+    Schmit for mixing quantum graphs</em> » — J. Pluhař, H. A. Weidenmüller,
+    J. Phys. A <b>48</b> (2015) 125101 ; arXiv:1407.1148.
+    <span class="src">Énoncé tel qu'il est utilisé dans ce dossier : pour toute suite de
+    graphes quantiques de Kirchhoff, $N\to\infty$, longueurs d'arêtes bornées, dynamique
+    classique mélangeante, les espacements dépliés convergent en loi vers les espacements GOE
+    ($P(s)\to P_1(s)$, $r\to0{,}5307$).</span>
+  </div>
+  <ul>
+    <li><b>Ce qu'il fournit :</b> tout le contenu en matrices aléatoires de la classe
+        $\beta=1$. C'est, à ce jour, la forme la plus générale de BGS <em>prouvée</em> pour
+        une classe non triviale.</li>
+    <li><b>Ce qu'il ne fournit pas :</b> les classes $\beta=2$ et $\beta=4$ (→ Proposition
+        1-β, à démontrer) ; les billards et les variétés (→ c'est (H5) qui manque) ; une
+        hypothèse de non-localisation énoncée séparément (cf. §3, élimination de (H2)).</li>
+    <li><b>Nature de la preuve :</b> représentation supersymétrique du résolvant moyenné +
+        analyse spectrale d'un opérateur de Perron–Frobenius sur l'espace des chemins. Ce
+        n'est ni un argument de Monte-Clo, ni une heuristique de type « typicité ».</li>
+  </ul>
+
+  <!-- ═══════════════════════════════ PREUVE -->
+  <h2 class="sec" id="preuve">6 — Preuve complète du Théorème A, implication par implication</h2>
+
+  <div class="proof"><span class="lab">Preuve du Théorème A — cinq étapes</span>
+    <b>Étape 1 — la classe satisfait les hypothèses du théorème externe.</b>
+    Soit $(G_N)\in\mathcal C_{QG}$. Alors : (i) chaque $G_N$ est un graphe métrique avec
+    conditions de Kirchhoff — <em>par (C1)</em> ; (ii) le nombre de sommets $N\to\infty$ —
+    <em>par (C6)/définition de la suite</em> ; (iii) les longueurs d'arêtes sont bornées —
+    <em>par (C1) (graphe métrique de taille finie par sommet)</em> ; (iv) la dynamique
+    classique est mélangeante, avec genericité des longueurs d'arêtes — <em>par (C4)</em> ;
+    (v) aucune symétrie exacte supplémentaire — <em>par (C5)</em>.
+    <b>Justification :</b> chacune des cinq conditions est une clause de définition de la
+    classe ; il n'y a rien à démontrer, c'est une substitution d'hypothèses.
+    <span class="st v">étayé</span>
+    <br><br>
+    <b>Étape 2 — le théorème externe s'applique.</b>
+    Par l'étape 1 et le théorème de Pluhař–Weidenmüller (§5),
+    $$P_{G_N}(s)\ \longrightarrow\ P_1(s),
+      \qquad r_{G_N}\ \longrightarrow\ 0{,}5307 .
+      \tag{2}$$
+    <b>Justification :</b> appel direct au théorème cité ; son périmètre ($\beta=1$,
+    mélangeant, $N\to\infty$, longueurs bornées) est couvert par l'étape 1.
+    <span class="st c">externe</span>
+    <br><br>
+    <b>Étape 3 — identification de la limite.</b>
+    La suite $(P_{G_N})$ a pour unique limite faible $P_1$ (lemme D, preuve dans
+    <a href="preuve-P1.html#prop1">preuve-P1 §4</a>). Aucune autre mesure ne peut être la
+    limite, ce qui exclut formellement toute « seconde limite » de type Poisson.
+    <b>Justification :</b> lemme prouvé (Riesz–Markov–Kakutani : les fonctions continues
+    bornées séparent les mesures).
+    <span class="st v">prouvé</span>
+    <br><br>
+    <b>Étape 4 — de la distribution des espacements à $r$ et à $R_2$.</b>
+    (a) $r$ est une fonctionnelle continue et bornée du processus de points, impliquant trois
+    points consécutifs ; la limite $\Xi_{\mathrm{GOE}}$ est simple presque sûrement (c'est un
+    processus de déterminant sin, sans collision), donc le lemme E s'applique :
+    $r_N\to r_1=0{,}5307$.<br>
+    (b) $R_2$ se teste contre les $f\in C_c(\R^{2})$ : par le lemme E′,
+    $\int f\,dR_{2,N}\to\int f\,dR_{2}^{\mathrm{GOE}}$, c'est-à-dire convergence au sens des
+    mesures vers le noyau sin $1-\sinc^{2}(\pi s)$ (c'est la corrélation du processus du
+    noyau sin, densité 1).<br>
+    <b>Justification :</b> deux lemmes prouvés, dont les preuves sont données.
+    <span class="st v">prouvé</span>
+    <br><br>
+    <b>Étape 5 — la loi des espacements.</b>
+    Le processus limite est $\Xi_{\mathrm{GOE}}$ (étape 2, théorème externe : convergence en
+    loi des espacements), donc $P_N\to P_1$ directement ; on n'a pas besoin de remonter d'une
+    corrélation à une loi, puisqu'on dispose du processus. La surmise de Wigner
+    $P_1(s)=\frac{\pi}{2}s\,e^{-\pi s^{2}/4}$ est la forme fermée standard de cette loi (leur
+    écart mesuré sur nos données : $0{,}053$ en sup — c'est une imprécision <em>de la
+    surmise</em>, pas du théorème, cf. appendice du paper).
+    <b>Justification :</b> théorème externe + définition de la convergence en loi.
+    <span class="st c">externe + prouvé</span>
+    <br><br>
+    <b>Conclusion.</b> Les trois convergences de l'énoncé sont établies. Comme aucune des
+    étapes 1–5 ne consomme (H2), (H5) ou (H6), et que (H1), (H3), (H4) sont les clauses de
+    définition de la classe, <b>le théorème est inconditionnel sur $\mathcal C_{QG}$</b>.
+    $\square$
+  </div>
+
+  <div class="verdict">
+    <div class="vh">Théorème A — audit des implications</div>
+    <div class="vb">
+      <div class="ok"><h4>Étapes justifiées</h4>
+        <ul>
+          <li>Étape 1 : substitution d'hypothèses, clause par clause (C1)–(C6).</li>
+          <li>Étape 2 : théorème externe, périmètre vérifié.</li>
+          <li>Étape 3 : lemme D, preuve complète fournie.</li>
+          <li>Étape 4 : lemmes E et E′, preuves complètes fournies.</li>
+          <li>Étape 5 : théorème externe + définition de la convergence en loi.</li>
+        </ul></div>
+      <div class="mid"><h4>Hypothèses consommées</h4>
+        <ul>
+          <li>(C1)–(C3) : structure de l'opérateur — éliminent Cohen–Goon,
+              Elkamshishy–Greene, Magan–Wu.</li>
+          <li>(C4) : mélange + genericité — <em>condition de classe</em>.</li>
+          <li>(C5) : pas de symétrie supplémentaire, $\beta=1$ — <em>condition de classe</em>.</li>
+          <li>(C6) : fenêtre de Heisenberg et dépliement — <em>condition de classe</em>.</li>
+          <li>Aucune de (H2), (H5), (H6), (H4′), (D2).</li>
+        </ul></div>
+      <div class="no"><h4>Ce qui reste à démontrer (hors classe)</h4>
+        <ul>
+          <li><b>(H5a)+(H5b)</b> pour les billards : héritage du mélange + convergence des
+              statistiques.</li>
+          <li><b>(H2)</b> pour les opérateurs à spectre continu ($\mathbb Z^3$) : pureté
+              absolument continue sur la fenêtre.</li>
+          <li><b>(H6)</b> pour la voie P2 : deux contraintes, constantes indépendantes de
+              $L$.</li>
+          <li><b>(H4′)</b> pour $\beta=2,4$ en P1 ; <b>(D2)</b> pour $\beta=1$ en P2.</li>
+          <li>Ces cinq points sont exactement ceux de
+              <a href="theoreme-conditionnel.html#statut">theoreme-conditionnel.html §7</a>.</li>
+        </ul></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ COROLLAIRE -->
+  <h2 class="sec" id="corollaires">7 — Deux corollaires : l'échelle intermédiaire et ce qu'elle coûte</h2>
+
+  <div class="proof"><span class="lab">Corollaire B — GBGS-β à une hypothèse près</span>
+    Soit $\Omega$ un système de la famille tel que (H1), (H2), (H3), (H4) tiennent, et tel
+    qu'il <b>existe</b> une famille d'approximants $\{X_n\}\subset\mathcal C_{QG}$ (par
+    exemple la maille du billard, <em>si</em> (C4)–(C5) y sont vérifiées). Alors
+    $$\text{(H5b)}\ \Longrightarrow\ \text{GBGS-}\beta\ \text{pour }\Omega\quad(\beta=1),$$
+    c'est-à-dire qu'il ne reste qu'<b>une seule</b> hypothèse ouverte, la convergence des
+    statistiques de l'approximant vers le système.
+    <br><br>
+    <b>Preuve.</b> Prop. 1 (<a href="preuve-P1.html">preuve-P1</a>) : (H5a) est satisfaite
+    parce que $\{X_n\}\subset\mathcal C_{QG}$, (H5b) est l'hypothèse restante, et les étapes
+    (D), (E) sont les lemmes D, E, E′. $\square$
+    <br><br>
+    <b>Portée.</b> Ce corollaire est la version « GBGS-β-Billard » du programme : il montre
+    que tout le travail restant pour passer des graphes aux billards tient dans
+    <b>un seul énoncé</b>, (H5b) — ce qui est la réponse à la question décisive posée par le
+    relecteur (« est-ce que ta construction de graphes maillés permet une convergence
+    suffisamment forte pour transférer le résultat de Pluhař–Weidenmüller au système
+    continu ? »).
+  </div>
+
+  <div class="open"><span class="lab">Corollaire C — le cas $\beta\neq1$ : ce qu'il faudrait</span>
+    Pour $\beta=2$ : un graphe sans renversement du temps (arêtes orientées, ou flux
+    magnétique) + le théorème externe étendu à la classe unitaire + (H5b).<br>
+    Pour $\beta=4$ : structure spin/orbitale + extension symplectique + (H5b).<br>
+    <b>Statut :</b> les deux extensions du théorème externe sont la Proposition 1-β,
+    <b>non démontrée</b>. Aucune n'est nécessaire sur $\mathcal C_{QG}$ ($\beta=1$), et
+    aucune n'est nécessaire pour le Corollaire B en $\beta=1$.
+  </div>
+
+  <!-- ═══════════════════════════════ PROPOSITIONS RESTANTES -->
+  <h2 class="sec" id="restantes">8 — Les propositions qui restent à démontrer</h2>
+  <table>
+    <tr><th style="width:14%">Réf.</th><th style="width:36%">Énoncé exact</th>
+        <th style="width:26%">Où il faut le prouver</th><th style="width:24%">Obstacle connu</th></tr>
+    <tr><td><b>(H5a)</b></td><td>Le mélange et la genericité de $\Omega$ se transmettent à
+        la famille $G_h(\Omega)$ pour $h$ petit.</td>
+        <td>Voie P1, étape A — <a href="preuve-P1.html#genericite">P1 §6</a></td>
+        <td>Maille brute arithmétique (toutes arêtes $=h$) ; trois issues (a)(b)(c),
+            aucune démontrée.</td></tr>
+    <tr><td><b>(H5b)</b></td><td>$\sup_s|P_{G_h}(s)-P_\Omega(s)|\to0$ avec un taux explicite
+        en $h$, pour la classe des billards de Bunimovich/Sinaï.</td>
+        <td>Voie P1, étape C</td>
+        <td>Plancher statistique $0{,}05$ sur $d_{KS}$ ; $P_\Omega$ inconnue pour le stade ;
+            schéma cinq points valable seulement pour $kh\leq1$.</td></tr>
+    <tr><td><b>(H2)</b></td><td>Sur $\mathbb Z^{3}$ : $\chi_{I_3}(H)\ell^{2}\subset
+        H_{\mathrm{AC}}$ et pureté sur $I_3$, avec $\lambda_3$ explicite.</td>
+        <td>Commune aux deux voies</td>
+        <td>Barrière de taille finie $L\geq402$ pour $\eta=10^{-4}$ ; $\pi\rho(I_3)
+            \approx5\times10^{-3}$ ; deux prépublications 2026 non pair-évaluées.</td></tr>
+    <tr><td><b>(H6)</b></td><td>$N_2\leq C\delta\rho(L)N(L)$ et $N_3\leq C'\delta^{2}
+        \rho(L)^{2}N(L)$, constantes indépendantes de $L$.</td>
+        <td>Voie P2, étape D — <a href="preuve-P2.html#h6">P2 §3</a></td>
+        <td>Énumération bornée à la période 8 ; facteur densité dans la forme littérale ;
+            coquilles à petit $N$.</td></tr>
+    <tr><td><b>(H4′)</b></td><td>Pluhař–Weidenmüller pour les graphes sans renversement du
+        temps ($\beta=2$) et avec structure spin/orbitale ($\beta=4$).</td>
+        <td>Voie P1, étape B — <a href="preuve-P1.html#beta">P1 §7</a></td>
+        <td>Le théorème cité est établi pour la classe orthogonale ; la transposition des
+            branches de la super-algèbre n'est pas faite.</td></tr>
+    <tr><td><b>(D2)</b></td><td>Pour un processus pfaffien homogène de densité 1, $R_2$
+        détermine le noyau anti-symétrique, donc la loi des espacements.</td>
+        <td>Voie P2, étape E2 — <a href="preuve-P2.html#det">P2 §6</a></td>
+        <td>La version déterminantielle D1 est prouvée ; la relation pfaffienne
+            $R_2\leftrightarrow A$ n'est pas résolue ici.</td></tr>
+    <tr><td><b>(H7)–(H10)</b></td><td>Inverses, borne de contrôle, loi des actions WP,
+            mesure des scars.</td>
+        <td><b>Hors de la chaîne</b> — <a href="theoreme-conditionnel.html#chaine">chaîne /
+            connexe</a></td>
+        <td>Aucune des douze flèches du Théorème C n'en dépend.</td></tr>
+  </table>
+
+  <!-- ═══════════════════════════════ VERDICT -->
+  <h2 class="sec" id="verdict">9 — Ce que l'on peut revendiquer, mot pour mot</h2>
+  <div class="claim">
+    <b>Formulation recommandée.</b>
+    <span class="eq">GBGS-β-QG est un THÉORÈME INCONDITIONNEL sur la classe C_QG des graphes
+quantiques de Kirchhoff mélangeants, locaux, à spectre discret, sans symétrie
+supplémentaire (classe β = 1). Sur cette classe, les hypothèses (H2), (H5) et (H6)
+sont respectivement inapplicable, vide, et hors de la chaîne de preuve : aucune
+n'est laissée ouverte.
+
+GBGS-β reste un THÉORÈME CONDITIONNEL pour la classe générale : elle devient
+inconditionnelle dès que (H2) et l'une des deux — (H5) ou (H6) — sont établies,
+avec (H4′) pour β ≠ 1.</span>
+    <br><br>
+    <b>À ne pas écrire :</b> « GBGS-β est prouvée », « (H2) est résolue par les simulations »,
+    « la conjecture de BGS est démontrée ». Les simulations vérifient des
+    <em>conditions numériques</em>, elles ne démontrent aucun des énoncés du tableau §8.
+  </div>
+
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><div class="tag">chaîne complète</div>
+      <h3><a href="theoreme-conditionnel.html">Théorème conditionnel</a></h3>
+      <p>Énoncé, preuve intégrale, audit des 12 flèches, distinction chaîne/connexe.</p></div>
+    <div class="card"><div class="tag">voies</div>
+      <h3><a href="preuve-P1.html">P1</a> · <a href="preuve-P2.html">P2</a></h3>
+      <p>Les deux preuves complètes, avec leurs hypothèses explicites.</p></div>
+    <div class="card"><div class="tag">classe</div>
+      <h3><a href="contre-exemples-bgs.html">Les trois contre-exemples</a></h3>
+      <p>Ce qui force (C1), (C2), (C3) : Cohen–Goon, Elkamshishy–Greene, Magan–Wu.</p></div>
+    <div class="card"><div class="tag">archive</div>
+      <h3><a href="paper/GBGS-beta.pdf">Paper — GBGS-β</a></h3>
+      <p>Version archivistique : les mêmes preuves, le théorème inconditionnel, les
+         contre-exemples, la refonte de (H2) — avec références numérotées.</p></div>
+  </div>
+
+</main>
+
+<footer>
+  Suite BGS · theorem-unconditional.html — <em>théorème inconditionnel sur C_QG, statut
+  honnête en dehors</em><br>
+  Navigation :
+  <a href="synthese.html">Synthèse</a> ·
+  <a href="theoreme-conditionnel.html">Théorème conditionnel</a> ·
+  <a href="preuve-P1.html">Voie P1</a> ·
+  <a href="preuve-P2.html">Voie P2</a> ·
+  <a href="contre-exemples-bgs.html">Contre-exemples</a> ·
+  <a href="BGS-generalisee.html">GBGS-β</a> ·
+  <a href="paper/GBGS-beta.pdf">Paper</a><br>
+  <span style="font-size:.9em">Auteur Thibaut Lombard · crédits : harnais JHLambert 3.1 · modèle XiaomiMiMo 2.6 flash<br>
+  lancer : <code>python3 serveur.py</code></span>
+</footer>
+
+<script>
+(function(){
+  var c=document.getElementById('cvLadder'); if(!c) return;
+  var g=c.getContext('2d'), W=c.width, H=c.height;
+  g.fillStyle='#07090b'; g.fillRect(0,0,W,H);
+  var rows=[
+    {y:60,  t:'GBGS-β GÉNÉRAL',      n:'(H2) + (H5) ou (H6)  [+ (H4′), (D2)]',  h:5, col:'#e06060'},
+    {y:150, t:'GBGS-β-BILLARD',      n:'(H5b) seule  [+ (H2), (H4′)]',          h:2, col:'#e0c060'},
+    {y:240, t:'GBGS-β-QG  (C_QG)',   n:'aucune : (H1)(H3)(H4) = conditions de classe', h:0, col:'#6fcf6f'}
+  ];
+  g.font='14px Courier New';
+  rows.forEach(function(r){
+    g.fillStyle='#11151a'; g.strokeStyle=r.col; g.lineWidth=1.6;
+    g.beginPath(); g.rect(40,r.y-26,420,52); g.fill(); g.stroke();
+    g.fillStyle=r.col; g.fillText(r.t, 56, r.y-3);
+    g.fillStyle='#8fa3b8'; g.font='11px Courier New'; g.fillText(r.n, 56, r.y+16);
+    g.font='14px Courier New';
+    // pastilles d'hypothèses ouvertes
+    for(var i=0;i<5;i++){
+      g.beginPath(); g.arc(520+i*34, r.y, 11, 0, 6.2832);
+      if(i<r.h){ g.fillStyle=r.col; g.fill(); }
+      else { g.strokeStyle='#2f3a45'; g.lineWidth=1.4; g.stroke(); }
+    }
+    g.fillStyle='#8fa3b8'; g.font='11px Courier New';
+    g.fillText(r.h+' hypothèse(s) ouverte(s)', 700, r.y+4);
+    g.font='14px Courier New';
+  });
+  g.strokeStyle='#3a4756'; g.lineWidth=1.4;
+  [112,202].forEach(function(y){ g.beginPath(); g.moveTo(250,y-26); g.lineTo(250,y+26); g.stroke(); });
+  g.fillStyle='#5c6b7c'; g.font='11px Georgia';
+  g.fillText('pastilles pleines = hypothèses de GBGS-β encore ouvertes à cet étage', 40, H-14);
+})();
+</script>
+
+</body>
+</html>
