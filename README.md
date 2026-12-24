@@ -54,6 +54,7 @@ Le développement de ce travail s'est appuyé sur des échanges et des validatio
 - **[Mode IA Google - Analyse 2](https://share.google/aimode/0uERkCTTBAHkv4xVT)**
 - **[Trace de raisonnement DeepSeek](https://chat.deepseek.com/share/fml7uj51ovjhfxkq01)**
 - **[BinaryVerse AI : Anderson Localization OpenAI Proof](https://binaryverseai.com/anderson-localization-openai-proof/)**
+- **[ChatGPT : Passage à la V2 (théorème inconditionnel)](https://chatgpt.com/share/6b2d2216-9e78-83eb-8329-07033b023cf9)**
 
 ---
 
